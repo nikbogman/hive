@@ -1,1 +1,170 @@
-{"v": 3, "createdOnFiles": {"v": 1, "at": "2026-11-27T12:00:00Z"}, "title": "hive — control page redesign", "launch": {"view": "canvas", "page": "app"}, "pages": [{"id": "explore", "name": "Explorations"}, {"id": "app", "name": "hive app"}], "boards": {"Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 1240, "title": "Control page (playable)", "is_interactive": true, "page": "explore"}, "A-record.dc.html": {"x": 0, "y": 1480, "w": 390, "h": 1060, "title": "A · Hive record card", "is_interactive": true, "page": "explore"}, "B-waggle.dc.html": {"x": 470, "y": 1480, "w": 390, "h": 1060, "title": "B · Waggle dance", "is_interactive": true, "page": "explore"}, "C-comb.dc.html": {"x": 940, "y": 1480, "w": 390, "h": 1060, "title": "C · Comb frame", "is_interactive": true, "page": "explore"}, "D-thermal.dc.html": {"x": 1410, "y": 1480, "w": 390, "h": 1060, "title": "D · Winter cluster", "is_interactive": true, "page": "explore"}, "E-jar.dc.html": {"x": 1880, "y": 1480, "w": 390, "h": 1060, "title": "E · Honey jar label", "is_interactive": true, "page": "explore"}, "Icons.dc.html": {"x": 0, "y": 2900, "w": 1280, "h": 620, "title": "10 icons", "page": "explore"}, "F-console-comb.dc.html": {"x": 0, "y": 3900, "w": 390, "h": 1100, "title": "F · Console, comb cells", "is_interactive": true, "page": "explore"}, "G-console-light.dc.html": {"x": 470, "y": 3900, "w": 390, "h": 1100, "title": "G · Console light, heat chart", "is_interactive": true, "page": "explore"}, "H-machines.dc.html": {"x": 940, "y": 3900, "w": 390, "h": 1100, "title": "H · Machines list first", "is_interactive": true, "page": "explore"}, "I-activity.dc.html": {"x": 1410, "y": 3900, "w": 390, "h": 1100, "title": "I · Activity log first", "is_interactive": true, "page": "explore"}, "J-tabs.dc.html": {"x": 1880, "y": 3900, "w": 390, "h": 1100, "title": "J · Tabs", "is_interactive": true, "page": "explore"}, "K-hive-map.dc.html": {"x": 0, "y": 5400, "w": 390, "h": 1000, "title": "K · Hive map", "is_interactive": true, "page": "explore"}, "L-honey-level.dc.html": {"x": 470, "y": 5400, "w": 390, "h": 1000, "title": "L · Honey level countdown", "is_interactive": true, "page": "explore"}, "M-sessions.dc.html": {"x": 940, "y": 5400, "w": 390, "h": 1000, "title": "M · Capped sessions", "is_interactive": true, "page": "explore"}, "N-fact-cells.dc.html": {"x": 1410, "y": 5400, "w": 390, "h": 1000, "title": "N · Facts in cells (light)", "is_interactive": true, "page": "explore"}, "O-week.dc.html": {"x": 1880, "y": 5400, "w": 390, "h": 1000, "title": "O · Week comb", "is_interactive": true, "page": "explore"}, "P-stack-clusters.dc.html": {"x": 0, "y": 6820, "w": 390, "h": 1000, "title": "P · Stack clusters", "is_interactive": true, "page": "explore"}, "Q-stack-frames.dc.html": {"x": 470, "y": 6820, "w": 390, "h": 1000, "title": "Q · One frame per stack", "is_interactive": true, "page": "explore"}, "R-network.dc.html": {"x": 940, "y": 6820, "w": 390, "h": 1000, "title": "R · Network comb", "is_interactive": true, "page": "explore"}, "S-doors-honey.dc.html": {"x": 1410, "y": 6820, "w": 390, "h": 1000, "title": "S · Doors and honey", "is_interactive": true, "page": "explore"}, "T-comb-list.dc.html": {"x": 1880, "y": 6820, "w": 390, "h": 1000, "title": "T · Comb + list (light)", "is_interactive": true, "page": "explore"}, "Home.dc.html": {"x": 0, "y": 300, "w": 390, "h": 1000, "title": "hive · mobile (one page)", "is_interactive": true, "page": "app"}, "Stack.dc.html": {"x": 0, "y": 8240, "w": 390, "h": 900, "title": "(old) 2 · Stack: immich", "is_interactive": true, "page": "explore"}, "Component.dc.html": {"x": 470, "y": 8240, "w": 390, "h": 900, "title": "(old) 3 · Component: immich-server", "is_interactive": true, "page": "explore"}, "Activity.dc.html": {"x": 940, "y": 8240, "w": 390, "h": 900, "title": "(old) 4 · Activity", "is_interactive": true, "page": "explore"}, "Settings.dc.html": {"x": 1410, "y": 8240, "w": 390, "h": 900, "title": "(old) 5 · Settings", "is_interactive": true, "page": "explore"}, "System.dc.html": {"x": 0, "y": 1660, "w": 1440, "h": 1180, "title": "Design system", "page": "app"}, "Cell.dc.html": {"x": 1560, "y": 1660, "w": 66, "h": 77, "title": "Cell component", "page": "app"}, "Bees.dc.html": {"x": 470, "y": 300, "w": 1000, "h": 660, "title": "10 bees", "page": "app"}, "Bees2.dc.html": {"x": 1550, "y": 300, "w": 1100, "h": 760, "title": "10 more bees (refined, they flutter)", "page": "app", "is_interactive": true}, "Glasswing.dc.html": {"x": 1550, "y": 1140, "w": 1100, "h": 440, "title": "Glass wing, edgy (4 takes)", "page": "app", "is_interactive": true}}, "order": ["Main.dc.html", "A-record.dc.html", "B-waggle.dc.html", "C-comb.dc.html", "D-thermal.dc.html", "E-jar.dc.html", "Icons.dc.html", "F-console-comb.dc.html", "G-console-light.dc.html", "H-machines.dc.html", "I-activity.dc.html", "J-tabs.dc.html", "K-hive-map.dc.html", "L-honey-level.dc.html", "M-sessions.dc.html", "N-fact-cells.dc.html", "O-week.dc.html", "P-stack-clusters.dc.html", "Q-stack-frames.dc.html", "R-network.dc.html", "S-doors-honey.dc.html", "T-comb-list.dc.html", "Home.dc.html", "Stack.dc.html", "Component.dc.html", "Activity.dc.html", "Settings.dc.html", "System.dc.html", "Cell.dc.html", "Bees.dc.html", "Bees2.dc.html", "Glasswing.dc.html"], "notes": {"concept": {"x": 470, "y": 0, "w": 340, "text": "Concept: comb fills with honey when it's awake.\nAwake = honey amber, the hex logo full. Asleep = cool wax grey, the hex empty.\n\nscout = always-on Pi (gateway)\ncomb = the machine that sleeps\n\nPress Wake / Suspend to play it.", "fill": "orange", "page": "explore"}, "data": {"x": 470, "y": 520, "w": 340, "text": "Same data as today's page: gateway GET /status. Nothing new needed.\nNew on the page: scout and comb shown as two machines at the top, so it's clear which one is asleep.", "fill": "gray", "page": "explore"}, "alts": {"x": 0, "y": 1200, "text": "Five bee directions", "kind": "title1", "maxW": 2270, "page": "explore"}, "icons-title": {"x": 0, "y": 2620, "text": "Icons", "kind": "title1", "maxW": 1280, "page": "explore"}, "console-title": {"x": 0, "y": 3640, "text": "Console style: comb cells + heat strip, plain type", "kind": "title1", "maxW": 2270, "page": "explore"}, "comb-title": {"x": 0, "y": 5140, "text": "More honeycomb, calm type", "kind": "title1", "maxW": 2270, "page": "explore"}, "stacks-title": {"x": 0, "y": 6560, "text": "Cells are stacks and their components", "kind": "title1", "maxW": 2270, "page": "explore"}, "app-title": {"x": 0, "y": 40, "text": "hive: mobile", "kind": "title1", "maxW": 2270, "page": "app"}, "ds-title": {"x": 0, "y": 1400, "text": "Design system", "kind": "title1", "maxW": 1700, "page": "app"}, "app-note": {"x": 1560, "y": 1860, "w": 300, "text": "Cells are only stacks and their components, on comb.\nSolid fill, one colour per stack. Asleep = wax.\nA bee loops its stack's cell while it works a job.\nJobs live on hive-jobs, not comb: they wait there while comb sleeps.\nTry: Suspend, then Queue a scrape.", "fill": "orange", "page": "app"}, "old-app-title": {"x": 0, "y": 7980, "text": "Earlier multi-screen app", "kind": "title1", "maxW": 2270, "page": "explore"}}, "designSystems": []}
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-27T12:00:00Z"
+  },
+  "title": "hive — control page redesign",
+  "launch": {
+    "view": "canvas",
+    "page": "app"
+  },
+  "pages": [
+    {
+      "id": "app",
+      "name": "hive app"
+    }
+  ],
+  "boards": {
+    "Home.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 390,
+      "h": 1000,
+      "title": "hive · mobile (one page)",
+      "is_interactive": true,
+      "page": "app"
+    },
+    "System.dc.html": {
+      "x": 0,
+      "y": 1660,
+      "w": 1440,
+      "h": 1180,
+      "title": "Design system",
+      "page": "app"
+    },
+    "Cell.dc.html": {
+      "x": 1560,
+      "y": 1660,
+      "w": 66,
+      "h": 77,
+      "title": "Cell component",
+      "page": "app"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "A-record.dc.html",
+    "B-waggle.dc.html",
+    "C-comb.dc.html",
+    "D-thermal.dc.html",
+    "E-jar.dc.html",
+    "Icons.dc.html",
+    "F-console-comb.dc.html",
+    "G-console-light.dc.html",
+    "H-machines.dc.html",
+    "I-activity.dc.html",
+    "J-tabs.dc.html",
+    "K-hive-map.dc.html",
+    "L-honey-level.dc.html",
+    "M-sessions.dc.html",
+    "N-fact-cells.dc.html",
+    "O-week.dc.html",
+    "P-stack-clusters.dc.html",
+    "Q-stack-frames.dc.html",
+    "R-network.dc.html",
+    "S-doors-honey.dc.html",
+    "T-comb-list.dc.html",
+    "Home.dc.html",
+    "Stack.dc.html",
+    "Component.dc.html",
+    "Activity.dc.html",
+    "Settings.dc.html",
+    "System.dc.html",
+    "Cell.dc.html",
+    "Bees.dc.html",
+    "Bees2.dc.html",
+    "Glasswing.dc.html"
+  ],
+  "notes": {
+    "concept": {
+      "x": 470,
+      "y": 0,
+      "w": 340,
+      "text": "Concept: comb fills with honey when it's awake.\nAwake = honey amber, the hex logo full. Asleep = cool wax grey, the hex empty.\n\nscout = always-on Pi (gateway)\ncomb = the machine that sleeps\n\nPress Wake / Suspend to play it.",
+      "fill": "orange",
+      "page": "explore"
+    },
+    "data": {
+      "x": 470,
+      "y": 520,
+      "w": 340,
+      "text": "Same data as today's page: gateway GET /status. Nothing new needed.\nNew on the page: scout and comb shown as two machines at the top, so it's clear which one is asleep.",
+      "fill": "gray",
+      "page": "explore"
+    },
+    "alts": {
+      "x": 0,
+      "y": 1200,
+      "text": "Five bee directions",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "explore"
+    },
+    "icons-title": {
+      "x": 0,
+      "y": 2620,
+      "text": "Icons",
+      "kind": "title1",
+      "maxW": 1280,
+      "page": "explore"
+    },
+    "console-title": {
+      "x": 0,
+      "y": 3640,
+      "text": "Console style: comb cells + heat strip, plain type",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "explore"
+    },
+    "comb-title": {
+      "x": 0,
+      "y": 5140,
+      "text": "More honeycomb, calm type",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "explore"
+    },
+    "stacks-title": {
+      "x": 0,
+      "y": 6560,
+      "text": "Cells are stacks and their components",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "explore"
+    },
+    "app-title": {
+      "x": 0,
+      "y": 40,
+      "text": "hive: mobile",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "app"
+    },
+    "ds-title": {
+      "x": 0,
+      "y": 1400,
+      "text": "Design system",
+      "kind": "title1",
+      "maxW": 1700,
+      "page": "app"
+    },
+    "app-note": {
+      "x": 1560,
+      "y": 1860,
+      "w": 300,
+      "text": "Cells are only stacks and their components, on comb.\nSolid fill, one colour per stack. Asleep = wax.\nA bee loops its stack's cell while it works a job.\nJobs live on hive-jobs, not comb: they wait there while comb sleeps.\nTry: Suspend, then Queue a scrape.",
+      "fill": "orange",
+      "page": "app"
+    },
+    "old-app-title": {
+      "x": 0,
+      "y": 7980,
+      "text": "Earlier multi-screen app",
+      "kind": "title1",
+      "maxW": 2270,
+      "page": "explore"
+    }
+  },
+  "designSystems": []
+}
