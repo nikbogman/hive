@@ -44,3 +44,17 @@ func TestStackFromCompose(t *testing.T) {
 		t.Errorf("got %+v", st)
 	}
 }
+
+func TestJobFromCompose(t *testing.T) {
+	j, ok, err := JobFromCompose([]byte(`{"name":"unreel","services":{"app":{}},"x-jobs":{"idle_minutes":5}}`))
+	if err != nil || !ok || j.Stack != "unreel" || j.IdleMinutes != 5 {
+		t.Errorf("got %+v %v %v", j, ok, err)
+	}
+	if _, ok, _ := JobFromCompose([]byte(`{"name":"plain","services":{}}`)); ok {
+		t.Error("a stack without x-jobs runs no Jobs")
+	}
+	cfg, err := Parse([]byte(`{"idle_minutes":30,"routes":[],"jobs":[{"stack":"unreel"}]}`), "t")
+	if err != nil || cfg.Jobs[0].IdleMinutes != 30 {
+		t.Errorf("default idle_minutes: got %+v %v", cfg.Jobs, err)
+	}
+}

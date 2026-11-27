@@ -52,12 +52,13 @@ type Router struct {
 	waking *wakeAttempt
 
 	// GET /status (status.go).
-	statusMu   sync.Mutex
-	host       hostState
-	pending    pendingWake
-	routeStats []*routeStat
-	stacks     []routes.Stack
-	kick       chan struct{}
+	statusMu    sync.Mutex
+	host        hostState
+	pending     pendingWake
+	routeStats  []*routeStat
+	stacks      []routes.Stack
+	jobsPending map[string]int // hive-jobs' latest counts per Stack
+	kick        chan struct{}
 }
 
 type routerState struct {

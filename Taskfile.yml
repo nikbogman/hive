@@ -179,6 +179,8 @@ tasks:
             Environment=COMB_MAC_ADDRESS=${COMB_MAC_ADDRESS:?set COMB_MAC_ADDRESS}
             Environment=HOSTD_URL=${HOSTD_URL:?set HOSTD_URL}
             Environment=UI_ORIGIN=${UI_ORIGIN:?set UI_ORIGIN}
+            Environment=HIVE_JOBS_URL=${HIVE_JOBS_URL:-}
+            Environment=HIVE_JOBS_GATEWAY_TOKEN=${HIVE_JOBS_GATEWAY_TOKEN:-}
 
   hostd:
     desc: Build and deploy hostd to comb

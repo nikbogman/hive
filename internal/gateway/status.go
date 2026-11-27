@@ -153,6 +153,8 @@ type status struct {
 	AutoSuspend       bool           `json:"suspend"`
 	Routes            []routeStatus  `json:"routes"`
 	Stacks            []routes.Stack `json:"stacks"`
+	// JobsPending is hive-jobs' queued + running Jobs per Stack, as last pushed.
+	JobsPending map[string]int `json:"jobs_pending"`
 }
 
 // StatusHandler serves GET /status, everything the UI shows but Wake and
@@ -168,6 +170,10 @@ func (g *Router) StatusHandler() http.Handler {
 			AutoSuspend: g.autoSuspend.Load(),
 			Routes:      []routeStatus{},
 			Stacks:      append([]routes.Stack{}, g.stacks...),
+			JobsPending: map[string]int{},
+		}
+		for k, v := range g.jobsPending {
+			st.JobsPending[k] = v
 		}
 		for _, s := range g.routeStats {
 			rs := routeStatus{Name: s.route.Name, URL: s.url, Wake: s.route.Wake}

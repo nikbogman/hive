@@ -36,7 +36,7 @@ Static browser app on Cloudflare Pages, branded **hive**: shows comb's state fro
 Whether comb currently responds to hostd's health check. The UI polls this to decide which of Wake/Suspend is actionable.
 
 **Wake**:
-Sending a WoL magic packet to bring comb out of suspend. Always sent by gateway: on the UI's Wake button, or on a request to a route flagged `wake`. Nothing else wakes comb.
+Sending a WoL magic packet to bring comb out of suspend. Always sent by gateway: on the UI's Wake button, on a request to a route flagged `wake`, or while a Stack with an `x-jobs` block has Jobs pending. Nothing else wakes comb.
 
 **Suspend**:
 Putting comb into suspend-to-RAM — the only sleep state supported. Full shutdown (ACPI S5) is out of scope: WoL after full power-off is unreliable across BIOS/NIC configs. Triggered via hostd by the UI's Suspend button, or by gateway after its idle timeout (only when gateway auto-woke comb).
@@ -55,5 +55,17 @@ _Avoid_: playbook run, apply
 ### Workloads
 
 **Stack**:
-A user-facing workload at `<name>/` in the [deploys](https://github.com/nikbogman/deploys) repo, run as plain Docker Compose on comb and deployed by hostd's stack sync on a push to `main` — outside this repo's Deploy. Its secrets are in `<name>/secrets.env`, sops-encrypted. gateway knows only those with an `x-route` block. See its [README](https://github.com/nikbogman/deploys/blob/main/README.md).
+A user-facing workload at `<name>/` in the [deploys](https://github.com/nikbogman/deploys) repo, run as plain Docker Compose on comb and deployed by hostd's stack sync on a push to `main` — outside this repo's Deploy. Its secrets are in `<name>/secrets.env`, sops-encrypted. gateway knows only those with an `x-route` or `x-jobs` block. See its [README](https://github.com/nikbogman/deploys/blob/main/README.md).
 _Avoid_: service (this repo's term for gateway/hostd; Platform and waker-service are old names for the set), workload (fine informally, but "stack" is the file/directory unit)
+
+**Job**:
+One unit of background work an app asks a Stack to do: a `type`, a JSON payload, and later a result or an error. Held by hive-jobs as queued, running, done or dead (after 5 failed attempts). Queued and running Jobs are its Stack's pending count, which keeps comb awake.
+_Avoid_: task (that's `task`, the Deploy), message, bee (bee runs Jobs; it isn't one)
+
+**hive-jobs**:
+The Cloudflare Worker and Durable Object at [`deployments/hive-jobs`](deployments/hive-jobs/) that holds the Jobs. Apps enqueue with [`@hive/jobs`](packages/jobs/); bee claims; gateway keeps a WebSocket to it for the pending counts. It never calls out: every connection starts from the caller.
+_Avoid_: queue (fine informally), jobs service
+
+**bee**:
+The process that does a Stack's Jobs ([`cmd/bee`](cmd/bee/main.go)): the Stack container's entrypoint, which claims Jobs from hive-jobs and passes each to a long-running worker process as one JSON line on stdin, reading one JSON line back from stdout.
+_Avoid_: consumer, sidecar, worker (that's the process bee runs)

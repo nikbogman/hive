@@ -86,12 +86,22 @@ func main() {
 		router.SetURLs(cfg.Hostname, domain)
 	}
 	// Every upstream is on comb, so the first one tells whether it's up.
+	probeAddr := ""
 	if len(rs.Routes) > 0 {
 		u, err := url.Parse(rs.Routes[0].Upstream)
 		if err != nil {
 			log.Fatal(err)
 		}
-		go router.RunProbe(context.Background(), u.Host, 15*time.Second)
+		probeAddr = u.Host
+		go router.RunProbe(context.Background(), probeAddr, 15*time.Second)
+	}
+	if cfg.JobsURL != "" && len(rs.Jobs) > 0 {
+		// ponytail: Waking for Jobs needs a route to probe; every setup has one.
+		if probeAddr == "" {
+			log.Print("gateway: x-jobs stacks but no route to probe comb with; Jobs won't Wake it")
+		}
+		log.Printf("gateway: watching hive-jobs for %d stack(s)", len(rs.Jobs))
+		go (&gateway.JobsWatch{URL: cfg.JobsURL, Token: cfg.JobsToken, Jobs: rs.Jobs, Router: router, ProbeAddr: probeAddr}).Run(context.Background())
 	}
 
 	log.Printf("gateway serving https://%s on the tailnet", cfg.Hostname)

@@ -19,6 +19,12 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
       - run: node --test ui/app.test.mjs
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: hive-jobs tests
+        working-directory: deployments/hive-jobs
+        run: npm ci && npx tsc -p . && npm test
       - name: Build release assets
         env:
           CGO_ENABLED: '0'
@@ -30,7 +36,9 @@ jobs:
           # scout is a Pi Zero W (armv6); comb is amd64.
           GOARCH=arm GOARM=6 go build -ldflags "$ldflags" -o dist/gateway-linux-arm ./cmd/gateway
           GOARCH=amd64 go build -ldflags "$ldflags" -o dist/hostd-linux-amd64 ./cmd/hostd
-          cd dist && sha256sum gateway-linux-arm hostd-linux-amd64 > SHA256SUMS
+          # bee goes into Stack images (ADD from the release), on comb.
+          GOARCH=amd64 go build -ldflags "$ldflags" -o dist/bee-linux-amd64 ./cmd/bee
+          cd dist && sha256sum gateway-linux-arm hostd-linux-amd64 bee-linux-amd64 > SHA256SUMS
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:

@@ -57,6 +57,21 @@ func FromCompose(data []byte) (r Route, ok bool, err error) {
 	return r, true, nil
 }
 
+// JobFromCompose reads a stack's top-level x-jobs extension. ok is false for
+// a stack without one.
+func JobFromCompose(data []byte) (j Job, ok bool, err error) {
+	var c struct {
+		Name  string `json:"name"`
+		XJobs *Job   `json:"x-jobs"`
+	}
+	if err := json.Unmarshal(data, &c); err != nil || c.XJobs == nil {
+		return j, false, err
+	}
+	j = *c.XJobs
+	j.Stack = c.Name
+	return j, true, nil
+}
+
 // StackFromCompose lists a stack's services, sorted by name, from the same
 // `docker compose config --format json` output.
 func StackFromCompose(data []byte) (Stack, error) {
@@ -100,6 +115,13 @@ func FromDir(dir string, idleMinutes int) (Routes, []byte, error) {
 		}
 		if ok {
 			cfg.Routes = append(cfg.Routes, r)
+		}
+		j, ok, err := JobFromCompose(out)
+		if err != nil {
+			return Routes{}, nil, fmt.Errorf("%s: %w", f, err)
+		}
+		if ok {
+			cfg.Jobs = append(cfg.Jobs, j)
 		}
 		st, err := StackFromCompose(out)
 		if err != nil {

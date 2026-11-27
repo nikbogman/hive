@@ -1,6 +1,8 @@
 package gateway
 
 import (
+	"strings"
+
 	"github.com/nikbogman/hive/internal/env"
 	"github.com/nikbogman/hive/internal/selfupdate"
 )
@@ -17,6 +19,8 @@ type EnvConfig struct {
 	Hostname   string // gateway's own tsnet node: /wake, /settings, path routes
 	StateFile  string // auto-wake/suspend switches and autoWoken, across restarts
 	Update     selfupdate.Config
+	// hive-jobs, for Stacks with x-jobs. Both empty: no Jobs, routes only.
+	JobsURL, JobsToken string
 }
 
 // ConfigFromEnv reads the gateway's runtime configuration. COMB_MAC_ADDRESS
@@ -35,5 +39,7 @@ func ConfigFromEnv() EnvConfig {
 		Hostname:   env.EnvOr("GATEWAY_HOSTNAME", "scout"),
 		StateFile:  env.EnvOr("GATEWAY_STATE_FILE", "/var/lib/gateway/state.json"),
 		Update:     selfupdate.ConfigFromEnv(),
+		JobsURL:    strings.TrimRight(env.EnvOr("HIVE_JOBS_URL", ""), "/"),
+		JobsToken:  env.EnvOr("HIVE_JOBS_GATEWAY_TOKEN", ""),
 	}
 }
