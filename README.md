@@ -111,5 +111,6 @@ After that, day to day:
 ## Notes
 
 - Built for one person, me: one operator, one server, one tailnet.
+- Why hive? It works like a beehive, a colony of workers on a structure that stores things. scout, the always-on Pi, finds work and wakes the others; comb, the server, holds the stores and runs the stacks; bee workers do the Jobs. It was called metal before 2026-11-27, which suggested bare hardware rather than a system that stores and runs things.
 - The UI is public static files but grants nothing: it reveals the tailnet's hostnames, which only tailnet members can reach.
 - Wake-on-LAN needs both machines on one broadcast domain; a cold wake takes about 7 seconds, most of it firmware resume and the link training.
