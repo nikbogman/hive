@@ -1,0 +1,69 @@
+---
+name: hive-ops
+description: Operate hive from the Windows dev machine. Use when testing or building hive's Go code, waking or suspending comb, shipping a gateway/hostd/bee release, running a task Deploy, deploying hive-jobs or adding its tokens, adding a bee worker stack, or redrawing the architecture diagram.
+---
+
+# Operating hive
+
+Vocabulary is in `CONTEXT.md` (scout, comb, gateway, hostd, Stack, Job, hive-jobs, bee worker). Decisions are in `DESIGN.md`.
+
+## Tools live in WSL
+
+`task`, `docker`, `sops`, `age` and a working Go test run are in WSL Debian, not Windows. `gh` and `npx wrangler` (logged in) are on Windows.
+
+Run WSL commands from a script file; inline quoting through Git Bash breaks:
+
+```sh
+cat > "$SCRATCH/run.sh" <<'EOF'
+export PATH=$HOME/.local/bin:$HOME/go/bin:/usr/local/bin:$PATH
+cd /mnt/c/Users/nikbogman/dev/metal
+go vet ./... && go test ./...
+EOF
+MSYS_NO_PATHCONV=1 wsl.exe -d Debian -e sh /mnt/c/.../run.sh
+```
+
+- **Tests:** always in WSL. On Windows, `internal/gateway` (Linux-only WoL syscall) and `internal/hostd` (path separators) fail for reasons unrelated to your change.
+- **Builds:** `GOOS=linux go build ./...` works on Windows for a quick check.
+- **gofmt:** the worktree has CRLF (`core.autocrlf=true`). Check with `tr -d '\r' < f | gofmt -d`.
+
+## Reaching the machines
+
+WSL can't resolve tailnet names. Use LAN IPs: scout `192.168.0.168`, comb `192.168.0.196`. Sudo passwords are in the root `.env` (`*_SUDO_PASSWORD`); load it with `set -a; . ./.env; set +a`. Never print them.
+
+- **Wake comb:** `ssh pi@192.168.0.168 'curl -s -X POST http://127.0.0.1:5000/wake'`. This is gateway's loopback listener; a manual Wake is never auto-suspended.
+- **gateway logs:** `printf '%s\n' "$SCOUT_SUDO_PASSWORD" | ssh pi@192.168.0.168 "sudo -S -p '' journalctl -u gateway -n 30 --no-pager"`
+
+## Shipping
+
+| What changed | How it ships |
+|---|---|
+| Go code in gateway, hostd or bee | Push `main`, wait for CI (`gh run watch <id> --exit-status`), then tag `vX.Y.Z` and push the tag. gateway and hostd update themselves; bee ships as the `bee-linux-amd64` release asset. |
+| gateway's env or unit (`Taskfile.yml` `ENV:`) | A Deploy: check out the release tag clean, then `task --dry gateway`, then `task gateway`. A build that isn't a clean tag pins the binary and stops self-update. |
+| Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; hostd syncs it while comb is awake. |
+| hive-jobs | `npx wrangler deploy` in `deployments/hive-jobs` (tests: `npx vitest run`, `npx tsc -p .`). |
+| The UI | `task ui`, or `npx wrangler@4 pages deploy` on Windows. |
+
+Deploys are manual only: run `task` only when the user asks.
+
+## hive-jobs tokens
+
+The Worker reads three secrets. `GATEWAY_TOKEN` is a string; `APP_TOKENS` and `STACK_TOKENS` are JSON maps from name to token. `wrangler secret put` replaces the whole value, so read what's there from the user's records first. Never invent a value or print one.
+
+1. Generate a token: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+2. Write the updated map to a scratch file, then `npx wrangler secret bulk <file>`, then delete the file.
+3. A stack token also goes in that stack's sops `secrets.env` as `HIVE_JOBS_TOKEN`, next to `HIVE_JOBS_URL=https://hive-jobs.nicola-manoilov.workers.dev`.
+4. Check with `curl -H "Authorization: Bearer $T" $URL/pending`: no token gives 401.
+
+## Adding a bee worker
+
+Follow "Job stacks" in the deploys README: the worker process speaks JSON lines, the image uses `ENTRYPOINT ["bee", "--", ...]`, the stack has an `x-jobs` block, and the stack token is added as above. gateway only watches stacks listed in hostd's `/routes`, so hostd must run v0.5.0 or later.
+
+## The architecture diagram
+
+`docs/architecture.svg` is generated: edit `docs/architecture.py`, then run `python docs/architecture.py docs/architecture-icons.json docs/architecture.svg`. Check the result by rendering it before committing:
+
+```sh
+"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --window-size=1320,850 --screenshot="$SCRATCH/arch.png" "file:///C:/Users/nikbogman/dev/metal/docs/architecture.svg"
+```
+
+Then read the PNG. Keep edges from crossing each other or labels.
