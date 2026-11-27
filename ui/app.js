@@ -148,6 +148,12 @@ export function mountUi(container, options) {
       <div class="axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
       <ol id="events" class="events"></ol>
     </section>
+
+    <section aria-labelledby="automation-heading">
+      <div class="heading"><h2 id="automation-heading">Automation</h2></div>
+      <label class="switch"><span><span>Auto-wake</span><span class="meta">scout wakes comb when a stack is opened</span></span><input type="checkbox" role="switch" name="wake" disabled /></label>
+      <label class="switch"><span><span>Auto-suspend</span><span class="meta">suspends comb when idle, if scout woke it</span></span><input type="checkbox" role="switch" name="suspend" disabled /></label>
+    </section>
   `
   const $ = (selector) => container.querySelector(selector)
   const scout = $('#scout')
@@ -162,6 +168,7 @@ export function mountUi(container, options) {
   const onToday = $('#on-today')
   const days = $('#days')
   const events = $('#events')
+  const switches = container.querySelectorAll('.switch input')
 
   let status = null // the last GET /status, or null if gateway didn't answer
   let pending = null // 'wake' | 'suspend' while one is settling
@@ -304,6 +311,13 @@ export function mountUi(container, options) {
     stacksHeading.textContent = known && awake ? 'Running' : 'Stacks'
     renderComb(Boolean(known && awake))
     renderActivity(now, known, awake)
+
+    for (const input of switches) {
+      if (status && document.activeElement !== input) {
+        input.checked = status[input.name]
+        input.disabled = false
+      }
+    }
   }
 
   const schedule = () => {
@@ -356,6 +370,29 @@ export function mountUi(container, options) {
       void act('wake', () => fetchWithTimeout(`${gatewayBaseUrl}/wake`, { method: 'POST' }))
     }
   })
+
+  // gateway's switches: POST sets one, form-encoded so the browser sends no
+  // extra CORS preflight headers.
+  for (const input of switches) {
+    input.addEventListener('change', async () => {
+      clearError()
+      input.disabled = true
+      try {
+        const response = await fetchWithTimeout(`${gatewayBaseUrl}/settings`, {
+          method: 'POST',
+          body: new URLSearchParams({ [input.name]: input.checked }),
+        })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        const settings = await response.json()
+        if (status) Object.assign(status, settings)
+      } catch (error) {
+        input.checked = !input.checked
+        showError(`Changing the switch failed: ${error.message}.`)
+      }
+      input.disabled = false
+      render()
+    })
+  }
 
   // The loops pause with the tab: no animation or polling nobody sees.
   const onVisibility = () => {

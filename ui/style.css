@@ -337,6 +337,27 @@ h2 {
   background: var(--honey);
 }
 
+/* Automation switches */
+.switch {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.switch > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.switch input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--honey);
+}
+
 .paused *,
 .paused *::before {
   animation-play-state: paused !important;

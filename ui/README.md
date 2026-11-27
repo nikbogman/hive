@@ -32,8 +32,8 @@ in [`index.html`](index.html):
   while the tab is hidden; reduced motion turns all of it off.
 - **One button**: Wake while asleep (`POST` gateway `/wake`), Suspend while
   awake (`POST` hostd `/suspend`).
-- The auto-wake and auto-suspend switches (gateway's `/settings`) are no
-  longer on the page; gateway still serves them.
+- **Auto-wake / Auto-suspend switches**, under Automation: a form-encoded
+  `POST` to gateway's `/settings`.
 - Failures surface in an error line; successes don't. gateway unreachable
   reads as "Unknown".
 
