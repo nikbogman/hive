@@ -1,8 +1,8 @@
-// Package workers runs a Stack's Jobs: it claims them from hive-jobs and hands
-// each to a long-running worker process as one JSON line on its stdin, then
-// reads one JSON line back from its stdout. The worker can be in any
-// language and needs no SDK or server.
-package workers
+// Package worker runs a bee worker's Jobs: it claims them from hive-jobs and
+// hands each to a long-running worker process as one JSON line on its stdin,
+// then reads one JSON line back from its stdout. The worker process can be in
+// any language and needs no SDK or server.
+package worker
 
 import (
 	"bufio"

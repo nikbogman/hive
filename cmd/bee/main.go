@@ -1,5 +1,6 @@
-// bee runs a Stack's Jobs from hive-jobs through a worker process, one JSON
-// line in and one out (internal/workers). It's the Stack container's entrypoint:
+// bee is the entrypoint of a bee worker: the Stack container that runs Jobs
+// from hive-jobs. It feeds each Job to the Stack's worker process, one JSON
+// line in and one out (internal/worker):
 //
 //	ENTRYPOINT ["bee", "--", "python", "worker.py"]
 //
@@ -13,7 +14,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/nikbogman/hive/internal/workers"
+	"github.com/nikbogman/hive/internal/worker"
 	"github.com/nikbogman/hive/internal/env"
 )
 
@@ -25,12 +26,12 @@ func main() {
 		args = args[1:]
 	}
 	if len(args) == 0 {
-		log.Fatal(workers.ErrUsage)
+		log.Fatal(worker.ErrUsage)
 	}
 	log.Printf("bee %s: running %v", version, args)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	b := workers.New(env.MustEnv("HIVE_JOBS_URL"), env.MustEnv("HIVE_JOBS_TOKEN"), args)
+	b := worker.New(env.MustEnv("HIVE_JOBS_URL"), env.MustEnv("HIVE_JOBS_TOKEN"), args)
 	if err := b.Run(ctx); err != nil {
 		log.Fatal(err)
 	}

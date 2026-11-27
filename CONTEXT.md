@@ -60,12 +60,12 @@ _Avoid_: service (this repo's term for gateway/hostd; Platform and waker-service
 
 **Job**:
 One unit of background work an app asks a Stack to do: a `type`, a JSON payload, and later a result or an error. Held by hive-jobs as queued, running, done or dead (after 5 failed attempts). Queued and running Jobs are its Stack's pending count, which keeps comb awake.
-_Avoid_: task (that's `task`, the Deploy), message, bee (bee runs Jobs; it isn't one)
+_Avoid_: task (that's `task`, the Deploy), message, bee worker (it runs Jobs; it isn't one)
 
 **hive-jobs**:
-The Cloudflare Worker and Durable Object at [`deployments/hive-jobs`](deployments/hive-jobs/) that holds the Jobs. Apps enqueue with [`@hive/jobs`](packages/jobs/); bee claims; gateway keeps a WebSocket to it for the pending counts. It never calls out: every connection starts from the caller.
+The Cloudflare Worker and Durable Object at [`deployments/hive-jobs`](deployments/hive-jobs/) that holds the Jobs. Apps enqueue with [`@hive/jobs`](packages/jobs/); bee workers claim; gateway keeps a WebSocket to it for the pending counts. It never calls out: every connection starts from the caller.
 _Avoid_: queue (fine informally), jobs service
 
-**bee**:
-The process that does a Stack's Jobs ([`cmd/bee`](cmd/bee/main.go)): the Stack container's entrypoint, which claims Jobs from hive-jobs and passes each to a long-running worker process as one JSON line on stdin, reading one JSON line back from stdout.
-_Avoid_: consumer, sidecar, worker (that's the process bee runs)
+**bee worker**:
+A Stack that runs Jobs: its container's entrypoint is **bee** ([`cmd/bee`](cmd/bee/main.go), Go package [`internal/worker`](internal/worker/worker.go)), which claims Jobs from hive-jobs, heartbeats their leases, and passes each to the Stack's own long-running **worker process** as one JSON line on stdin, reading one JSON line back from stdout. In code the package is `worker`; in docs, say bee worker for the whole and bee for the binary.
+_Avoid_: consumer, sidecar, bee module
