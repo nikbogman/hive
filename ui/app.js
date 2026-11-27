@@ -142,17 +142,18 @@ export function mountUi(container, options) {
       <div id="comb" class="comb"></div>
     </section>
 
+    <section aria-labelledby="automation-heading">
+      <div class="heading"><h2 id="automation-heading">Automation</h2></div>
+      <label class="switch"><span><span>Auto-wake</span><span class="meta">scout wakes comb when a stack is opened</span></span><input type="checkbox" role="switch" name="wake" disabled /></label>
+      <label class="switch"><span><span>Auto-suspend</span><span class="meta">suspends comb when idle, if scout woke it</span></span><input type="checkbox" role="switch" name="suspend" disabled /></label>
+    </section>
+
+
     <section aria-labelledby="activity-heading">
       <div class="heading"><h2 id="activity-heading">Activity</h2><span id="on-today" class="meta"></span></div>
       <div id="days" class="days"></div>
       <div class="axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
       <ol id="events" class="events"></ol>
-    </section>
-
-    <section aria-labelledby="automation-heading">
-      <div class="heading"><h2 id="automation-heading">Automation</h2></div>
-      <label class="switch"><span><span>Auto-wake</span><span class="meta">scout wakes comb when a stack is opened</span></span><input type="checkbox" role="switch" name="wake" disabled /></label>
-      <label class="switch"><span><span>Auto-suspend</span><span class="meta">suspends comb when idle, if scout woke it</span></span><input type="checkbox" role="switch" name="suspend" disabled /></label>
     </section>
   `
   const $ = (selector) => container.querySelector(selector)
