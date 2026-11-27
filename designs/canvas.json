@@ -40,6 +40,40 @@
       "h": 77,
       "title": "Cell component",
       "page": "app"
+    },
+    "Bees.dc.html": {
+      "x": 470,
+      "y": 300,
+      "w": 1000,
+      "h": 660,
+      "title": "10 bees",
+      "page": "app"
+    },
+    "Bees2.dc.html": {
+      "x": 1550,
+      "y": 300,
+      "w": 1100,
+      "h": 760,
+      "title": "10 more bees (refined, they flutter)",
+      "page": "app",
+      "is_interactive": true
+    },
+    "Glasswing.dc.html": {
+      "x": 1550,
+      "y": 1140,
+      "w": 1100,
+      "h": 440,
+      "title": "Glass wing, edgy (4 takes)",
+      "page": "app",
+      "is_interactive": true
+    },
+    "Icons.dc.html": {
+      "x": 0,
+      "y": 3000,
+      "w": 1280,
+      "h": 620,
+      "title": "10 icons",
+      "page": "app"
     }
   },
   "order": [

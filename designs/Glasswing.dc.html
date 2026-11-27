@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — glass wing, edgy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes gw-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.6)}}
+.gw-wing{transform-box:fill-box;transform-origin:50% 100%;animation:gw-flap .2s ease-in-out infinite}
+.gw-wing.r{animation-delay:.04s}
+@keyframes gw-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.gw-bob{animation:gw-bob 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.gw-wing,.gw-bob{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1100px; height: 440px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; position: relative">
+
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gw-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF8EA" stop-opacity="0.85"></stop><stop offset="1" stop-color="#E9D7AE" stop-opacity="0.3"></stop></linearGradient>
+      <linearGradient id="gw-honey" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9841E"></stop><stop offset="0.4" stop-color="#FFC24E"></stop><stop offset="1" stop-color="#B26E14"></stop></linearGradient>
+      <linearGradient id="gw-black" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0E0B07"></stop><stop offset="0.4" stop-color="#3A2E1E"></stop><stop offset="1" stop-color="#0E0B07"></stop></linearGradient>
+      <clipPath id="gw-abd"><polygon points="14,20 26,20 27.5,25 26,31 20,38 14,31 12.5,25"></polygon></clipPath>
+      <clipPath id="gw-abd-bold"><polygon points="13.5,20 26.5,20 28,25.5 26.5,31.5 20,39 13.5,31.5 12,25.5"></polygon></clipPath>
+      <filter id="gw-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2" stdDeviation="1.4" flood-color="#000000" flood-opacity="0.5"></feDropShadow></filter>
+    </defs>
+  </svg>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 240px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 24px">
+      <svg class="gw-bob" width="128" height="128" viewBox="0 0 40 40" role="img" aria-label="Edgy glass-wing bee"><g filter="url(#gw-shadow)" stroke-linejoin="miter">
+        <g class="gw-wing"><polygon points="18,15 4,6 3,10 8,15.5 17.5,17" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.5"></polygon><path d="M17.5 16 L 5 8 M17.5 16 L 6 13 M10 11 L 9 14.6" stroke="#D8C49A" stroke-width="0.35" fill="none"></path><polygon points="17.5,17.5 8,17 7,20 16,19.5" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.4"></polygon></g>
+        <g class="gw-wing r"><polygon points="22,15 36,6 37,10 32,15.5 22.5,17" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.5"></polygon><path d="M22.5 16 L 35 8 M22.5 16 L 34 13 M30 11 L 31 14.6" stroke="#D8C49A" stroke-width="0.35" fill="none"></path><polygon points="22.5,17.5 32,17 33,20 24,19.5" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.4"></polygon></g>
+        <path d="M18.6 8.6 L 15.5 4.5 L 14.5 5 M21.4 8.6 L 24.5 4.5 L 25.5 5" fill="none" stroke="#3A2E1E" stroke-width="0.8"></path>
+        <polygon points="20,7.5 22.4,8.9 22.4,11.6 20,13 17.6,11.6 17.6,8.9" fill="#1A140C"></polygon>
+        <polygon points="20,12.5 24,14.8 24,19.4 20,21.6 16,19.4 16,14.8" fill="#2A2116"></polygon><polygon points="20,12.5 24,14.8 20,17 16,14.8" fill="#4A3B27"></polygon>
+        <g clip-path="url(#gw-abd)"><rect x="10" y="19" width="20" height="21" fill="url(#gw-honey)"></rect><rect x="10" y="23.4" width="20" height="2.6" fill="url(#gw-black)"></rect><rect x="10" y="28.2" width="20" height="2.6" fill="url(#gw-black)"></rect><rect x="10" y="33" width="20" height="5.5" fill="url(#gw-black)"></rect><polygon points="14,20 20,20 18,38 14,31 12.5,25" fill="#FFF3CF" opacity="0.18"></polygon></g>
+        <path d="M20 38 L 20 39.6" stroke="#0E0B07" stroke-width="0.8"></path>
+      </g></svg>
+      <svg width="22" height="22" viewBox="0 0 40 40" aria-hidden="true"><polygon points="18,15 3,6 3,11 9,16 17.5,17" fill="url(#gw-wing)"></polygon><polygon points="22,15 37,6 37,11 31,16 22.5,17" fill="url(#gw-wing)"></polygon><polygon points="20,11 24.5,13.6 24.5,19 20,21.6 15.5,19 15.5,13.6" fill="#2A2116"></polygon><g clip-path="url(#gw-abd-bold)"><rect x="10" y="19" width="20" height="21" fill="#F2AE3C"></rect><rect x="10" y="24" width="20" height="3.2" fill="#0E0B07"></rect><rect x="10" y="30" width="20" height="9" fill="#0E0B07"></rect></g></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">A · Glass wing, edged</span><span style="font-size: 12px; color: #A89B84">Angular veined wings, hex thorax, three crisp bands.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 240px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 24px">
+      <svg class="gw-bob" width="128" height="128" viewBox="0 0 40 40" role="img" aria-label="Edgy bee, bold stripes"><g filter="url(#gw-shadow)" stroke-linejoin="miter">
+        <g class="gw-wing"><polygon points="18,15 5,4 2.5,8 7,15 17.5,17" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.5"></polygon><path d="M17.5 16 L 4.5 6.5 M17.5 16 L 5.5 12.5" stroke="#D8C49A" stroke-width="0.35" fill="none"></path></g>
+        <g class="gw-wing r"><polygon points="22,15 35,4 37.5,8 33,15 22.5,17" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.5"></polygon><path d="M22.5 16 L 35.5 6.5 M22.5 16 L 34.5 12.5" stroke="#D8C49A" stroke-width="0.35" fill="none"></path></g>
+        <path d="M18.6 8.6 L 16 4 M21.4 8.6 L 24 4" fill="none" stroke="#3A2E1E" stroke-width="0.8"></path>
+        <polygon points="20,7.5 22.4,8.9 22.4,11.6 20,13 17.6,11.6 17.6,8.9" fill="#1A140C"></polygon>
+        <polygon points="20,12.5 24,14.8 24,19.4 20,21.6 16,19.4 16,14.8" fill="#2A2116"></polygon><polygon points="20,12.5 24,14.8 20,17 16,14.8" fill="#4A3B27"></polygon>
+        <g clip-path="url(#gw-abd-bold)"><rect x="10" y="19" width="20" height="21" fill="url(#gw-honey)"></rect><rect x="10" y="22.8" width="20" height="3.6" fill="url(#gw-black)"></rect><rect x="10" y="28.6" width="20" height="3.6" fill="url(#gw-black)"></rect><rect x="10" y="34.4" width="20" height="5" fill="url(#gw-black)"></rect></g>
+      </g></svg>
+      <svg width="22" height="22" viewBox="0 0 40 40" aria-hidden="true"><polygon points="18,15 4,4 2,9 8,16 17.5,17" fill="url(#gw-wing)"></polygon><polygon points="22,15 36,4 38,9 32,16 22.5,17" fill="url(#gw-wing)"></polygon><polygon points="20,11 24.5,13.6 24.5,19 20,21.6 15.5,19 15.5,13.6" fill="#2A2116"></polygon><g clip-path="url(#gw-abd-bold)"><rect x="10" y="19" width="20" height="21" fill="#F2AE3C"></rect><rect x="10" y="23" width="20" height="4" fill="#0E0B07"></rect><rect x="10" y="30" width="20" height="9" fill="#0E0B07"></rect></g></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">B · Bold bands</span><span style="font-size: 12px; color: #A89B84">Thicker black bands, sharper swept wings.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 240px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 24px">
+      <svg class="gw-bob" width="128" height="128" viewBox="0 0 40 40" role="img" aria-label="Edgy bee in flight"><g transform="rotate(-24 20 22)" filter="url(#gw-shadow)" stroke-linejoin="miter">
+        <g class="gw-wing"><polygon points="18,15 4,6 3,10 8,15.5 17.5,17" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.5"></polygon><path d="M17.5 16 L 5 8 M17.5 16 L 6 13" stroke="#D8C49A" stroke-width="0.35" fill="none"></path></g>
+        <g class="gw-wing r"><polygon points="22,15 36,6 37,10 32,15.5 22.5,17" fill="url(#gw-wing)" stroke="#FFF8EA" stroke-width="0.5"></polygon><path d="M22.5 16 L 35 8 M22.5 16 L 34 13" stroke="#D8C49A" stroke-width="0.35" fill="none"></path></g>
+        <path d="M18.6 8.6 L 15.5 4.5 M21.4 8.6 L 24.5 4.5" fill="none" stroke="#3A2E1E" stroke-width="0.8"></path>
+        <polygon points="20,7.5 22.4,8.9 22.4,11.6 20,13 17.6,11.6 17.6,8.9" fill="#1A140C"></polygon>
+        <polygon points="20,12.5 24,14.8 24,19.4 20,21.6 16,19.4 16,14.8" fill="#2A2116"></polygon><polygon points="20,12.5 24,14.8 20,17 16,14.8" fill="#4A3B27"></polygon>
+        <g clip-path="url(#gw-abd)"><rect x="10" y="19" width="20" height="21" fill="url(#gw-honey)"></rect><rect x="10" y="23.4" width="20" height="2.6" fill="url(#gw-black)"></rect><rect x="10" y="28.2" width="20" height="2.6" fill="url(#gw-black)"></rect><rect x="10" y="33" width="20" height="5.5" fill="url(#gw-black)"></rect></g>
+      </g><path d="M4 36 L 9 33.5 M3 31 L 7 29.6" stroke="#4A3E2C" stroke-width="0.8" stroke-linecap="round"></path></svg>
+      <svg width="22" height="22" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-24 20 22)"><polygon points="18,15 3,6 3,11 9,16 17.5,17" fill="url(#gw-wing)"></polygon><polygon points="22,15 37,6 37,11 31,16 22.5,17" fill="url(#gw-wing)"></polygon><polygon points="20,11 24.5,13.6 24.5,19 20,21.6 15.5,19 15.5,13.6" fill="#2A2116"></polygon><g clip-path="url(#gw-abd-bold)"><rect x="10" y="19" width="20" height="21" fill="#F2AE3C"></rect><rect x="10" y="24" width="20" height="3.2" fill="#0E0B07"></rect><rect x="10" y="30" width="20" height="9" fill="#0E0B07"></rect></g></g></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">C · In flight</span><span style="font-size: 12px; color: #A89B84">A, tilted into its loop around the cell.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 240px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 24px">
+      <svg class="gw-bob" width="128" height="128" viewBox="0 0 40 40" role="img" aria-label="Edgy bee, flat colours"><g stroke-linejoin="miter">
+        <g class="gw-wing"><polygon points="18,15 4,6 3,10 8,15.5 17.5,17" fill="#EFE7D8" opacity="0.55"></polygon><path d="M17.5 16 L 5 8 M17.5 16 L 6 13" stroke="#15120D" stroke-width="0.5" fill="none" opacity="0.5"></path></g>
+        <g class="gw-wing r"><polygon points="22,15 36,6 37,10 32,15.5 22.5,17" fill="#EFE7D8" opacity="0.55"></polygon><path d="M22.5 16 L 35 8 M22.5 16 L 34 13" stroke="#15120D" stroke-width="0.5" fill="none" opacity="0.5"></path></g>
+        <path d="M18.6 8.6 L 15.5 4.5 M21.4 8.6 L 24.5 4.5" fill="none" stroke="#EFE7D8" stroke-width="0.8"></path>
+        <polygon points="20,7.5 22.4,8.9 22.4,11.6 20,13 17.6,11.6 17.6,8.9" fill="#EFE7D8"></polygon>
+        <polygon points="20,12.5 24,14.8 24,19.4 20,21.6 16,19.4 16,14.8" fill="#EBA53A"></polygon>
+        <g clip-path="url(#gw-abd)"><rect x="10" y="19" width="20" height="21" fill="#EBA53A"></rect><rect x="10" y="23.4" width="20" height="2.6" fill="#15120D"></rect><rect x="10" y="28.2" width="20" height="2.6" fill="#15120D"></rect><rect x="10" y="33" width="20" height="5.5" fill="#15120D"></rect></g>
+        <polygon points="14,20 26,20 27.5,25 26,31 20,38 14,31 12.5,25" fill="none" stroke="#EFE7D8" stroke-width="0.7"></polygon>
+      </g></svg>
+      <svg width="22" height="22" viewBox="0 0 40 40" aria-hidden="true"><polygon points="18,15 3,6 3,11 9,16 17.5,17" fill="#EFE7D8" opacity="0.6"></polygon><polygon points="22,15 37,6 37,11 31,16 22.5,17" fill="#EFE7D8" opacity="0.6"></polygon><polygon points="20,11 24.5,13.6 24.5,19 20,21.6 15.5,19 15.5,13.6" fill="#EBA53A"></polygon><g clip-path="url(#gw-abd-bold)"><rect x="10" y="19" width="20" height="21" fill="#EBA53A"></rect><rect x="10" y="24" width="20" height="3.2" fill="#15120D"></rect><rect x="10" y="30" width="20" height="9" fill="#15120D"></rect></g></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">D · Flat, logo colours</span><span style="font-size: 12px; color: #A89B84">Same shape in the logo's flat honey and cream.</span></figcaption>
+  </figure>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":440}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
