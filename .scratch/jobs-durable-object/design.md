@@ -104,7 +104,7 @@ stateDiagram-v2
 |---|---|
 | hive-jobs Worker + DO | TypeScript with a plain `fetch` handler, no framework. Uses the DO's `ctx.storage.sql`, alarms, and WebSocket hibernation (`ctx.acceptWebSocket`). Exposes a `WorkerEntrypoint` for service bindings. Lives in `deployments/hive-jobs/` and deploys with `wrangler deploy` from Windows. |
 | `@hive/jobs` (producer) | TypeScript, about 50 lines, in `packages/jobs/`. Apps install it as a git dependency pinned to a tag. |
-| `bee` (consumer) | Go, in `cmd/bee/` + `internal/bee/`. Uses `net/http` only. Ships as a release asset, `bee-linux-amd64`, on a `vX.Y.Z` tag. |
+| `bee` (consumer) | Go, in `cmd/bee/` + `internal/workers/`. Uses `net/http` only. Ships as a release asset, `bee-linux-amd64`, on a `vX.Y.Z` tag. |
 | gateway | Go. Promotes `coder/websocket` from indirect to direct in go.mod, so no new dependency. |
 | Tests | One `vitest` file using `@cloudflare/vitest-pool-workers` for the job states. One Go test for the wrapper, using a fake worker process (`sh -c 'read l; echo …'`). |
 

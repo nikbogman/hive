@@ -22,6 +22,7 @@ My self-hosting platform: a home server that sleeps until one of its apps is ope
 
 - **Wake on request.** Open an app and the server wakes up: gateway, on an always-on Pi, holds the request, sends Wake-on-LAN, and proxies once the app answers, in about 7 seconds. When nothing has used it for a while, it goes back to sleep, but only if gateway woke it.
 - **Push to deploy.** Apps are plain Docker Compose stacks in the [deploys](https://github.com/nikbogman/deploys) repo. Pushing to `main` deploys them: the server pulls the repo and brings up what changed.
+- **Background jobs from the cloud.** Apps on Cloudflare queue Jobs in hive-jobs; the server wakes for them, bee runs them, and the app reads the result. Nothing at home is reachable from the internet.
 - **Secrets in git, encrypted.** Each stack's secrets are SOPS-encrypted for two age keys, the dev machine's and the server's, and decrypted only where they're used.
 - **Self-updating, with rollback.** Tagging a release ships both services: each device installs the new binary on its own, and puts the old one back if the new one won't start.
 - **One hostname per app, tailnet only.** Every app gets `https://<app>.<tailnet>.ts.net`, with TLS and the caller's identity from Tailscale. A firewall lets only the Pi reach an app's port on the LAN.
@@ -56,6 +57,16 @@ A Go service on comb, outside Docker so it stays in control while Docker redeplo
 ### Stacks <img src="https://cdn.simpleicons.org/docker/2496ED" height="16" alt="">
 
 Plain Compose projects in [deploys](https://github.com/nikbogman/deploys): today Immich, and a shared Postgres (with pgvector) and Valkey for every stack. Data lives under `/srv/stacks/`, and the photo library on the HDD, which spins down when idle. [More](https://github.com/nikbogman/deploys/blob/main/README.md).
+
+### Jobs <img src="https://cdn.simpleicons.org/cloudflareworkers/F38020" height="16" alt="">
+
+For work an app on Cloudflare needs done on comb (a headed browser, the home IP, the HDD). Every connection starts from home.
+
+1. **hive-jobs** ([`deployments/hive-jobs`](deployments/hive-jobs/)), a Cloudflare Worker with a SQLite Durable Object, holds the Jobs: queued, running, done, or dead after 5 failed attempts. Apps enqueue and read results with [`@hive/jobs`](packages/jobs/), over a service binding or HTTPS.
+2. **gateway** keeps a WebSocket open to hive-jobs. While a stack with an `x-jobs` block has Jobs pending, it wakes comb and holds off suspend.
+3. **bee** ([`cmd/bee`](cmd/bee/main.go), package [`internal/workers`](internal/workers/workers.go)) is the stack's entrypoint. It claims Jobs, heartbeats their 2-minute lease, and hands each to the stack's worker, in any language, as one JSON line on stdin; the worker writes one line back on stdout. Leases, retries and backoff live in bee, so a worker is a ten-line loop.
+
+How a stack opts in: [Job stacks](https://github.com/nikbogman/deploys/blob/main/README.md#job-stacks). Rationale: [DESIGN.md](DESIGN.md#design-decisions).
 
 ### The UI <img src="https://cdn.simpleicons.org/cloudflarepages/F38020" height="16" alt="">
 
