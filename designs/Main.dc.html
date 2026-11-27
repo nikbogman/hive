@@ -2,115 +2,198 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Metal logo directions</title>
+<title>hive — control page</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#16181C}a:hover{color:#000}
+a{color:#F3EEE6}a:hover{color:#FFFFFF}
 </style>
 </helmet>
-<div style="width: 1280px; height: 720px; box-sizing: border-box; padding: 56px 64px; background: #ECEDEF; font-family: 'Space Grotesk', system-ui, sans-serif; color: #16181C; display: flex; flex-direction: column; gap: 32px">
-  <div style="display: flex; justify-content: space-between; align-items: flex-end">
-    <div style="display: flex; flex-direction: column; gap: 6px">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #555B64; letter-spacing: 0.08em">LOGO DIRECTIONS</span>
-      <h1 style="margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -0.03em">metal</h1>
+<div style="width: 390px; min-height: 1240px; box-sizing: border-box; background: #13110D; color: #F3EEE6; font-family: 'Space Grotesk', system-ui, sans-serif; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
+        <polygon points="32,5 55.4,18.5 55.4,45.5 32,59 8.6,45.5 8.6,18.5" fill="none" stroke="#D9CFBF" stroke-width="4" stroke-linejoin="round"></polygon>
+        <polygon points="32,17 45,24.5 45,39.5 32,47 19,39.5 19,24.5" fill="{{logoFill}}" stroke="none"></polygon>
+      </svg>
+      <span style="font-size: 23px; font-weight: 600; letter-spacing: -0.03em">hive</span>
     </div>
-    <span style="font-size: 15px; color: #555B64">Orange glow = awake. The mark lights up only when the server is on.</span>
-  </div>
+    <button type="button" aria-label="Refresh" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #2D2820; background: #1C1914; color: #D9CFBF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M8 16H3v5"></path></svg>
+    </button>
+  </header>
 
-  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; flex: 1">
-
-    <!-- A Ingot -->
-    <div style="display: flex; flex-direction: column; gap: 12px">
-      <div style="flex: 1; background: #111316; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
-        <svg width="96" height="96" viewBox="0 0 64 64" role="img" aria-label="Ingot mark">
-          <polygon points="6,46 58,46 49,18 15,18" fill="#23262C" stroke="#C9CDD3" stroke-width="2.5" stroke-linejoin="round"></polygon>
-          <line x1="17" y1="37" x2="47" y2="37" stroke="{{accent}}" stroke-width="3.5" stroke-linecap="round"></line>
-        </svg>
-        <span style="font-size: 40px; font-weight: 600; letter-spacing: -0.03em; color: #EEF0F3">metal</span>
-      </div>
-      <div style="display: flex; gap: 12px; align-items: center">
-        <div style="width: 72px; height: 72px; border-radius: 18px; background: #111316; display: flex; align-items: center; justify-content: center">
-          <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><polygon points="6,46 58,46 49,18 15,18" fill="#23262C" stroke="#C9CDD3" stroke-width="3" stroke-linejoin="round"></polygon><line x1="17" y1="37" x2="47" y2="37" stroke="{{accent}}" stroke-width="4" stroke-linecap="round"></line></svg>
-        </div>
-        <div style="height: 72px; flex: 1; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px">
-          <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><polygon points="6,46 58,46 49,18 15,18" fill="none" stroke="#16181C" stroke-width="4" stroke-linejoin="round"></polygon><line x1="17" y1="37" x2="47" y2="37" stroke="{{accent}}" stroke-width="5" stroke-linecap="round"></line></svg>
-          <span style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em">metal</span>
-        </div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 2px">
-        <strong style="font-size: 17px">A · Ingot</strong>
-        <span style="font-size: 14px; color: #555B64">A metal bar at rest, with a hot seam. Simple, and works at favicon size.</span>
-      </div>
+  <section aria-label="Machines" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #1C1914; border: 1px solid #2D2820; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #A69D8E">scout · gateway</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: #5FD39A"></span>Always on</span>
     </div>
-
-    <!-- B Rack -->
-    <div style="display: flex; flex-direction: column; gap: 12px">
-      <div style="flex: 1; background: #111316; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
-        <svg width="96" height="96" viewBox="0 0 64 64" role="img" aria-label="Rack mark">
-          <rect x="8" y="12" width="48" height="11" rx="3" fill="#23262C" stroke="#C9CDD3" stroke-width="2.5"></rect>
-          <rect x="8" y="27" width="48" height="11" rx="3" fill="#23262C" stroke="#C9CDD3" stroke-width="2.5"></rect>
-          <rect x="8" y="42" width="48" height="11" rx="3" fill="#23262C" stroke="#C9CDD3" stroke-width="2.5"></rect>
-          <circle cx="48" cy="17.5" r="2.8" fill="{{accent}}"></circle>
-          <line x1="14" y1="17.5" x2="30" y2="17.5" stroke="#C9CDD3" stroke-width="2" stroke-linecap="round"></line>
-          <line x1="14" y1="32.5" x2="30" y2="32.5" stroke="#5C626C" stroke-width="2" stroke-linecap="round"></line>
-          <line x1="14" y1="47.5" x2="30" y2="47.5" stroke="#5C626C" stroke-width="2" stroke-linecap="round"></line>
-        </svg>
-        <span style="font-size: 40px; font-weight: 600; letter-spacing: -0.03em; color: #EEF0F3">metal</span>
-      </div>
-      <div style="display: flex; gap: 12px; align-items: center">
-        <div style="width: 72px; height: 72px; border-radius: 18px; background: #111316; display: flex; align-items: center; justify-content: center">
-          <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="11" rx="3" fill="#23262C" stroke="#C9CDD3" stroke-width="3"></rect><rect x="8" y="27" width="48" height="11" rx="3" fill="#23262C" stroke="#C9CDD3" stroke-width="3"></rect><rect x="8" y="42" width="48" height="11" rx="3" fill="#23262C" stroke="#C9CDD3" stroke-width="3"></rect><circle cx="48" cy="17.5" r="3.2" fill="{{accent}}"></circle></svg>
-        </div>
-        <div style="height: 72px; flex: 1; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px">
-          <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="12" width="48" height="11" rx="3" fill="none" stroke="#16181C" stroke-width="4"></rect><rect x="8" y="27" width="48" height="11" rx="3" fill="none" stroke="#16181C" stroke-width="4"></rect><rect x="8" y="42" width="48" height="11" rx="3" fill="none" stroke="#16181C" stroke-width="4"></rect><circle cx="48" cy="17.5" r="4" fill="{{accent}}"></circle></svg>
-          <span style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em">metal</span>
-        </div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 2px">
-        <strong style="font-size: 17px">B · Rack</strong>
-        <span style="font-size: 14px; color: #555B64">Three server units with one power LED. Reads as "homelab" right away.</span>
-      </div>
+    <div style="background: #1C1914; border: 1px solid {{combBorder}}; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #A69D8E">comb · stacks</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{stateColor}}"></span>{{combShort}}</span>
     </div>
+  </section>
 
-    <!-- C Nut -->
-    <div style="display: flex; flex-direction: column; gap: 12px">
-      <div style="flex: 1; background: #111316; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
-        <svg width="96" height="96" viewBox="0 0 64 64" role="img" aria-label="Hex nut mark">
-          <polygon points="32,5 55,18.5 55,45.5 32,59 9,45.5 9,18.5" fill="#23262C" stroke="#C9CDD3" stroke-width="2.5" stroke-linejoin="round"></polygon>
-          <path d="M24.5 25.5a11 11 0 1 0 15 0" fill="none" stroke="{{accent}}" stroke-width="3.5" stroke-linecap="round"></path>
-          <line x1="32" y1="20" x2="32" y2="32" stroke="{{accent}}" stroke-width="3.5" stroke-linecap="round"></line>
-        </svg>
-        <span style="font-size: 40px; font-weight: 600; letter-spacing: -0.03em; color: #EEF0F3">metal</span>
-      </div>
-      <div style="display: flex; gap: 12px; align-items: center">
-        <div style="width: 72px; height: 72px; border-radius: 18px; background: #111316; display: flex; align-items: center; justify-content: center">
-          <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,5 55,18.5 55,45.5 32,59 9,45.5 9,18.5" fill="#23262C" stroke="#C9CDD3" stroke-width="3" stroke-linejoin="round"></polygon><path d="M24.5 25.5a11 11 0 1 0 15 0" fill="none" stroke="{{accent}}" stroke-width="4" stroke-linecap="round"></path><line x1="32" y1="20" x2="32" y2="32" stroke="{{accent}}" stroke-width="4" stroke-linecap="round"></line></svg>
+  <section aria-labelledby="state" style="background: #1C1914; border: 1px solid #2D2820; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+    <p id="state" aria-live="polite" style="margin: 0; display: flex; align-items: center; gap: 12px; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1">
+      <span style="width: 14px; height: 14px; border-radius: 50%; background: {{stateColor}}; box-shadow: 0 0 0 6px {{stateHalo}}"></span>{{stateLabel}}
+    </p>
+    <p style="margin: 0; font-size: 15px; color: #C4BBAC">{{subtitle}}</p>
+
+    <sc-if value="{{ isAwake }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 14px">
+          <span style="color: #A69D8E">Sleeps in</span>
+          <span>18 min</span>
         </div>
-        <div style="height: 72px; flex: 1; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 10px">
-          <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,5 55,18.5 55,45.5 32,59 9,45.5 9,18.5" fill="none" stroke="#16181C" stroke-width="4" stroke-linejoin="round"></polygon><path d="M24.5 25.5a11 11 0 1 0 15 0" fill="none" stroke="{{accent}}" stroke-width="5" stroke-linecap="round"></path><line x1="32" y1="20" x2="32" y2="32" stroke="{{accent}}" stroke-width="5" stroke-linecap="round"></line></svg>
-          <span style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em">metal</span>
+        <div style="height: 6px; border-radius: 3px; background: #2D2820; overflow: hidden">
+          <div style="width: 40%; height: 100%; background: {{honey}}; border-radius: 3px"></div>
         </div>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 2px">
-        <strong style="font-size: 17px">C · Nut</strong>
-        <span style="font-size: 14px; color: #555B64">A hex nut with a power symbol. Shows the on/off job most directly.</span>
-      </div>
+    </sc-if>
+
+    <sc-if value="{{ showWake }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ wake }}" disabled="{{ busy }}" style="height: 60px; border-radius: 14px; border: 0; background: {{honey}}; color: #1F1503; font: 700 18px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg>
+        {{wakeLabel}}
+      </button>
+    </sc-if>
+    <sc-if value="{{ isAwake }}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{ suspend }}" style="height: 56px; border-radius: 14px; border: 1px solid #3D362B; background: #2A251D; color: #F3EEE6; font: 600 17px 'Space Grotesk', sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v10"></path><path d="M18.4 6.6a9 9 0 1 1-12.8 0"></path></svg>
+        Suspend comb
+      </button>
+    </sc-if>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #1C1914; border: 1px solid #2D2820; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #A69D8E">Last wake</span>
+      <span style="font-size: 20px; font-weight: 600">8.6s</span>
     </div>
+    <div style="background: #1C1914; border: 1px solid #2D2820; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #A69D8E">On today</span>
+      <span style="font-size: 20px; font-weight: 600">2h 14m</span>
+    </div>
+  </section>
 
-  </div>
+  <section aria-labelledby="stacks-h" style="display: flex; flex-direction: column; gap: 8px">
+    <h2 id="stacks-h" style="margin: 4px 4px 0; font-size: 14px; font-weight: 500; color: #A69D8E">Stacks on comb</h2>
+    <sc-for list="{{ stacks }}" as="s" hint-placeholder-count="3">
+      <a href="#" style="text-decoration: none; background: #1C1914; border: 1px solid #2D2820; border-radius: 14px; padding: 0 16px; display: flex; align-items: center; gap: 12px; min-height: 52px">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: {{s.dot}}"></span>
+        <span style="flex: 1; font-size: 16px; color: #F3EEE6">{{s.name}}</span>
+        <span style="font-size: 13px; color: #A69D8E">{{s.meta}}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A69D8E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+      </a>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="auto-h" style="display: flex; flex-direction: column; gap: 8px">
+    <h2 id="auto-h" style="margin: 4px 4px 0; font-size: 14px; font-weight: 500; color: #A69D8E">Automation</h2>
+    <div style="background: #1C1914; border: 1px solid #2D2820; border-radius: 14px; display: flex; flex-direction: column">
+      <label style="display: flex; align-items: center; justify-content: space-between; padding: 0 16px; min-height: 52px; border-bottom: 1px solid #2D2820; font-size: 16px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span>Auto-wake</span><span style="font-size: 13px; color: #A69D8E">scout wakes comb on a request</span></span>
+        <input type="checkbox" role="switch" checked style="width: 22px; height: 22px; accent-color: {{honey}}">
+      </label>
+      <label style="display: flex; align-items: center; justify-content: space-between; padding: 0 16px; min-height: 52px; font-size: 16px">
+        <span style="display: flex; flex-direction: column; gap: 2px"><span>Auto-suspend</span><span style="font-size: 13px; color: #A69D8E">after each stack's idle time</span></span>
+        <input type="checkbox" role="switch" checked style="width: 22px; height: 22px; accent-color: {{honey}}">
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="today-h" style="display: flex; flex-direction: column; gap: 8px">
+    <h2 id="today-h" style="margin: 4px 4px 0; font-size: 14px; font-weight: 500; color: #A69D8E">Today</h2>
+    <ol style="list-style: none; margin: 0; padding: 4px 16px; background: #1C1914; border: 1px solid #2D2820; border-radius: 14px; display: flex; flex-direction: column">
+      <sc-for list="{{ events }}" as="e" hint-placeholder-count="3">
+        <li style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #2D2820; font-size: 15px">
+          <span style="color: #A69D8E; width: 44px; font-variant-numeric: tabular-nums">{{e.at}}</span>
+          <span style="color: {{e.color}}">{{e.label}}</span>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <footer style="text-align: center; font-size: 13px; color: #A69D8E">Works only from a device on the tailnet</footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF6B2C","options":["#FF6B2C","#FFB020","#E5484D"]},"$preview":{"width":1280,"height":720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"honey":{"editor":"color","default":"#F5B53D","options":["#F5B53D","#FFC94A","#E8A33A","#F2D06B"]},"startAwake":{"editor":"boolean","default":true},"$preview":{"width":390,"height":1240}}'>
 class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      mode: (props.startAwake ?? true) ? 'awake' : 'asleep',
+      events: [
+        { at: '14:02', type: 'woke' },
+        { at: '11:48', type: 'suspended' },
+        { at: '10:15', type: 'woke' },
+      ],
+    };
+  }
+  now() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
   renderVals() {
-    return { accent: this.props.accent ?? '#FF6B2C' };
+    const honey = this.props.honey ?? '#F5B53D';
+    const wax = '#8E9AAB';
+    const mode = this.state.mode;
+    const isAwake = mode === 'awake';
+    const waking = mode === 'waking';
+    const stateColor = isAwake ? honey : waking ? honey : wax;
+    const names = [
+      { name: 'immich', ago: '2 min ago', wake: true },
+      { name: 'popcorn', ago: '1 h ago', wake: true },
+      { name: 'unreel', ago: 'no requests yet', wake: false },
+    ];
+    return {
+      honey,
+      isAwake,
+      showWake: !isAwake,
+      busy: waking,
+      stateColor,
+      stateHalo: isAwake || waking ? 'rgba(245,181,61,0.18)' : 'rgba(142,154,171,0.18)',
+      logoFill: isAwake ? honey : waking ? 'rgba(245,181,61,0.45)' : 'transparent',
+      combBorder: isAwake ? 'rgba(245,181,61,0.45)' : '#2D2820',
+      combShort: isAwake ? 'Awake' : waking ? 'Waking…' : 'Asleep',
+      stateLabel: isAwake ? 'Awake' : waking ? 'Waking…' : 'Asleep',
+      subtitle: isAwake
+        ? '42 min · woken by immich'
+        : waking
+          ? 'scout sent the wake. Usually under 10 seconds.'
+          : 'Since 11:48 · wakes on request',
+      wakeLabel: waking ? 'Waking comb…' : 'Wake comb',
+      stacks: names.map((s) => ({
+        name: s.name,
+        dot: isAwake ? '#5FD39A' : wax,
+        meta: isAwake ? s.ago : s.wake ? 'asleep · wakes on open' : 'asleep',
+      })),
+      events: this.state.events.map((e) => ({
+        at: e.at,
+        label: e.type === 'woke' ? 'Woke' : 'Suspended',
+        color: e.type === 'woke' ? honey : wax,
+      })),
+      wake: () => {
+        this.setState({ mode: 'waking' });
+        clearTimeout(this.t);
+        this.t = setTimeout(() => {
+          this.setState((s) => ({ mode: 'awake', events: [{ at: this.now(), type: 'woke' }, ...s.events] }));
+        }, 1600);
+      },
+      suspend: () => {
+        this.setState((s) => ({ mode: 'asleep', events: [{ at: this.now(), type: 'suspended' }, ...s.events] }));
+      },
+    };
+  }
+  componentWillUnmount() {
+    clearTimeout(this.t);
   }
 }
 </script>

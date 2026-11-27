@@ -1,4 +1,4 @@
-// Package hostd runs on blackberry behind its own tailscale serve
+// Package hostd runs on comb behind its own tailscale serve
 // instance. The UI calls it straight from the browser; main wraps it in CORS.
 package hostd
 
@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/nikbogman/metal/internal/httpresponse"
-	"github.com/nikbogman/metal/internal/tailnet"
+	"github.com/nikbogman/hive/internal/httpresponse"
+	"github.com/nikbogman/hive/internal/tailnet"
 )
 
 type Suspender interface {
@@ -19,7 +19,7 @@ type EventLogger interface {
 }
 
 // sync.Once, not a bool: net/http serves concurrently. Also the only
-// reachability edge this app can observe -- it's asleep whenever blackberry
+// reachability edge this app can observe -- it's asleep whenever comb
 // goes unreachable, so it can never log that transition.
 type reachabilityTracker struct {
 	once sync.Once

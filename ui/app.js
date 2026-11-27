@@ -1,19 +1,9 @@
-// metal: blackberry's control page. Everything shown comes from gateway's
-// GET /status (gateway probes blackberry and keeps the last two days of
-// wakes and suspends); Wake goes to gateway, Suspend to hostd.
+// hive: comb's control page. Everything shown comes from gateway's
+// GET /status (gateway probes comb, keeps the last two days of wakes and
+// suspends, and the stacks from the deploys repo); Wake goes to gateway,
+// Suspend to hostd.
 
-// Lucide icon paths (ISC license), inlined so there's nothing to fetch.
-const ICONS = {
-  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
-  refresh:
-    '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
-  external: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
-  alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
-}
-const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
-
-// The ingot: a metal bar with a seam that glows while blackberry is awake.
-const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="6,46 58,46 49,18 15,18" fill="#23262c" stroke="#c9cdd3" stroke-width="3" stroke-linejoin="round"/><line class="seam" x1="17" y1="37" x2="47" y2="37" stroke-width="4" stroke-linecap="round"/></svg>`
+const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,5 55.4,18.5 55.4,45.5 32,59 8.6,45.5 8.6,18.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><polygon class="logo-cell" points="32,17 45,24.5 45,39.5 32,47 19,39.5 19,24.5"/></svg>`
 
 const POLL_MS = 12_000
 // While a Wake or Suspend is settling, poll fast so the page follows it.
@@ -22,6 +12,17 @@ const FAST_POLL_FOR_MS = 90_000
 const REQUEST_TIMEOUT_MS = 8_000
 
 const MINUTE = 60_000
+const DAY = 24 * 60 * MINUTE
+
+// One honey tone per stack, in the order the stacks come.
+const STACK_COLORS = ['#EBA53A', '#B9852F', '#D9A55C', '#C98A2E', '#F0C277']
+// Phone cell: 66 x 76.2, 4 px gap, every other row shifted half a step.
+const CELL_W = 66
+const CELL_H = 76.2
+const STEP_X = 70
+const STEP_Y = 60.6
+const COMB_W = 358
+const PER_ROW = 5
 
 const clock = (date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
@@ -29,46 +30,89 @@ function duration(ms) {
   const minutes = Math.max(0, Math.round(ms / MINUTE))
   if (minutes < 60) return `${minutes} min`
   const hours = Math.floor(minutes / 60)
-  return `${hours}h ${minutes % 60}m`
-}
-
-function ago(date, now) {
-  const ms = now - date
-  if (ms < MINUTE) return 'just now'
-  if (ms < 60 * MINUTE) return `${Math.round(ms / MINUTE)} min ago`
-  if (ms < 24 * 60 * MINUTE) return `${Math.round(ms / (60 * MINUTE))} h ago`
-  return date.toLocaleDateString()
+  return `${hours} h ${minutes % 60} m`
 }
 
 // A login like "nik@github" reads as "nik"; a route name stays as it is.
 const who = (by) => by.split('@')[0]
 
-const startOfToday = (now) => {
-  const d = new Date(now)
+const startOfDay = (date) => {
+  const d = new Date(date)
   d.setHours(0, 0, 0, 0)
   return d
 }
 
 /**
- * How long blackberry has been awake since local midnight, from gateway's
- * events and its current state. Exported for tests.
+ * comb's awake periods between from and to, as [start, end] Dates, from
+ * gateway's events and its current state. Exported for tests.
  */
-export function awakeToday(events, awake, since, now = new Date()) {
-  const midnight = startOfToday(now)
-  const today = events.map((e) => ({ at: new Date(e.at), type: e.type })).filter((e) => e.at >= midnight)
-  // The state at midnight is the opposite of what the first event today made
-  // it; with no events today, it's been the current one since `since`.
-  let on = today.length ? today[0].type === 'suspended' : Boolean(awake)
-  let from = today.length ? midnight : new Date(Math.max(midnight, new Date(since)))
-  let total = 0
-  for (const e of today) {
-    if (on) total += e.at - from
-    on = e.type === 'woke'
-    from = e.at
+export function awakeSpans(events, awake, since, from, to) {
+  const evs = events.map((e) => ({ at: new Date(e.at), type: e.type })).sort((a, b) => a.at - b.at)
+  const before = evs.filter((e) => e.at < from)
+  const after = evs.filter((e) => e.at >= from)
+  // The state at `from`: the last event before it, else the opposite of the
+  // next one, else (no events at all) the current state since `since`.
+  let on, start
+  if (before.length) on = before[before.length - 1].type === 'woke'
+  else if (after.length) on = after[0].type === 'suspended'
+  else on = Boolean(awake)
+  if (on) start = evs.length ? from : new Date(Math.max(from, new Date(since)))
+  const spans = []
+  for (const e of after.filter((x) => x.at < to)) {
+    if (e.type === 'woke' && !start) start = e.at
+    if (e.type === 'suspended' && start) {
+      spans.push([start, e.at])
+      start = null
+    }
   }
-  if (on) total += now - from
-  return total
+  if (start && start < to) spans.push([start, to])
+  return spans
 }
+
+/** How long comb has been awake since local midnight. Exported for tests. */
+export function awakeToday(events, awake, since, now = new Date()) {
+  return awakeSpans(events, awake, since, startOfDay(now), now).reduce((sum, [a, b]) => sum + (b - a), 0)
+}
+
+/**
+ * Lays the cells out as a honeycomb: rows of up to PER_ROW, each centred, and
+ * a row the same length as the one above shifted half a step so they
+ * interlock. Exported for tests.
+ */
+export function combLayout(count) {
+  // Rows alternate k and k+1 cells, so a few cells cluster like real comb
+  // (3 -> 1 over 2, 7 -> 2, 3, 2) instead of a flat line.
+  const k = Math.min(PER_ROW - 1, Math.max(1, Math.floor(Math.sqrt(count))))
+  const rows = []
+  for (let left = count; left > 0; ) {
+    const n = Math.min(left, rows.length % 2 ? k + 1 : k)
+    rows.push(n)
+    left -= n
+  }
+  const cells = []
+  let prevX = null
+  rows.forEach((n, r) => {
+    let x = (COMB_W - (n * STEP_X - (STEP_X - CELL_W))) / 2
+    // Same parity as the row above means the centres line up: shift to interlock.
+    if (prevX !== null && Math.abs(((x - prevX) / (STEP_X / 2)) % 2) < 0.01) x += STEP_X / 2
+    prevX = x
+    for (let i = 0; i < n; i++) cells.push({ x: x + i * STEP_X, y: r * STEP_Y })
+  })
+  const minX = cells.length ? Math.min(...cells.map((c) => c.x)) : 0
+  for (const c of cells) c.x -= minX
+  const width = cells.length ? Math.max(...cells.map((c) => c.x)) + CELL_W : 0
+  const height = cells.length ? (rows.length - 1) * STEP_Y + CELL_H : 0
+  return { cells, width, height }
+}
+
+// The tag of an image reference: "ghcr.io/a/b:v3@sha256:..." -> "v3".
+const imageTag = (image = '') => {
+  const ref = image.split('@')[0]
+  const i = ref.lastIndexOf(':')
+  return i > ref.lastIndexOf('/') ? ref.slice(i + 1) : ''
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /**
  * Renders the page into `container` and starts polling. Returns a cleanup
@@ -78,73 +122,57 @@ export function mountUi(container, options) {
   const { hostdBaseUrl, gatewayBaseUrl, intervalMs = POLL_MS } = options
 
   container.innerHTML = `
-    <header>
-      <h1 class="brand">${LOGO}<span>metal</span></h1>
-      <button id="refresh" class="icon-button" type="button" aria-label="Refresh">${icon('refresh')}</button>
+    <header class="top">
+      <h1 class="brand">${LOGO}<span>hive</span></h1>
+      <span id="scout" class="meta">scout</span>
     </header>
 
-    <section class="card status" aria-labelledby="state">
-      <p id="state" class="state" aria-live="polite"><span class="dot"></span><span id="state-label">Checking…</span></p>
-      <p id="subtitle" class="subtitle"></p>
-      <div id="countdown" class="countdown" hidden>
-        <div class="countdown-label"><span>Sleeps in</span><span id="countdown-value"></span></div>
-        <div class="bar"><div id="countdown-bar"></div></div>
+    <section class="machine" aria-labelledby="state">
+      <span id="mark" class="mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <div class="machine-text">
+        <p id="state" class="state" aria-live="polite">Checking…</p>
+        <p id="subtitle" class="meta"></p>
       </div>
-      <button id="primary" class="primary" type="button" disabled>${icon('power')}<span>Wake</span></button>
+      <button id="primary" class="action" type="button" disabled>Wake</button>
     </section>
-
-    <div class="stats">
-      <div class="card stat"><span>Last wake</span><span id="last-wake">—</span></div>
-      <div class="card stat"><span>On today</span><span id="on-today">—</span></div>
-    </div>
+    <p id="action-error" role="alert" hidden></p>
 
     <section aria-labelledby="stacks-heading">
-      <h2 id="stacks-heading">Stacks</h2>
-      <div id="stacks" class="list stacks"></div>
+      <div class="heading"><h2 id="stacks-heading">Stacks</h2><span id="stacks-count" class="meta"></span></div>
+      <div id="comb" class="comb"></div>
     </section>
 
-    <section aria-labelledby="automation-heading">
-      <h2 id="automation-heading">Automation</h2>
-      <div class="card list">
-        <label class="switch"><span>Auto-wake</span><input type="checkbox" role="switch" name="wake" disabled /></label>
-        <label class="switch"><span>Auto-suspend</span><input type="checkbox" role="switch" name="suspend" disabled /></label>
-      </div>
+    <section aria-labelledby="activity-heading">
+      <div class="heading"><h2 id="activity-heading">Activity</h2><span id="on-today" class="meta"></span></div>
+      <div id="days" class="days"></div>
+      <div class="axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <ol id="events" class="events"></ol>
     </section>
-
-    <section aria-labelledby="today-heading">
-      <h2 id="today-heading">Today</h2>
-      <ol id="events" class="card list events"></ol>
-    </section>
-
-    <p id="action-error" role="alert" hidden>${icon('alert')}<span></span></p>
-    <footer>Works only from a device on the tailnet</footer>
   `
   const $ = (selector) => container.querySelector(selector)
-  const stateLabel = $('#state-label')
+  const scout = $('#scout')
+  const mark = $('#mark')
+  const stateLabel = $('#state')
   const subtitle = $('#subtitle')
-  const countdown = $('#countdown')
-  const countdownValue = $('#countdown-value')
-  const countdownBar = $('#countdown-bar')
   const primary = $('#primary')
-  const primaryLabel = primary.querySelector('span')
-  const refresh = $('#refresh')
-  const lastWake = $('#last-wake')
-  const onToday = $('#on-today')
-  const stacks = $('#stacks')
-  const events = $('#events')
   const errorElement = $('#action-error')
-  const errorText = errorElement.querySelector('span')
-  const switches = container.querySelectorAll('.switch input')
+  const stacksHeading = $('#stacks-heading')
+  const stacksCount = $('#stacks-count')
+  const comb = $('#comb')
+  const onToday = $('#on-today')
+  const days = $('#days')
+  const events = $('#events')
 
   let status = null // the last GET /status, or null if gateway didn't answer
   let pending = null // 'wake' | 'suspend' while one is settling
   let fastUntil = 0
   let pollInFlight = false
   let timerId = 0
+  let combKey = ''
 
   const showError = (message) => {
     errorElement.hidden = false
-    errorText.textContent = message
+    errorElement.textContent = message
   }
   const clearError = () => {
     errorElement.hidden = true
@@ -156,90 +184,65 @@ export function mountUi(container, options) {
     return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timeoutId))
   }
 
-  const render = () => {
-    const now = new Date()
-    const awake = status?.awake
-    const known = status !== null && awake !== undefined && awake !== null
-    const waking = pending === 'wake' || (status?.wake_pending && !awake)
-    const state = known ? (awake ? 'awake' : 'asleep') : 'unknown'
-    container.dataset.state = state
+  // Stacks from the deploys repo; an older gateway only knows its routes.
+  const stacksOf = (st) =>
+    st?.stacks?.length ? st.stacks : (st?.routes ?? []).map((r) => ({ name: r.name, services: [{ name: r.name }] }))
 
-    if (!known) {
-      stateLabel.textContent = status === null && !pollInFlight ? 'Unknown' : 'Checking…'
-      subtitle.textContent = status === null && !pollInFlight ? "Can't reach gateway on raspberry." : ''
-    } else if (waking) {
-      stateLabel.textContent = 'Waking…'
-      subtitle.textContent = 'Usually takes under 10 seconds.'
-    } else if (pending === 'suspend' && awake) {
-      stateLabel.textContent = 'Suspending…'
-      subtitle.textContent = ''
-    } else if (awake) {
-      stateLabel.textContent = 'Awake'
-      const parts = [duration(now - new Date(status.since))]
-      if (status.woken_by) parts.push(`woken by ${who(status.woken_by)}`)
-      subtitle.textContent = parts.join(' · ')
-    } else {
-      stateLabel.textContent = 'Asleep'
-      const parts = [`Since ${clock(new Date(status.since))}`]
-      if (status.wake && status.routes.some((r) => r.wake)) parts.push('wakes on request')
-      subtitle.textContent = parts.join(' · ')
-    }
-
-    // Countdown: only when gateway did the waking and will suspend it again.
-    const sleepsAt = awake && status.sleeps_at ? new Date(status.sleeps_at) : null
-    countdown.hidden = !sleepsAt
-    if (sleepsAt) {
-      const left = sleepsAt - now
-      countdownValue.textContent = left > MINUTE ? duration(left) : 'any moment'
-      const window = status.idle_window_seconds * 1000
-      countdownBar.style.width = `${window > 0 ? Math.min(100, Math.max(0, (left / window) * 100)) : 0}%`
-    } else if (awake && known && !pending) {
-      subtitle.textContent += status.suspend ? ' · stays on until you suspend it' : ' · auto-suspend is off'
-    }
-
-    const showWake = !known || !awake
-    primary.className = showWake ? 'primary wake' : 'primary'
-    primaryLabel.textContent = waking ? 'Waking…' : pending === 'suspend' ? 'Suspending…' : showWake ? 'Wake' : 'Suspend'
-    primary.disabled = pending !== null || waking || pollInFlight && !known
-
-    lastWake.textContent = status?.last_wake_seconds ? `${status.last_wake_seconds.toFixed(1)}s` : '—'
-    onToday.textContent = known ? duration(awakeToday(status.events, awake, status.since, now)) : '—'
-
-    stacks.replaceChildren(
-      ...(status?.routes ?? []).map((route) => {
-        const row = document.createElement('a')
-        row.className = 'card stack'
-        row.href = route.url
-        row.target = '_blank'
-        row.rel = 'noopener'
-        const meta = !awake
-          ? route.wake
-            ? 'sleeping · wakes on open'
-            : 'sleeping'
-          : route.last_request
-            ? ago(new Date(route.last_request), now)
-            : 'no requests yet'
-        row.innerHTML = `<span class="dot"></span><span class="stack-name"></span><span class="stack-meta"></span>${icon('external')}`
-        row.querySelector('.stack-name').textContent = route.name
-        row.querySelector('.stack-meta').textContent = meta
-        return row
-      }),
+  // Rebuilt only when the stacks or the state change, so the fill plays once
+  // per wake and not on every poll.
+  const renderComb = (awake) => {
+    const stacks = stacksOf(status)
+    const key = JSON.stringify([stacks, awake])
+    if (key === combKey) return
+    combKey = key
+    const urls = new Map((status?.routes ?? []).map((r) => [r.name, r.url]))
+    const items = stacks.flatMap((s, si) =>
+      s.services.map((svc) => ({ stack: s.name, svc, color: STACK_COLORS[si % STACK_COLORS.length], url: urls.get(s.name) })),
     )
-    if (status && status.routes.length === 0) {
-      const empty = document.createElement('p')
-      empty.className = 'card empty'
-      empty.textContent = 'No stacks are routed through gateway.'
-      stacks.replaceChildren(empty)
-    }
+    const { cells, width, height } = combLayout(items.length)
+    comb.style.width = `${width}px`
+    comb.style.height = `${height}px`
+    comb.innerHTML = items
+      .map((it, i) => {
+        const tag = imageTag(it.svc.image)
+        const label = `${it.svc.name}, stack ${it.stack}, ${awake ? 'awake' : 'asleep'}`
+        const body = `<span class="cell-fill" style="--c:${it.color};animation-delay:${i * 140}ms"></span><span class="cell-sheen" style="animation-delay:${900 + i * 140}ms"></span><span class="cell-name">${escapeHtml(it.svc.name)}</span>${tag ? `<span class="cell-tag">${escapeHtml(tag)}</span>` : ''}`
+        const pos = `left:${cells[i].x}px;top:${cells[i].y}px`
+        return it.url
+          ? `<a class="cell" href="${escapeHtml(it.url)}" target="_blank" rel="noopener" style="${pos}" aria-label="Open ${escapeHtml(it.stack)}: ${escapeHtml(label)}">${body}</a>`
+          : `<span class="cell" role="img" style="${pos}" aria-label="${escapeHtml(label)}">${body}</span>`
+      })
+      .join('')
+    const services = items.length
+    stacksCount.textContent = stacks.length
+      ? `${stacks.length} stack${stacks.length === 1 ? '' : 's'} · ${services} component${services === 1 ? '' : 's'}`
+      : ''
+    if (!stacks.length && status) comb.innerHTML = '<p class="meta">No stacks in deploys yet.</p>'
+  }
 
-    const midnight = startOfToday(now)
-    const todays = (status?.events ?? []).filter((e) => new Date(e.at) >= midnight).reverse()
+  const renderActivity = (now, known, awake) => {
+    const evs = status?.events ?? []
+    const today = startOfDay(now)
+    const yesterday = new Date(today - DAY)
+    const bar = (name, from, to) => {
+      const spans = known ? awakeSpans(evs, awake, status.since, from, to) : []
+      const pct = (t) => (((t - from) / DAY) * 100).toFixed(2)
+      const aria = spans.length ? `${name} awake ${spans.map(([a, b]) => `${clock(a)} to ${clock(b)}`).join(', ')}` : `${name} asleep`
+      return `<div class="day"><span>${name}</span><div class="track" role="img" aria-label="${aria}">${spans
+        .map(([a, b]) => `<span style="left:${pct(a)}%;width:${Math.max(0.6, pct(b) - pct(a))}%"></span>`)
+        .join('')}</div></div>`
+    }
+    days.innerHTML = bar('Yesterday', yesterday, today) + bar('Today', today, now)
+    onToday.textContent = known ? `${duration(awakeToday(evs, awake, status.since, now))} on today` : ''
+
+    const recent = [...evs].reverse().slice(0, 5)
     events.replaceChildren(
-      ...todays.map((e) => {
+      ...recent.map((e) => {
+        const at = new Date(e.at)
         const li = document.createElement('li')
         const time = document.createElement('time')
         time.dateTime = e.at
-        time.textContent = clock(new Date(e.at))
+        time.textContent = `${at >= today ? 'Today' : 'Yest.'} ${clock(at)}`
         const label = document.createElement('span')
         label.className = e.type
         label.textContent = e.type === 'woke' ? 'Woke' : 'Suspended'
@@ -247,21 +250,60 @@ export function mountUi(container, options) {
         return li
       }),
     )
-    if (!todays.length) {
+    if (!recent.length) {
       const li = document.createElement('li')
-      li.className = 'empty'
-      li.textContent = known ? 'Nothing yet today' : '—'
+      li.className = 'meta'
+      li.textContent = known ? 'Nothing in the last two days' : '—'
       events.replaceChildren(li)
     }
+  }
 
-    for (const input of switches) {
-      if (status && document.activeElement !== input) {
-        input.checked = status[input.name]
-        input.disabled = false
+  const render = () => {
+    const now = new Date()
+    const awake = status?.awake
+    const known = status !== null && awake !== undefined && awake !== null
+    const waking = pending === 'wake' || (status?.wake_pending && !awake)
+    const state = known ? (awake ? 'awake' : 'asleep') : 'unknown'
+    container.dataset.state = waking ? 'waking' : state
+
+    scout.textContent = status === null && !pollInFlight ? "can't reach scout" : 'scout · always on'
+
+    if (!known) {
+      stateLabel.textContent = status === null && !pollInFlight ? 'comb: unknown' : 'Checking…'
+      subtitle.textContent = status === null && !pollInFlight ? 'gateway on scout didn’t answer.' : ''
+    } else if (waking) {
+      stateLabel.textContent = 'Waking comb…'
+      subtitle.textContent = 'usually under 10 s'
+    } else if (pending === 'suspend' && awake) {
+      stateLabel.textContent = 'Suspending comb…'
+      subtitle.textContent = ''
+    } else if (awake) {
+      stateLabel.textContent = 'comb is awake'
+      const parts = [duration(now - new Date(status.since))]
+      if (status.woken_by) parts.push(`woken by ${who(status.woken_by)}`)
+      if (status.sleeps_at) {
+        const left = new Date(status.sleeps_at) - now
+        parts.push(left > MINUTE ? `sleeps in ${duration(left)}` : 'sleeps any moment')
+      } else {
+        parts.push(status.suspend ? 'stays on until you suspend it' : 'auto-suspend is off')
       }
+      subtitle.textContent = parts.join(' · ')
+    } else {
+      stateLabel.textContent = 'comb is asleep'
+      const parts = [`since ${clock(new Date(status.since))}`]
+      if (status.wake && status.routes.some((r) => r.wake)) parts.push('opening a stack wakes it')
+      subtitle.textContent = parts.join(' · ')
     }
-    refresh.disabled = pollInFlight
-    refresh.setAttribute('aria-busy', String(pollInFlight))
+    mark.className = `mark${known && awake ? ' live' : waking ? ' waking' : ''}`
+
+    const showWake = !known || !awake
+    primary.className = showWake ? 'action wake' : 'action'
+    primary.textContent = waking ? 'Waking…' : pending === 'suspend' ? 'Suspending…' : showWake ? 'Wake' : 'Suspend'
+    primary.disabled = pending !== null || waking || (pollInFlight && !known)
+
+    stacksHeading.textContent = known && awake ? 'Running' : 'Stacks'
+    renderComb(Boolean(known && awake))
+    renderActivity(now, known, awake)
   }
 
   const schedule = () => {
@@ -308,44 +350,27 @@ export function mountUi(container, options) {
 
   primary.addEventListener('click', () => {
     if (status?.awake) {
-      // Suspend lives on hostd, Wake on gateway (blackberry can't wake itself).
+      // Suspend lives on hostd, Wake on gateway (comb can't wake itself).
       void act('suspend', () => fetchWithTimeout(`${hostdBaseUrl}/suspend`, { method: 'POST' }))
     } else {
       void act('wake', () => fetchWithTimeout(`${gatewayBaseUrl}/wake`, { method: 'POST' }))
     }
   })
 
-  // gateway's switches: POST sets one, form-encoded so the browser sends no
-  // extra CORS preflight headers.
-  for (const input of switches) {
-    input.addEventListener('change', async () => {
-      clearError()
-      input.disabled = true
-      try {
-        const response = await fetchWithTimeout(`${gatewayBaseUrl}/settings`, {
-          method: 'POST',
-          body: new URLSearchParams({ [input.name]: input.checked }),
-        })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        const settings = await response.json()
-        if (status) Object.assign(status, settings)
-      } catch (error) {
-        input.checked = !input.checked
-        showError(`Changing the switch failed: ${error.message}.`)
-      }
-      input.disabled = false
-      render()
-    })
+  // The loops pause with the tab: no animation or polling nobody sees.
+  const onVisibility = () => {
+    container.classList.toggle('paused', document.hidden)
+    if (!document.hidden) void poll()
   }
-
-  refresh.addEventListener('click', () => void poll())
+  document.addEventListener('visibilitychange', onVisibility)
 
   void poll()
-  // The countdown and "ago" labels tick between polls.
+  // "sleeps in" and the bars tick between polls.
   const tickId = setInterval(render, 30_000)
 
   return () => {
     clearTimeout(timerId)
     clearInterval(tickId)
+    document.removeEventListener('visibilitychange', onVisibility)
   }
 }

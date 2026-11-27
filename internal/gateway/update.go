@@ -11,12 +11,12 @@ import (
 	"os"
 	"time"
 
-	"github.com/nikbogman/metal/internal/routes"
-	"github.com/nikbogman/metal/internal/selfupdate"
+	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/hive/internal/selfupdate"
 )
 
 // Updates keeps gateway current without a Deploy: every Every, it fetches
-// the routes file from hostd (only answers while blackberry is awake, which is
+// the routes file from hostd (only answers while comb is awake, which is
 // also the only time the stacks change) and checks for a new gateway release.
 // Either one ends Run, so main exits and systemd restarts gateway on the new
 // routes or binary.

@@ -15,14 +15,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/nikbogman/metal/internal/httpresponse"
-	"github.com/nikbogman/metal/internal/routes"
-	"github.com/nikbogman/metal/internal/tailnet"
+	"github.com/nikbogman/hive/internal/httpresponse"
+	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/hive/internal/tailnet"
 )
 
-// Router fronts the stacks in the routes file: it wakes blackberry on request
-// for routes that ask for it, holds the request until blackberry answers, then
-// reverse-proxies. It also suspends blackberry again once it has been idle,
+// Router fronts the stacks in the routes file: it wakes comb on request
+// for routes that ask for it, holds the request until comb answers, then
+// reverse-proxies. It also suspends comb again once it has been idle,
 // but only if the Router woke it. Both are switchable at runtime (SettingsHandler).
 type Router struct {
 	hostdURL     string
@@ -44,7 +44,7 @@ type Router struct {
 
 	// stateFile keeps autoWoken and the two switches across restarts, which
 	// self-updates make routine: without it, a restart after an auto-wake
-	// would leave blackberry up for good. Empty: in memory only.
+	// would leave comb up for good. Empty: in memory only.
 	stateFile string
 	saveMu    sync.Mutex
 
@@ -56,6 +56,7 @@ type Router struct {
 	host       hostState
 	pending    pendingWake
 	routeStats []*routeStat
+	stacks     []routes.Stack
 	kick       chan struct{}
 }
 
@@ -156,7 +157,7 @@ func (g *Router) touch(idle time.Duration) {
 	}
 }
 
-// RouteHandler holds a Wake route's request until blackberry is reachable.
+// RouteHandler holds a Wake route's request until comb is reachable.
 func (g *Router) RouteHandler(r routes.Route) (http.Handler, error) {
 	u, err := url.Parse(r.Upstream)
 	if err != nil {
@@ -185,7 +186,7 @@ func (g *Router) RouteHandler(r routes.Route) (http.Handler, error) {
 		if r.Wake && g.autoWake.Load() {
 			if err := g.awake(req.Context(), target, r.Name); err != nil {
 				w.Header().Set("Retry-After", "30")
-				http.Error(w, "blackberry is waking, retry shortly", http.StatusServiceUnavailable)
+				http.Error(w, "comb is waking, retry shortly", http.StatusServiceUnavailable)
 				return
 			}
 		}
@@ -227,7 +228,7 @@ func (g *Router) up(ctx context.Context, addr string) bool {
 
 // awake returns once addr answers, sending WoL if it doesn't. Concurrent
 // callers share one attempt, so a burst sends one packet. Every upstream is
-// on blackberry, so the attempt polls whichever addr started it.
+// on comb, so the attempt polls whichever addr started it.
 func (g *Router) awake(ctx context.Context, addr, by string) error {
 	if g.up(ctx, addr) {
 		return nil
@@ -284,7 +285,7 @@ func (g *Router) wake(a *wakeAttempt, addr, by string) {
 	go g.logger.SendEvent("autowake_succeeded", "succeeded", nil, nil)
 }
 
-// RunIdleSuspend suspends blackberry once every route has been idle for its
+// RunIdleSuspend suspends comb once every route has been idle for its
 // idle_minutes, if the Router woke it. A manual Wake is never undone.
 func (g *Router) RunIdleSuspend(ctx context.Context) {
 	t := time.NewTicker(time.Minute)

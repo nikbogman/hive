@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — hive map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EFE7D8}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 22px">
+
+  <header style="height: 40px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; font-weight: 600">hive</span>
+    <span style="font-size: 12px; color: #A89B84">updated 12 s ago</span>
+  </header>
+
+  <div role="group" aria-label="Hive map" style="position: relative; width: 358px; height: 300px">
+    <sc-for list="{{ cells }}" as="c" hint-placeholder-count="7">
+      <a href="#" aria-label="{{c.aria}}" style="position: absolute; left: {{c.x}}; top: {{c.y}}; width: 104px; height: 120px; background: {{c.bg}}; color: {{c.ink}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; text-decoration: none">
+        <span style="font-size: {{c.size}}; font-weight: 600">{{c.title}}</span>
+        <span style="font-size: 12px; opacity: 0.85">{{c.sub}}</span>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <p aria-live="polite" style="margin: 0; font-size: 22px; font-weight: 600">{{headline}}</p>
+    <p style="margin: 0; color: #CFC3AE">{{sub}}</p>
+  </div>
+  <button type="button" onClick="{{ toggle }}" style="height: 48px; border-radius: 8px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 600 15px Inter, sans-serif; cursor: pointer">{{action}}</button>
+
+  <section aria-labelledby="k-ev" style="display: flex; flex-direction: column">
+    <h2 id="k-ev" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Today</h2>
+    <sc-for list="{{ events }}" as="e" hint-placeholder-count="3">
+      <div style="min-height: 40px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #2A231A"><span style="width: 40px; color: #A89B84; font-variant-numeric: tabular-nums">{{e.at}}</span><span style="width: 9px; height: 10px; background: {{e.c}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>{{e.label}}</div>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="k-auto" style="display: flex; flex-direction: column">
+    <h2 id="k-auto" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Automation</h2>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-wake<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-suspend<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true }; }
+  renderVals() {
+    const awake = this.state.awake, honey = '#EBA53A', off = '#2A231A', dim = '#221C15';
+    const lit = (on) => ({ bg: on ? honey : off, ink: on ? '#1D1404' : '#EFE7D8' });
+    const cells = [
+      { x: '127px', y: '90px', title: 'comb', sub: awake ? 'awake' : 'asleep', size: '18px', ...lit(awake), aria: 'comb, ' + (awake ? 'awake' : 'asleep') },
+      { x: '75px', y: '0px', title: 'scout', sub: 'always on', size: '14px', bg: '#3A3022', ink: '#EFE7D8', aria: 'scout, always on' },
+      { x: '179px', y: '0px', title: 'immich', sub: awake ? '2 min ago' : 'asleep', size: '14px', ...lit(awake), aria: 'Open immich' },
+      { x: '231px', y: '90px', title: 'popcorn', sub: awake ? '1 h ago' : 'asleep', size: '14px', ...lit(awake), aria: 'Open popcorn' },
+      { x: '179px', y: '180px', title: 'unreel', sub: awake ? 'no requests' : 'asleep', size: '14px', ...lit(awake), aria: 'Open unreel' },
+      { x: '75px', y: '180px', title: awake ? '18 min' : '—', sub: 'sleeps in', size: '14px', bg: dim, ink: '#CFC3AE', aria: 'Sleeps in' },
+      { x: '23px', y: '90px', title: '8.6 s', sub: 'last wake', size: '14px', bg: dim, ink: '#CFC3AE', aria: 'Last wake took 8.6 seconds' },
+    ];
+    return {
+      cells,
+      headline: awake ? 'comb is awake' : 'comb is asleep',
+      sub: awake ? '42 min · woken by immich · 2 h 14 min on today' : 'since 11:48 · opening a stack wakes it',
+      action: awake ? 'Suspend comb' : 'Wake comb',
+      btnBg: awake ? 'transparent' : honey,
+      btnInk: awake ? '#EFE7D8' : '#1D1404',
+      btnBorder: awake ? '1px solid #3E3527' : '0',
+      toggle: () => this.setState({ awake: !awake }),
+      events: [['14:02', 'Woke'], ['11:48', 'Suspended'], ['10:15', 'Woke']].filter(([at]) => awake || at !== '14:02').map(([at, label]) => ({ at, label, c: label === 'Woke' ? honey : '#6E6352' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

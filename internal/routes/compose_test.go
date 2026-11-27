@@ -34,3 +34,13 @@ func TestRouteFromCompose(t *testing.T) {
 		}
 	}
 }
+
+func TestStackFromCompose(t *testing.T) {
+	st, err := StackFromCompose([]byte(`{"name":"db","services":{"valkey":{"image":"valkey:9"},"postgres":{"image":"pgvector:pg17"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Name != "db" || len(st.Services) != 2 || st.Services[0].Name != "postgres" || st.Services[1].Image != "valkey:9" {
+		t.Errorf("got %+v", st)
+	}
+}

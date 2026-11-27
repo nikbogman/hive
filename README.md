@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="ui/icons/metal.svg" width="88" alt="">
+<img src="ui/icons/hive.svg" width="88" alt="">
 
-# metal
+# hive
 
 My self-hosting platform: a home server that sleeps until one of its apps is opened, deploys its apps on a git push, and keeps itself up to date.
 
@@ -25,33 +25,33 @@ My self-hosting platform: a home server that sleeps until one of its apps is ope
 - **Secrets in git, encrypted.** Each stack's secrets are SOPS-encrypted for two age keys, the dev machine's and the server's, and decrypted only where they're used.
 - **Self-updating, with rollback.** Tagging a release ships both services: each device installs the new binary on its own, and puts the old one back if the new one won't start.
 - **One hostname per app, tailnet only.** Every app gets `https://<app>.<tailnet>.ts.net`, with TLS and the caller's identity from Tailscale. A firewall lets only the Pi reach an app's port on the LAN.
-- **A control page.** metal, the UI, shows whether the server is awake, what woke it, when it sleeps again, today's wakes and suspends, and the apps, with Wake, Suspend and the auto-wake and auto-suspend switches. Its ingot glows when the server is on.
+- **A control page.** hive, the UI, shows whether the server is awake, what woke it, when it sleeps again, today's wakes and suspends, and the stacks as a honeycomb, with Wake and Suspend. The comb fills with honey when the server is on.
 
 ## How it works
 
-![Architecture: a phone or laptop on the tailnet loads the metal UI from Cloudflare Pages and calls gateway on raspberry (wake, status) and hostd on blackberry (suspend). gateway sends Wake-on-LAN to blackberry, proxies to its stacks, and asks hostd for routes and suspend. hostd pulls the deploys repo and both services pull releases from GitHub. Both send events to Grafana Cloud.](docs/architecture.svg)
+![Architecture: a phone or laptop on the tailnet loads the hive UI from Cloudflare Pages and calls gateway on scout (wake, status) and hostd on comb (suspend). gateway sends Wake-on-LAN to comb, proxies to its stacks, and asks hostd for routes and suspend. hostd pulls the deploys repo and both services pull releases from GitHub. Both send events to Grafana Cloud.](docs/architecture.svg)
 
-Two machines, named for their hardware (both are berries); services are named for what they do:
+Two machines, named for their jobs in a beehive: scout finds work and wakes the others, comb holds the stores. Services are named for what they do:
 
 | Machine | Hardware | Role |
 |---|---|---|
-| **blackberry** | Ryzen 3 3250U, 8GB RAM, Ubuntu Server, Ethernet | The server. Runs the stacks. Suspended until needed. |
-| **raspberry** | Raspberry Pi Zero W, Raspbian Lite, Wi-Fi | Always on, low power. On the same LAN as blackberry, so its Wake-on-LAN broadcast lands. |
+| **comb** | Ryzen 3 3250U, 8GB RAM, Ubuntu Server, Ethernet | The server. Runs the stacks. Suspended until needed. |
+| **scout** | Raspberry Pi Zero W, Raspbian Lite, Wi-Fi | Always on, low power. On the same LAN as comb, so its Wake-on-LAN broadcast lands. |
 
 ### gateway <img src="https://cdn.simpleicons.org/raspberrypi/C51A4A" height="16" alt="">
 
-A Go service on raspberry, and its whole tailnet presence: no tailscaled, just in-process tsnet nodes. One, `raspberry`, serves the UI's `/wake`, `/settings` and `/status`; each app gets its own.
+A Go service on scout, and its whole tailnet presence: no tailscaled, just in-process tsnet nodes. One, `scout`, serves the UI's `/wake`, `/settings` and `/status`; each app gets its own.
 
-1. **Wake.** A request to an app while blackberry sleeps sends one magic packet and holds the request until the app's port answers on the LAN.
+1. **Wake.** A request to an app while comb sleeps sends one magic packet and holds the request until the app's port answers on the LAN.
 2. **Proxy.** Then it reverse-proxies, with the caller's tailnet identity checked.
 3. **Suspend.** After each app's `idle_minutes` without traffic, it asks hostd to suspend, if it did the waking.
-4. **Status.** It probes blackberry every 15 seconds and keeps two days of wakes and suspends for the UI.
+4. **Status.** It probes comb every 15 seconds and keeps two days of wakes and suspends for the UI.
 
 Routes come from each stack's `x-route` block, which hostd serves at `/routes`. [More](cmd/gateway/README.md).
 
 ### hostd <img src="https://cdn.simpleicons.org/go/00ADD8" height="16" alt="">
 
-A Go service on blackberry, outside Docker so it stays in control while Docker redeploys. It handles suspend and the health check, and deploys the stacks: every few minutes while awake, it pulls deploys, decrypts each stack's secrets, runs `docker compose up` for the folders that changed (or `down` for removed ones), and keeps the firewall's port list current. [More](cmd/hostd/README.md).
+A Go service on comb, outside Docker so it stays in control while Docker redeploys. It handles suspend and the health check, and deploys the stacks: every few minutes while awake, it pulls deploys, decrypts each stack's secrets, runs `docker compose up` for the folders that changed (or `down` for removed ones), and keeps the firewall's port list current. [More](cmd/hostd/README.md).
 
 ### Stacks <img src="https://cdn.simpleicons.org/docker/2496ED" height="16" alt="">
 

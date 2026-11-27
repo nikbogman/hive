@@ -6,21 +6,21 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/nikbogman/metal/internal/httpresponse"
-	"github.com/nikbogman/metal/internal/routes"
+	"github.com/nikbogman/hive/internal/httpresponse"
+	"github.com/nikbogman/hive/internal/routes"
 )
 
 // eventsKept is how far back GET /status reports wakes and suspends: the UI
 // shows today, in the browser's time zone, so a day either side of the Pi's.
 const eventsKept = 48 * time.Hour
 
-// Event is a change in blackberry's state, as gateway's probe saw it.
+// Event is a change in comb's state, as gateway's probe saw it.
 type Event struct {
 	At   time.Time `json:"at"`
 	Type string    `json:"type"` // "woke" or "suspended"
 }
 
-// hostState is what gateway knows about blackberry, saved with the switches
+// hostState is what gateway knows about comb, saved with the switches
 // so that restarts keep today's history. It's gateway's own view: a probe of
 // the first route's upstream every probeEvery, so it sees a suspend from the
 // UI, gateway or the power button alike.
@@ -45,7 +45,7 @@ type routeStat struct {
 
 // WakeRequested records that a magic packet just went out on by's behalf (a
 // route name, or the caller's login for the UI's Wake), and probes fast until
-// blackberry answers, so the wake's duration is measured to the probe interval.
+// comb answers, so the wake's duration is measured to the probe interval.
 func (g *Router) WakeRequested(by string) {
 	g.statusMu.Lock()
 	g.pending = pendingWake{by: by, at: time.Now()}
@@ -57,7 +57,7 @@ func (g *Router) WakeRequested(by string) {
 }
 
 // RunProbe keeps hostState current by dialing addr (a stack's upstream on
-// blackberry's LAN IP) every probeEvery, or every pollEvery while a wake is
+// comb's LAN IP) every probeEvery, or every pollEvery while a wake is
 // pending. ponytail: "awake" means that stack answers; a host up with the
 // stack down reads as asleep.
 func (g *Router) RunProbe(ctx context.Context, addr string, probeEvery time.Duration) {
@@ -113,6 +113,13 @@ func (g *Router) observe(up bool, now time.Time) {
 	g.save()
 }
 
+// SetStacks records the stacks from the routes file, for GET /status.
+func (g *Router) SetStacks(stacks []routes.Stack) {
+	g.statusMu.Lock()
+	defer g.statusMu.Unlock()
+	g.stacks = stacks
+}
+
 // SetURLs fills each route's public URL once gateway's node knows its tailnet
 // domain: its own hostname for a hostname route, under self's for a path one.
 func (g *Router) SetURLs(self, domain string) {
@@ -137,14 +144,15 @@ type routeStatus struct {
 type status struct {
 	hostState
 	Events []Event `json:"events"`
-	// SleepsAt is when gateway will suspend blackberry if nothing uses it:
+	// SleepsAt is when gateway will suspend comb if nothing uses it:
 	// set only when gateway did the waking and auto-suspend is on.
-	SleepsAt          *time.Time    `json:"sleeps_at"`
-	IdleWindowSeconds float64       `json:"idle_window_seconds"`
-	WakePending       bool          `json:"wake_pending"`
-	AutoWake          bool          `json:"wake"`
-	AutoSuspend       bool          `json:"suspend"`
-	Routes            []routeStatus `json:"routes"`
+	SleepsAt          *time.Time     `json:"sleeps_at"`
+	IdleWindowSeconds float64        `json:"idle_window_seconds"`
+	WakePending       bool           `json:"wake_pending"`
+	AutoWake          bool           `json:"wake"`
+	AutoSuspend       bool           `json:"suspend"`
+	Routes            []routeStatus  `json:"routes"`
+	Stacks            []routes.Stack `json:"stacks"`
 }
 
 // StatusHandler serves GET /status, everything the UI shows but Wake and
@@ -159,6 +167,7 @@ func (g *Router) StatusHandler() http.Handler {
 			AutoWake:    g.autoWake.Load(),
 			AutoSuspend: g.autoSuspend.Load(),
 			Routes:      []routeStatus{},
+			Stacks:      append([]routes.Stack{}, g.stacks...),
 		}
 		for _, s := range g.routeStats {
 			rs := routeStatus{Name: s.route.Name, URL: s.url, Wake: s.route.Wake}

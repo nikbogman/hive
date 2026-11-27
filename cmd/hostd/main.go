@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/nikbogman/metal/internal/cors"
-	"github.com/nikbogman/metal/internal/eventlog"
-	"github.com/nikbogman/metal/internal/hostd"
-	"github.com/nikbogman/metal/internal/selfupdate"
+	"github.com/nikbogman/hive/internal/cors"
+	"github.com/nikbogman/hive/internal/eventlog"
+	"github.com/nikbogman/hive/internal/hostd"
+	"github.com/nikbogman/hive/internal/selfupdate"
 )
 
 // version is set at build time (-ldflags "-X main.version=..."): a release

@@ -1,8 +1,8 @@
 package hostd
 
 import (
-	"github.com/nikbogman/metal/internal/env"
-	"github.com/nikbogman/metal/internal/selfupdate"
+	"github.com/nikbogman/hive/internal/env"
+	"github.com/nikbogman/hive/internal/selfupdate"
 )
 
 // EnvConfig holds hostd runtime configuration read from the process

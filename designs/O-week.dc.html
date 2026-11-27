@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — week comb</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EFE7D8}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="height: 40px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; font-weight: 600">hive</span>
+    <span style="font-size: 12px; color: #A89B84">scout · always on</span>
+  </header>
+
+  <div style="display: flex; align-items: center; gap: 12px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+      <span aria-live="polite" style="font-size: 20px; font-weight: 600">{{headline}}</span>
+      <span style="font-size: 13px; color: #CFC3AE">{{sub}}</span>
+    </div>
+    <button type="button" onClick="{{ toggle }}" style="height: 44px; padding: 0 16px; border-radius: 8px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 600 14px Inter, sans-serif; cursor: pointer">{{action}}</button>
+  </div>
+
+  <section aria-labelledby="o-w" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="o-w" style="margin: 0; font-size: 15px; font-weight: 600">This week</h2><span style="font-size: 12px; color: #A89B84">{{weekTotal}}</span></div>
+    <div role="img" aria-label="Hours comb was awake each day this week, one cell per hour" style="display: flex; flex-direction: column">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <div style="display: flex; align-items: center; height: 12px">
+          <span style="width: 36px; font-size: 11px; color: {{d.labelInk}}">{{d.name}}</span>
+          <div style="display: flex; gap: 0.5px; padding-left: {{d.shift}}">
+            <sc-for list="{{ d.cells }}" as="c" hint-placeholder-count="24">
+              <span style="width: 13px; height: 15px; background: {{c.fill}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding-left: 36px; font-size: 11px; color: #A89B84"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  </section>
+
+  <div role="group" aria-label="Pick a day" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+    <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+      <button type="button" onClick="{{ d.pick }}" aria-pressed="{{d.sel}}" style="height: 44px; border-radius: 6px; border: 1px solid {{d.border}}; background: {{d.bg}}; color: #EFE7D8; font: 500 12px Inter, sans-serif; cursor: pointer">{{d.name}}</button>
+    </sc-for>
+  </div>
+
+  <section aria-labelledby="o-d" style="border: 1px solid #2E271D; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+    <h2 id="o-d" style="margin: 0; font-size: 15px; font-weight: 600">{{dayTitle}}</h2>
+    <sc-for list="{{ dayEvents }}" as="e" hint-placeholder-count="3">
+      <div style="min-height: 34px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #2A231A"><span style="width: 40px; color: #A89B84; font-variant-numeric: tabular-nums">{{e.at}}</span>{{e.label}}</div>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="o-stacks" style="display: flex; flex-direction: column">
+    <h2 id="o-stacks" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Stacks</h2>
+    <sc-for list="{{ stacks }}" as="s" hint-placeholder-count="3">
+      <a href="#" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A; text-decoration: none"><span style="font-weight: 500">{{s.name}}</span><span style="font-size: 13px; color: #A89B84">{{s.meta}}</span></a>
+    </sc-for>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true, day: 6 }; }
+  renderVals() {
+    const { awake, day } = this.state, honey = '#EBA53A';
+    // Illustrative week; gateway keeps only 2 days today.
+    const week = [
+      ['Mon', [[19, 23]]], ['Tue', [[8, 9], [20, 22]]], ['Wed', []], ['Thu', [[18, 23]]],
+      ['Fri', [[12, 13], [19, 24]]], ['Sat', [[8, 9], [19, 23]]], ['Sun', [[10, 11]].concat(awake ? [[14, 14]] : [])],
+    ];
+    const days = week.map(([name, spans], i) => {
+      const on = (h) => spans.some(([a, b]) => h >= a && h <= b);
+      const future = i === 6 ? (h) => h > 14 : () => false;
+      const hours = spans.reduce((n, [a, b]) => n + (b - a + 1), 0);
+      return {
+        name, hours,
+        shift: i % 2 ? '6.75px' : '0px',
+        labelInk: i === day ? '#EFE7D8' : '#A89B84',
+        cells: Array.from({ length: 24 }, (_, h) => ({ fill: on(h) ? honey : future(h) ? '#1C1812' : '#2A231A' })),
+        sel: String(i === day), bg: i === day ? '#2E271D' : 'transparent', border: i === day ? '#EBA53A' : '#2E271D',
+        pick: () => this.setState({ day: i }),
+        spans,
+      };
+    });
+    const d = days[day];
+    const fmt = (h) => String(h).padStart(2, '0') + ':00';
+    return {
+      headline: awake ? 'comb is awake' : 'comb is asleep',
+      sub: awake ? '42 min · woken by immich · sleeps in 18 min' : 'since 11:48 · wakes on request',
+      action: awake ? 'Suspend' : 'Wake',
+      btnBg: awake ? 'transparent' : honey,
+      btnInk: awake ? '#EFE7D8' : '#1D1404',
+      btnBorder: awake ? '1px solid #3E3527' : '0',
+      toggle: () => this.setState({ awake: !awake }),
+      days,
+      weekTotal: days.reduce((n, x) => n + x.hours, 0) + ' h awake',
+      dayTitle: (day === 6 ? 'Today' : d.name) + ' · about ' + d.hours + ' h awake',
+      dayEvents: d.spans.length ? d.spans.flatMap(([a, b]) => [{ at: fmt(a), label: 'Woke' }].concat(b === 14 && day === 6 && awake ? [] : [{ at: fmt(Math.min(b + 1, 23)), label: 'Suspended' }])) : [{ at: '—', label: 'Asleep all day' }],
+      stacks: [['immich', '2 min ago'], ['popcorn', '1 h ago'], ['unreel', 'no requests']].map(([name, ago]) => ({ name, meta: awake ? ago : 'asleep · wakes on open' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

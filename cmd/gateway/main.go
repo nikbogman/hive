@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nikbogman/metal/internal/cors"
-	"github.com/nikbogman/metal/internal/eventlog"
-	"github.com/nikbogman/metal/internal/gateway"
-	"github.com/nikbogman/metal/internal/routes"
-	"github.com/nikbogman/metal/internal/tailnet"
+	"github.com/nikbogman/hive/internal/cors"
+	"github.com/nikbogman/hive/internal/eventlog"
+	"github.com/nikbogman/hive/internal/gateway"
+	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/hive/internal/tailnet"
 )
 
 // version is set at build time (-ldflags "-X main.version=..."): a release
@@ -38,6 +38,7 @@ func main() {
 	logger := eventlog.NewGrafanaCloudLogger(grafanaCfg.LokiURL, grafanaCfg.LokiUser, grafanaCfg.LokiAPIKey, "gateway")
 	sender := gateway.NewWakeOnLanSender()
 	router := gateway.NewRouter(cfg.HostdURL, cfg.MACAddress, sender, logger)
+	router.SetStacks(rs.Stacks)
 	if err := router.LoadState(cfg.StateFile); err != nil {
 		log.Fatal(err)
 	}
@@ -48,7 +49,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// gateway's own tailnet node (raspberry.<tailnet>.ts.net): the Pi runs no
+	// gateway's own tailnet node (scout.<tailnet>.ts.net): the Pi runs no
 	// tailscaled, so this node is both how the UI reaches /wake and /settings
 	// and how gateway reaches hostd.
 	node := gateway.Node(cfg.Hostname, cfg.TsnetDir)
@@ -80,11 +81,11 @@ func main() {
 		log.Printf("gateway route %s on %s%s -> %s", r.Name, cfg.Hostname, r.Path, r.Upstream)
 		mux.Handle(r.Path+"/", http.StripPrefix(r.Path, h))
 	}
-	// "raspberry.tail1234.ts.net." -> "tail1234.ts.net", for the routes' URLs.
+	// "scout.tail1234.ts.net." -> "tail1234.ts.net", for the routes' URLs.
 	if _, domain, ok := strings.Cut(strings.TrimSuffix(tsStatus.Self.DNSName, "."), "."); ok {
 		router.SetURLs(cfg.Hostname, domain)
 	}
-	// Every upstream is on blackberry, so the first one tells whether it's up.
+	// Every upstream is on comb, so the first one tells whether it's up.
 	if len(rs.Routes) > 0 {
 		u, err := url.Parse(rs.Routes[0].Upstream)
 		if err != nil {
@@ -95,7 +96,7 @@ func main() {
 
 	log.Printf("gateway serving https://%s on the tailnet", cfg.Hostname)
 	go func() { log.Fatal(gateway.ServeNode(node, false, cors.Allow(cfg.UIOrigin, mux))) }()
-	// Loopback too, for /wake from a shell on raspberry (no identity there).
+	// Loopback too, for /wake from a shell on scout (no identity there).
 	addr := net.JoinHostPort(cfg.BindHost, cfg.Port)
 	log.Printf("gateway listening on %s", addr)
 	go func() { log.Fatal(http.ListenAndServe(addr, cors.Allow(cfg.UIOrigin, mux))) }()

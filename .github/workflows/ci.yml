@@ -27,7 +27,7 @@ jobs:
           mkdir -p dist
           ldflags="-X main.version=${GITHUB_REF_NAME}"
           # Asset names are <bin>-linux-<GOARCH>, what selfupdate looks for.
-          # raspberry is a Pi Zero W (armv6); blackberry is amd64.
+          # scout is a Pi Zero W (armv6); comb is amd64.
           GOARCH=arm GOARM=6 go build -ldflags "$ldflags" -o dist/gateway-linux-arm ./cmd/gateway
           GOARCH=amd64 go build -ldflags "$ldflags" -o dist/hostd-linux-amd64 ./cmd/hostd
           cd dist && sha256sum gateway-linux-arm hostd-linux-amd64 > SHA256SUMS

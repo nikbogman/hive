@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-const uiOrigin = "https://metal.pages.dev"
+const uiOrigin = "https://hive.pages.dev"
 
 func serve(origin, method string) *httptest.ResponseRecorder {
 	h := Allow(uiOrigin, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

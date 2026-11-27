@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sets blackberry up for hostd's stack sync; run as root by `task stacks`.
+# Sets comb up for hostd's stack sync; run as root by `task stacks`.
 # Idempotent: keys are only generated when missing, the clone only made once.
 #   stacks-setup.sh keys   install git, age and sops; generate the age key and
 #                          the deploy key; print both public keys
@@ -25,7 +25,7 @@ keys)
   install -d -m700 /etc/hostd
   [ -f /etc/hostd/age.key ] || age-keygen -o /etc/hostd/age.key 2>/dev/null
   chmod 600 /etc/hostd/age.key
-  [ -f /etc/hostd/deploy_key ] || ssh-keygen -q -t ed25519 -N '' -C hostd@blackberry -f /etc/hostd/deploy_key
+  [ -f /etc/hostd/deploy_key ] || ssh-keygen -q -t ed25519 -N '' -C hostd@comb -f /etc/hostd/deploy_key
   echo "age $(age-keygen -y /etc/hostd/age.key)"
   echo "deploy $(cat /etc/hostd/deploy_key.pub)"
   ;;

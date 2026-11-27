@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — doors and honey</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3C27A}a:hover{color:#FFE0A8}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 18px">
+
+  <header style="display: flex; align-items: center; gap: 12px; min-height: 44px">
+    <span style="font-size: 16px; font-weight: 600">hive</span>
+    <span aria-live="polite" style="flex: 1; font-size: 13px; color: #CFC3AE">{{machine}}</span>
+    <button type="button" onClick="{{ toggle }}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{action}}</button>
+  </header>
+
+  <h1 style="margin: 0; font-size: 18px; font-weight: 600">Stacks</h1>
+
+  <div style="display: flex; gap: 8px; justify-content: center">
+    <sc-for list="{{ cells }}" as="c" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+        <div style="position: relative; width: 110px; height: 127px; background: {{c.wax}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)">
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; height: {{c.honey}}; background: {{c.honeyC}}"></div>
+          <sc-if value="{{ c.door }}" hint-placeholder-val="{{ false }}">
+            <span style="position: absolute; left: 41px; top: 0; width: 28px; height: 26px; background: #15120D; border-radius: 0 0 14px 14px"></span>
+          </sc-if>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{c.ink}}">
+            <span style="font-size: 13px; font-weight: 600">{{c.name}}</span><span style="font-size: 11px">{{c.tag}}</span>
+          </div>
+        </div>
+        <span style="font-size: 12px; color: #A89B84">stack {{c.stack}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #CFC3AE">
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 9px; background: #6E6352; border-radius: 0 0 8px 8px"></span>Notch on top: a door, reachable from outside through scout</span>
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 9px; background: #EBA53A"></span>Honey: keeps data on comb · deeper = on the HDD</span>
+  </div>
+
+  <section aria-labelledby="s-l" style="display: flex; flex-direction: column">
+    <h2 id="s-l" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Components</h2>
+    <sc-for list="{{ cells }}" as="c" hint-placeholder-count="3">
+      <div style="padding: 10px 0; border-bottom: 1px solid #2A231A; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between"><span style="font-weight: 600">{{c.name}}</span><span style="font-size: 12px; color: #A89B84">{{c.access}}</span></div>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #CFC3AE">{{c.path}}</span>
+      </div>
+    </sc-for>
+  </section>
+
+  <a href="#" style="min-height: 48px; border-radius: 8px; background: {{openBg}}; color: {{openInk}}; display: flex; align-items: center; justify-content: center; font-weight: 600; text-decoration: none">{{openLabel}}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true }; }
+  renderVals() {
+    const awake = this.state.awake;
+    const wax = awake ? '#4A3E2C' : '#2A231A', honey = awake ? '#EBA53A' : '#5A4A30';
+    const darkInk = (h) => awake && parseInt(h) > 50;
+    const comps = [
+      { name: 'immich-server', tag: 'v3', stack: 'immich', door: true, honey: '70%', access: 'door · :2283 · wakes comb', path: '/mnt/hdd/immich/library (HDD)' },
+      { name: 'postgres', tag: 'pg17', stack: 'db', door: false, honey: '35%', access: 'internal', path: '/srv/stacks/db/postgres' },
+      { name: 'valkey', tag: '9', stack: 'db', door: false, honey: '35%', access: 'internal', path: '/srv/stacks/db/valkey' },
+    ];
+    return {
+      machine: awake ? 'comb awake · sleeps in 18 min' : 'comb asleep since 11:48',
+      action: awake ? 'Suspend' : 'Wake',
+      btnBg: awake ? 'transparent' : '#EBA53A',
+      btnInk: awake ? '#EFE7D8' : '#1D1404',
+      btnBorder: awake ? '1px solid #3E3527' : '0',
+      toggle: () => this.setState({ awake: !awake }),
+      cells: comps.map((c) => ({ ...c, wax, honeyC: honey, ink: darkInk(c.honey) ? '#1D1404' : '#EFE7D8' })),
+      openLabel: awake ? 'Open immich' : 'Open immich (wakes comb)',
+      openBg: awake ? '#EBA53A' : '#2E271D',
+      openInk: awake ? '#1D1404' : '#EFE7D8',
+    };
+  }
+}
+</script>
+</body>
+</html>

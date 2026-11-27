@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — stack clusters</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3C27A}a:hover{color:#FFE0A8}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="display: flex; align-items: center; gap: 12px; min-height: 44px">
+    <span style="font-size: 16px; font-weight: 600">hive</span>
+    <span aria-live="polite" style="flex: 1; font-size: 13px; color: #CFC3AE">{{machine}}</span>
+    <button type="button" onClick="{{ toggle }}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{action}}</button>
+  </header>
+
+  <section aria-labelledby="p-h" style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h1 id="p-h" style="margin: 0; font-size: 18px; font-weight: 600">Stacks</h1><span style="font-size: 12px; color: #A89B84">2 stacks · 3 components</span></div>
+    <div style="position: relative; width: 358px; height: 330px">
+      <sc-for list="{{ cells }}" as="c" hint-placeholder-count="4">
+        <button type="button" onClick="{{ c.pick }}" aria-pressed="{{c.sel}}" style="position: absolute; left: {{c.x}}; top: {{c.y}}; width: 110px; height: 127px; border: 0; padding: 0; background: {{c.bg}}; color: {{c.ink}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 500 12px Inter, sans-serif; cursor: pointer">
+          <span style="font-size: 11px; opacity: 0.75">{{c.stack}}</span>
+          <span style="font-size: 14px; font-weight: 600">{{c.name}}</span>
+          <span style="font-size: 11px; opacity: 0.8">{{c.tag}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 16px; font-size: 12px; color: #A89B84">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 11px; background: {{immichC}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>immich</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 11px; background: {{dbC}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>db</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="p-d" style="border: 1px solid #2E271D; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="p-d" style="margin: 0; font-size: 15px; font-weight: 600">{{selName}}</h2><span style="font-size: 12px; color: #A89B84">stack {{selStack}}</span></div>
+    <dl style="margin: 0; display: flex; flex-direction: column">
+      <sc-for list="{{ selFacts }}" as="f" hint-placeholder-count="4">
+        <div style="min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #2A231A"><dt style="color: #A89B84">{{f.k}}</dt><dd style="margin: 0; font-family: {{f.font}}; font-size: 12.5px; text-align: right; overflow-wrap: anywhere">{{f.v}}</dd></div>
+      </sc-for>
+    </dl>
+    <sc-if value="{{ selOpen }}" hint-placeholder-val="{{ true }}"><a href="#" style="font-weight: 500">Open immich</a></sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true, sel: 'immich-server' }; }
+  renderVals() {
+    const { awake, sel } = this.state;
+    const immichC = awake ? '#EBA53A' : '#3A3022', dbC = awake ? '#B9852F' : '#2E261B';
+    const mono = "'JetBrains Mono', monospace", sans = 'Inter, sans-serif';
+    const comps = [
+      { id: 'immich-server', stack: 'immich', tag: 'v3', x: '60px', y: '0px', c: immichC, facts: [['Image', 'immich-server:v3', mono], ['Port', '2283', mono], ['Route', 'wakes comb on request', sans], ['Data', '/mnt/hdd/immich/library', mono], ['Connects to', 'postgres, valkey', sans]], open: true },
+      { id: 'postgres', stack: 'db', tag: 'pg17', x: '118px', y: '100px', c: dbC, facts: [['Image', 'pgvector:0.8.7-pg17', mono], ['Health check', 'pg_isready', mono], ['Data', '/srv/stacks/db/postgres', mono], ['Used by', 'immich-server', sans]] },
+      { id: 'valkey', stack: 'db', tag: '9', x: '234px', y: '100px', c: dbC, facts: [['Image', 'valkey:9', mono], ['Health check', 'redis-cli ping', mono], ['Data', '/srv/stacks/db/valkey', mono], ['Used by', 'immich-server', sans]] },
+    ];
+    const cur = comps.find((c) => c.id === sel) || comps[0];
+    const cells = comps.map((c) => ({ name: c.id, stack: c.stack, tag: c.tag, x: c.x, y: c.y, sel: String(c.id === cur.id), bg: c.id === cur.id && awake ? '#FFD58A' : c.id === cur.id ? '#4A3E2C' : c.c, ink: awake ? '#1D1404' : '#EFE7D8', pick: () => this.setState({ sel: c.id }) }))
+      .concat([{ name: '+ stack', stack: 'deploys repo', tag: 'add a folder', x: '176px', y: '200px', sel: 'false', bg: '#1C1812', ink: '#A89B84', pick: () => {} }]);
+    return {
+      cells, immichC, dbC,
+      machine: awake ? 'comb awake 42 min · sleeps in 18 min' : 'comb asleep since 11:48',
+      action: awake ? 'Suspend' : 'Wake',
+      btnBg: awake ? 'transparent' : '#EBA53A',
+      btnInk: awake ? '#EFE7D8' : '#1D1404',
+      btnBorder: awake ? '1px solid #3E3527' : '0',
+      toggle: () => this.setState({ awake: !awake }),
+      selName: cur.id, selStack: cur.stack, selOpen: !!cur.open,
+      selFacts: cur.facts.map(([k, v, font]) => ({ k, v, font })),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os/exec"
 	"path/filepath"
+	"sort"
 )
 
 // FromCompose builds a stack's Route from `docker compose config
@@ -46,14 +47,34 @@ func FromCompose(data []byte) (r Route, ok bool, err error) {
 		return r, false, fmt.Errorf("stack %q: x-route.service must name one of its services", c.Name)
 	}
 	// Gated stacks bind their LAN IP, never all interfaces: stack-firewall
-	// only lets raspberry through, and the upstream has to be that address.
+	// only lets scout through, and the upstream has to be that address.
 	if len(s.Ports) == 0 || s.Ports[0].HostIP == "" || s.Ports[0].HostIP == "0.0.0.0" {
-		return r, false, fmt.Errorf("stack %q: service %q must publish a port bound to blackberry's LAN IP", c.Name, svc)
+		return r, false, fmt.Errorf("stack %q: service %q must publish a port bound to comb's LAN IP", c.Name, svc)
 	}
 	r = c.XRoute.Route
 	r.Name = c.Name
 	r.Upstream = "http://" + net.JoinHostPort(s.Ports[0].HostIP, s.Ports[0].Published)
 	return r, true, nil
+}
+
+// StackFromCompose lists a stack's services, sorted by name, from the same
+// `docker compose config --format json` output.
+func StackFromCompose(data []byte) (Stack, error) {
+	var c struct {
+		Name     string `json:"name"`
+		Services map[string]struct {
+			Image string `json:"image"`
+		} `json:"services"`
+	}
+	if err := json.Unmarshal(data, &c); err != nil {
+		return Stack{}, err
+	}
+	st := Stack{Name: c.Name, Services: []Service{}}
+	for name, s := range c.Services {
+		st.Services = append(st.Services, Service{Name: name, Image: s.Image})
+	}
+	sort.Slice(st.Services, func(i, j int) bool { return st.Services[i].Name < st.Services[j].Name })
+	return st, nil
 }
 
 // FromDir builds the routes file from every <dir>/*/compose.yml, with
@@ -80,6 +101,11 @@ func FromDir(dir string, idleMinutes int) (Routes, []byte, error) {
 		if ok {
 			cfg.Routes = append(cfg.Routes, r)
 		}
+		st, err := StackFromCompose(out)
+		if err != nil {
+			return Routes{}, nil, fmt.Errorf("%s: %w", f, err)
+		}
+		cfg.Stacks = append(cfg.Stacks, st)
 	}
 	data, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {

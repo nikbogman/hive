@@ -1,11 +1,13 @@
 # UI
 
-**metal**, the browser app, hosted on Cloudflare Pages: shows whether
-blackberry is awake, what woke it and when it sleeps again, and offers
-Wake/Suspend. The only user-facing surface in the system. Logo: an ingot whose
-seam glows ember orange while blackberry is awake (the favicon is always the orange one); asleep
-is steel blue. Design:
-[Metal — logo & control page](https://claude.ai/artifact/Wcn8JFMgAAj2pDx186orky).
+**hive**, the browser app, hosted on Cloudflare Pages: shows whether
+comb is awake, what woke it and when it sleeps again, and offers
+Wake/Suspend. The only user-facing surface in the system. One phone page: the
+machine line, the stacks as a honeycomb (one cell per service, one honey tone
+per stack, filled while comb is awake, wax while it sleeps) and the last two
+days of activity. Logo: a hexagon around a honey cell. Design, with the
+design system: [hive — control page](https://claude.ai/artifact/3pUuJoUdHaAqMLbkSvfxsy);
+its source is in [`designs/`](../designs).
 
 Plain static files — HTML, one ES module, one stylesheet. No framework, no
 bundler, no build step.
@@ -19,15 +21,19 @@ in [`index.html`](index.html):
 
 - Polls gateway's [`GET /status`](../cmd/gateway/README.md#routes) every 12s
   (every 2s for 90s after Wake or Suspend). Everything on the page comes from
-  it: awake or asleep and since when, what woke it, the auto-suspend
-  countdown, last wake duration, the stacks with their last request, the
-  switches, and today's wakes and suspends. "On today" is summed in the
-  browser, in its time zone ([`awakeToday`](app.js), tested in
+  it: awake or asleep and since when, what woke it, when it sleeps again,
+  the stacks and their services (`stacks`, from the deploys repo; a routed
+  stack's cells open its app), and the last two days of wakes and suspends.
+  Awake periods and "on today" are worked out in the browser, in its time
+  zone; the comb layout too ([`awakeSpans`, `combLayout`](app.js), tested in
   [`app.test.mjs`](app.test.mjs): `node --test ui/app.test.mjs`).
+- **Motion**: on wake the cells fill with honey one after another, then a
+  slow sheen drifts across them; the status mark glows in a wave. Loops pause
+  while the tab is hidden; reduced motion turns all of it off.
 - **One button**: Wake while asleep (`POST` gateway `/wake`), Suspend while
   awake (`POST` hostd `/suspend`).
-- **Auto-wake / Auto-suspend switches**: a form-encoded `POST` to gateway's
-  `/settings`.
+- The auto-wake and auto-suspend switches (gateway's `/settings`) are no
+  longer on the page; gateway still serves them.
 - Failures surface in an error line; successes don't. gateway unreachable
   reads as "Unknown".
 
@@ -49,13 +55,13 @@ export default { gatewayBaseUrl: "$GATEWAY_URL", hostdBaseUrl: "$HOSTD_URL" }
 
 `task ui` copies the files to `dist/ui/`, writes `config.js`, and uploads it
 with `npx wrangler pages deploy` to the production branch of the Pages project
-`$CLOUDFLARE_PAGES_PROJECT` (default `metal`). Needs Node on the dev
+`$CLOUDFLARE_PAGES_PROJECT` (default `hive`). Needs Node on the dev
 machine; the first run asks you to log in to Cloudflare and, if the project
 doesn't exist, to create it (newer wrangler wants `npx wrangler pages project create <name> --production-branch=main --force` once, to make a classic Pages project).
 
 Then set `UI_ORIGIN` to the production origin and redeploy gateway and hostd
 so CORS allows it. Pages subdomains are global, so the origin may carry a
-suffix (`metal-700.pages.dev`); `npx wrangler pages project list` shows
+suffix (`hive-700.pages.dev`); `npx wrangler pages project list` shows
 it. Preview deployments have other origins and can't call the backends.
 
 ## Development

@@ -1,8 +1,8 @@
 package gateway
 
 import (
-	"github.com/nikbogman/metal/internal/env"
-	"github.com/nikbogman/metal/internal/selfupdate"
+	"github.com/nikbogman/hive/internal/env"
+	"github.com/nikbogman/hive/internal/selfupdate"
 )
 
 // EnvConfig is Config plus everything else the gateway reads from the
@@ -19,12 +19,12 @@ type EnvConfig struct {
 	Update     selfupdate.Config
 }
 
-// ConfigFromEnv reads the gateway's runtime configuration. BLACKBERRY_MAC_ADDRESS
+// ConfigFromEnv reads the gateway's runtime configuration. COMB_MAC_ADDRESS
 // and HOSTD_URL have no safe default, so they're required.
 func ConfigFromEnv() EnvConfig {
 	return EnvConfig{
 		Config: Config{
-			MACAddress: env.MustEnv("BLACKBERRY_MAC_ADDRESS"),
+			MACAddress: env.MustEnv("COMB_MAC_ADDRESS"),
 			BindHost:   env.EnvOr("GATEWAY_HOST", "127.0.0.1"),
 		},
 		Port:       env.EnvOr("GATEWAY_PORT", "5000"),
@@ -32,7 +32,7 @@ func ConfigFromEnv() EnvConfig {
 		RoutesFile: env.EnvOr("GATEWAY_ROUTES", "/etc/gateway/routes.json"),
 		UIOrigin:   env.EnvOr("UI_ORIGIN", ""),
 		TsnetDir:   env.EnvOr("GATEWAY_TSNET_DIR", "/var/lib/gateway/tsnet"),
-		Hostname:   env.EnvOr("GATEWAY_HOSTNAME", "raspberry"),
+		Hostname:   env.EnvOr("GATEWAY_HOSTNAME", "scout"),
 		StateFile:  env.EnvOr("GATEWAY_STATE_FILE", "/var/lib/gateway/state.json"),
 		Update:     selfupdate.ConfigFromEnv(),
 	}

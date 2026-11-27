@@ -1,10 +1,10 @@
-# /etc/systemd/system/stack-firewall.service on blackberry, shipped by
-# `task firewall`. Gated stacks publish plain HTTP on blackberry's LAN IP;
-# this drops connections to those ports from anyone but raspberry's gateway.
+# /etc/systemd/system/stack-firewall.service on comb, shipped by
+# `task firewall`. Gated stacks publish plain HTTP on comb's LAN IP;
+# this drops connections to those ports from anyone but scout's gateway.
 # Docker's published ports bypass ufw/INPUT, so the rule goes in DOCKER-USER,
 # matched on the pre-DNAT port (Docker's documented pattern).
 [Unit]
-Description=stack-firewall -- gated stack ports reachable only from raspberry
+Description=stack-firewall -- gated stack ports reachable only from scout
 After=docker.service
 Requires=docker.service
 # Restarts with Docker, so the rule is back whenever Docker rebuilt its chains.
@@ -13,7 +13,7 @@ PartOf=docker.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-# raspberry's LAN IP, and the published ports of every gated stack
+# scout's LAN IP, and the published ports of every gated stack
 # (set by `task firewall` from the stacks repo; this value is a placeholder).
 Environment=ALLOW=192.168.0.168
 Environment="PORTS=2283 3000"

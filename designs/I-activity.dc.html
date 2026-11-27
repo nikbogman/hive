@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — activity</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7A4300}a:hover{color:#4A2900}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1100px; box-sizing: border-box; background: #FAF8F4; color: #1F1A12; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+  <header style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; background: #FFFFFF; border-bottom: 1px solid #E7E1D6">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <span style="font-size: 15px; font-weight: 600">hive</span>
+      <span style="font-size: 12px; color: #6B6151">scout · gateway up</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 12px; height: 14px; background: {{dot}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span aria-live="polite" style="font-size: 16px; font-weight: 600">{{state}}</span>
+        <span style="font-size: 13px; color: #6B6151">{{sub}}</span>
+      </div>
+      <button type="button" onClick="{{ toggle }}" style="height: 40px; padding: 0 16px; border-radius: 6px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 500 14px Inter, sans-serif; cursor: pointer">{{action}}</button>
+    </div>
+  </header>
+
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 20px">
+    <section aria-labelledby="i-heat" style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="i-heat" style="margin: 0; font-size: 14px; font-weight: 600">Today</h2><span style="font-size: 12px; color: #6B6151">{{onToday}}</span></div>
+      <div role="img" aria-label="{{actLabel}}" style="height: 20px; display: flex; border-radius: 4px; overflow: hidden; background: #ECE6DA">
+        <sc-for list="{{ spans }}" as="s" hint-placeholder-count="5">
+          <span style="width: {{s.w}}; background: {{s.c}}"></span>
+        </sc-for>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #6B6151"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+    </section>
+
+    <section aria-labelledby="i-log" style="background: #FFFFFF; border: 1px solid #E7E1D6; border-radius: 8px">
+      <h2 id="i-log" style="margin: 0; padding: 12px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #E7E1D6">Activity · last 2 days</h2>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+        <thead><tr style="text-align: left; color: #6B6151; background: #FBF9F5"><th style="padding: 8px 14px; font-weight: 500">Time</th><th style="padding: 8px 0; font-weight: 500">Event</th><th style="padding: 8px 14px; font-weight: 500; text-align: right">Awake for</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ log }}" as="r" hint-placeholder-count="6">
+            <tr><td style="padding: 10px 14px; border-top: 1px solid #F0EBE2; color: #6B6151; font-variant-numeric: tabular-nums; white-space: nowrap">{{r.at}}</td><td style="padding: 10px 0; border-top: 1px solid #F0EBE2"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 9px; background: {{r.c}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>{{r.ev}}</span></td><td style="padding: 10px 14px; border-top: 1px solid #F0EBE2; text-align: right; font-variant-numeric: tabular-nums">{{r.dur}}</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="i-stacks" style="background: #FFFFFF; border: 1px solid #E7E1D6; border-radius: 8px">
+      <h2 id="i-stacks" style="margin: 0; padding: 12px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #E7E1D6">Stacks</h2>
+      <sc-for list="{{ stacks }}" as="s" hint-placeholder-count="3">
+        <a href="#" style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F0EBE2; text-decoration: none"><span style="font-weight: 500">{{s.name}}</span><span style="color: #6B6151; font-size: 13px">{{s.meta}}</span></a>
+      </sc-for>
+    </section>
+
+    <section aria-labelledby="i-auto" style="background: #FFFFFF; border: 1px solid #E7E1D6; border-radius: 8px">
+      <h2 id="i-auto" style="margin: 0; padding: 12px 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #E7E1D6">Automation</h2>
+      <label style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F0EBE2">Auto-wake<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #B86A00"></label>
+      <label style="min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F0EBE2">Auto-suspend<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #B86A00"></label>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true }; }
+  renderVals() {
+    const awake = this.state.awake, honey = '#E39A1E', wax = '#B7AE9E';
+    const pct = (h) => (h / 24 * 100).toFixed(2) + '%';
+    const spans = [[0, 10.25, '#ECE6DA'], [10.25, 11.8, honey], [11.8, 14.03, '#ECE6DA']].concat(awake ? [[14.03, 14.73, honey]] : [[14.03, 14.73, '#ECE6DA']]).map(([a, b, c]) => ({ w: pct(b - a), c }));
+    const log = [
+      ['14:02', 'Woke · by immich', 'now 42 min', true],
+      ['11:48', 'Suspended', '', false],
+      ['10:15', 'Woke · by you', '1 h 33 min', true],
+      ['Yesterday 23:10', 'Suspended', '', false],
+      ['Yesterday 19:02', 'Woke · by popcorn', '4 h 8 min', true],
+    ].filter((r) => awake || r[0] !== '14:02');
+    return {
+      dot: awake ? honey : wax,
+      state: awake ? 'comb is awake' : 'comb is asleep',
+      sub: awake ? '42 min · sleeps in 18 min' : 'since 11:48 · wakes on request',
+      action: awake ? 'Suspend' : 'Wake',
+      btnBg: awake ? '#FFFFFF' : '#1F1A12',
+      btnInk: awake ? '#1F1A12' : '#FFFFFF',
+      btnBorder: awake ? '1px solid #D6CEBF' : '0',
+      toggle: () => this.setState({ awake: !awake }),
+      onToday: awake ? '2 h 14 min awake · last wake took 8.6 s' : '1 h 33 min awake · last wake took 8.6 s',
+      actLabel: awake ? 'Awake 10:15 to 11:48 and since 14:02' : 'Awake 10:15 to 11:48',
+      spans,
+      log: log.map(([at, ev, dur, w]) => ({ at, ev, dur: dur || '—', c: w ? honey : wax })),
+      stacks: [['immich', '2 min ago'], ['popcorn', '1 h ago'], ['unreel', 'no requests']].map(([name, ago]) => ({ name, meta: awake ? ago : 'asleep · wakes on open' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

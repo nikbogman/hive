@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — comb frame</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F7EBD5}a:hover{color:#FFFFFF}
+::selection{background:#F2A81D;color:#17110A}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1060px; box-sizing: border-box; background: #17110A; color: #F7EBD5; font-family: 'Bricolage Grotesque', system-ui, sans-serif; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 22px">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <span style="font-size: 26px; font-weight: 800; letter-spacing: -0.03em">hive</span>
+    <span style="font-size: 14px; color: #BFA986">scout · always on</span>
+  </header>
+
+  <section aria-labelledby="c-state" style="display: flex; flex-direction: column; gap: 14px">
+    <p id="c-state" aria-live="polite" style="margin: 0; font-size: 64px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; color: {{stateColor}}">{{stateLabel}}</p>
+    <p style="margin: 0; font-size: 17px; color: #D9C7A6">{{note}}</p>
+    <button type="button" onClick="{{ toggle }}" style="height: 60px; border-radius: 14px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 700 18px 'Bricolage Grotesque', sans-serif; cursor: pointer">{{action}}</button>
+  </section>
+
+  <section aria-labelledby="c-today" style="background: #221910; border: 1px solid #3A2C1B; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h2 id="c-today" style="margin: 0; font-size: 15px; font-weight: 600">Today, hour by hour</h2>
+      <span style="font-size: 14px; color: #BFA986">{{onToday}} on</span>
+    </div>
+    <div role="img" aria-label="{{combLabel}}" style="display: flex; flex-direction: column; gap: 0">
+      <div style="display: flex; gap: 3px">
+        <sc-for list="{{ row1 }}" as="h" hint-placeholder-count="12">
+          <span style="width: 26px; height: 30px; background: {{h.fill}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 3px; margin: -6px 0 0 14.5px">
+        <sc-for list="{{ row2 }}" as="h" hint-placeholder-count="12">
+          <span style="width: 26px; height: 30px; background: {{h.fill}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 13px; color: #BFA986"><span>00:00</span><span>12:00</span><span>23:00</span></div>
+    <sc-for list="{{ events }}" as="e" hint-placeholder-count="3">
+      <div style="display: flex; gap: 14px; font-size: 15px"><span style="color: #BFA986; width: 44px; font-variant-numeric: tabular-nums">{{e.at}}</span><span style="color: {{e.color}}">{{e.label}}</span></div>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="c-stacks" style="display: flex; flex-direction: column; gap: 10px">
+    <h2 id="c-stacks" style="margin: 0; font-size: 15px; font-weight: 600">Stacks</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{ stacks }}" as="s" hint-placeholder-count="3">
+        <a href="#" style="height: 128px; background: {{s.bg}}; color: {{s.ink}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none">
+          <span style="font-size: 17px; font-weight: 700">{{s.name}}</span>
+          <span style="font-size: 12px">{{s.meta}}</span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-auto" style="background: #221910; border: 1px solid #3A2C1B; border-radius: 18px; display: flex; flex-direction: column">
+    <h2 id="c-auto" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Automation</h2>
+    <label style="min-height: 54px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #3A2C1B; font-size: 17px">Auto-wake<input type="checkbox" role="switch" checked style="width: 22px; height: 22px; accent-color: #F2A81D"></label>
+    <label style="min-height: 54px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 17px">Auto-suspend<input type="checkbox" role="switch" checked style="width: 22px; height: 22px; accent-color: #F2A81D"></label>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true }; }
+  renderVals() {
+    const awake = this.state.awake;
+    const honey = '#F2A81D', wax = '#9C8A6C';
+    const on = new Set(awake ? [10, 11, 14] : [10, 11]);
+    const hours = Array.from({ length: 24 }, (_, i) => ({ fill: on.has(i) ? honey : i > 14 ? '#2A2014' : '#3A2C1B' }));
+    return {
+      stateColor: awake ? honey : wax,
+      stateLabel: awake ? 'comb is full of honey' : 'comb is resting',
+      note: awake ? 'Awake 42 min · woken by immich · sleeps in 18 min' : 'Asleep since 11:48 · wakes when a stack is opened',
+      action: awake ? 'Suspend comb' : 'Wake comb',
+      btnBg: awake ? 'transparent' : honey,
+      btnInk: awake ? '#F7EBD5' : '#1F1503',
+      btnBorder: awake ? '1px solid #5A4630' : '0',
+      toggle: () => this.setState({ awake: !awake }),
+      onToday: awake ? '2h 14m' : '1h 33m',
+      combLabel: awake ? 'Awake 10:00 to 12:00 and since 14:00' : 'Awake 10:00 to 12:00',
+      row1: hours.slice(0, 12),
+      row2: hours.slice(12),
+      events: [['14:02', 'Woke'], ['11:48', 'Suspended'], ['10:15', 'Woke']].filter(([at]) => awake || at !== '14:02').map(([at, label]) => ({ at, label, color: label === 'Woke' ? honey : '#D9C7A6' })),
+      stacks: [['immich', '2 min ago'], ['popcorn', '1 h ago'], ['unreel', 'no requests']].map(([name, ago]) => ({ name, meta: awake ? ago : 'asleep', bg: awake ? honey : '#2E2316', ink: awake ? '#1F1503' : '#F7EBD5' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-module github.com/nikbogman/metal
+module github.com/nikbogman/hive
 
 go 1.27.3
 

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — honey jar label</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A1704}a:hover{color:#000000}
+::selection{background:#2A1704;color:#FBF3DE}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1060px; box-sizing: border-box; background: {{ground}}; color: #2A1704; font-family: Inter, system-ui, sans-serif; padding: 20px 16px 32px; display: flex; flex-direction: column; gap: 18px">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <span style="font-family: Fraunces, serif; font-size: 26px; font-weight: 700">hive</span>
+    <span style="font-size: 14px; font-weight: 500">scout · always on</span>
+  </header>
+
+  <section aria-labelledby="e-state" style="background: #FBF3DE; border: 2px solid #2A1704; outline: 1px solid #2A1704; outline-offset: -8px; border-radius: 28px; padding: 26px 22px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+    <span style="font-family: Fraunces, serif; font-style: italic; font-size: 17px">Pure home server · comb</span>
+    <p id="e-state" aria-live="polite" style="margin: 0; font-family: Fraunces, serif; font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -0.02em">{{stateLabel}}</p>
+    <span style="width: 64px; height: 2px; background: #2A1704"></span>
+    <p style="margin: 0; font-size: 15px; color: #5A3A0E">{{note}}</p>
+    <button type="button" onClick="{{ toggle }}" style="margin-top: 8px; align-self: stretch; height: 58px; border-radius: 999px; border: 0; background: #2A1704; color: #FBF3DE; font: 600 18px Inter, sans-serif; cursor: pointer">{{action}}</button>
+  </section>
+
+  <section aria-labelledby="e-stacks" style="background: #FBF3DE; border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column">
+    <h2 id="e-stacks" style="margin: 10px 0 4px; font-family: Fraunces, serif; font-size: 19px; font-weight: 700">Contents</h2>
+    <sc-for list="{{ stacks }}" as="s" hint-placeholder-count="3">
+      <a href="#" style="min-height: 48px; display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 16px">
+        <span style="font-weight: 600">{{s.name}}</span>
+        <span style="flex: 1; border-bottom: 2px dotted #8A6A3A; transform: translateY(4px)"></span>
+        <span style="color: #5A3A0E">{{s.meta}}</span>
+      </a>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="e-today" style="background: #FBF3DE; border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column">
+    <h2 id="e-today" style="margin: 10px 0 4px; font-family: Fraunces, serif; font-size: 19px; font-weight: 700">Today's harvest</h2>
+    <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #E3D3AE"><span>On today</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">2h 14m</span></div>
+    <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #E3D3AE"><span>Last wake took</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">8.6s</span></div>
+    <sc-for list="{{ events }}" as="e" hint-placeholder-count="3">
+      <div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; border-bottom: 1px solid #E3D3AE"><span style="font-family: Fraunces, serif; font-style: italic">{{e.label}}</span><span style="font-variant-numeric: tabular-nums">{{e.at}}</span></div>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="e-auto" style="background: #FBF3DE; border-radius: 18px; padding: 8px 18px; display: flex; flex-direction: column">
+    <h2 id="e-auto" style="margin: 10px 0 4px; font-family: Fraunces, serif; font-size: 19px; font-weight: 700">Automation</h2>
+    <label style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; border-bottom: 1px solid #E3D3AE">Auto-wake<input type="checkbox" role="switch" checked style="width: 22px; height: 22px; accent-color: #2A1704"></label>
+    <label style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 16px">Auto-suspend<input type="checkbox" role="switch" checked style="width: 22px; height: 22px; accent-color: #2A1704"></label>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true }; }
+  renderVals() {
+    const awake = this.state.awake;
+    return {
+      ground: awake ? '#E8A21C' : '#C9BFA8',
+      stateLabel: awake ? 'Awake' : 'Asleep',
+      note: awake ? '42 min · woken by immich · sleeps in 18 min' : 'Since 11:48 · wakes when a stack is opened',
+      action: awake ? 'Suspend comb' : 'Wake comb',
+      toggle: () => this.setState({ awake: !awake }),
+      stacks: [['immich', '2 min ago'], ['popcorn', '1 h ago'], ['unreel', 'no requests']].map(([name, ago]) => ({ name, meta: awake ? ago : 'asleep' })),
+      events: [['14:02', 'Woke'], ['11:48', 'Suspended'], ['10:15', 'Woke']].map(([at, label]) => ({ at, label })),
+    };
+  }
+}
+</script>
+</body>
+</html>

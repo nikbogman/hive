@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3C27A}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1180px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 56px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; row-gap: 48px; align-content: start">
+
+  <section style="grid-column: span 7; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">Color</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{ colors }}" as="c" hint-placeholder-count="12">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="height: 56px; border-radius: 8px; background: {{c.hex}}; border: 1px solid #3E3527"></span>
+          <span style="font-weight: 600; font-size: 13px">{{c.name}}</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #CFC3AE">{{c.hex}}</span>
+          <span style="font-size: 12px; color: #A89B84">{{c.use}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="grid-column: span 5; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">Type</h2>
+    <p style="margin: 0; color: #A89B84; font-size: 13px">Inter for everything. JetBrains Mono only for paths, images, ports and repo names.</p>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #2A231A; padding-bottom: 8px"><span style="font-size: 22px; font-weight: 600">Stack title</span><span style="font-size: 12px; color: #A89B84">22 / 600</span></div>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #2A231A; padding-bottom: 8px"><span style="font-size: 20px; font-weight: 600">Screen title</span><span style="font-size: 12px; color: #A89B84">20 / 600</span></div>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #2A231A; padding-bottom: 8px"><span style="font-size: 15px; font-weight: 600">Group heading</span><span style="font-size: 12px; color: #A89B84">15 / 600</span></div>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #2A231A; padding-bottom: 8px"><span style="font-size: 14px">Body and rows</span><span style="font-size: 12px; color: #A89B84">14 / 400</span></div>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #2A231A; padding-bottom: 8px"><span style="font-size: 13px; font-weight: 600; color: #A89B84">Section label</span><span style="font-size: 12px; color: #A89B84">13 / 600 muted</span></div>
+    <div style="display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #2A231A; padding-bottom: 8px"><span style="font-size: 12px; color: #A89B84">Meta and captions</span><span style="font-size: 12px; color: #A89B84">12 / 400</span></div>
+    <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px">/mnt/hdd/immich/library</span><span style="font-size: 12px; color: #A89B84">mono 12.5</span></div>
+  </section>
+
+  <section style="grid-column: span 8; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">Cell: one component of a stack</h2>
+    <p style="margin: 0; color: #A89B84; font-size: 13px">Cells only ever mean components. Cells of one stack sit in one row; a stack's name sits above its row.</p>
+    <div style="display: flex; gap: 28px; align-items: flex-start">
+      <sc-for list="{{ cells }}" as="c" hint-placeholder-count="6">
+        <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 110px">
+          <div style="width: 110px; height: 127px"><dc-import name="Cell" cell-name="{{c.name}}" stack="{{c.stack}}" tag="{{c.tag}}" color="{{c.color}}" asleep="{{c.asleep}}" w="110px" h="127px" hint-size="110px,127px"></dc-import></div>
+          <figcaption style="font-size: 12px; color: #CFC3AE; text-align: center">{{c.label}}</figcaption>
+        </figure>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-size: 13px; color: #CFC3AE">
+      <div><span style="font-weight: 600; color: #EFE7D8">Solid fill</span><br>A cell is always fully filled. No levels, no notches.</div>
+      <div><span style="font-weight: 600; color: #EFE7D8">One colour per stack</span><br>Cells of a stack share a honey tone. Cells tessellate: 66 × 76.2 on the phone, 4 px gap, rows 60.6 px apart, every other row shifted 35 px.</div>
+      <div><span style="font-weight: 600; color: #EFE7D8">Wax</span><br>comb asleep: every cell goes wax, text stays readable.</div>
+    </div>
+  </section>
+
+  <section style="grid-column: span 4; display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 600">Controls</h2>
+    <div style="display: flex; gap: 10px">
+      <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #EBA53A; color: #1D1404; font: 600 14px Inter, sans-serif">Wake</button>
+      <button type="button" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #3E3527; background: transparent; color: #EFE7D8; font: 600 14px Inter, sans-serif">Suspend</button>
+      <button type="button" disabled style="height: 44px; padding: 0 16px; border-radius: 8px; border: 0; background: #EBA53A; color: #1D1404; opacity: 0.55; font: 600 14px Inter, sans-serif">Waking…</button>
+    </div>
+    <div style="padding: 12px 14px; border: 1px solid #2E271D; border-radius: 10px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 8px; height: 8px; border-radius: 50%; background: #EBA53A"></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">comb is awake</span><span style="font-size: 12px; color: #A89B84">42 min · sleeps in 18 min</span></div>
+      <span style="font-size: 12px; color: #A89B84">Machine line</span>
+    </div>
+    <label style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Switch row<input type="checkbox" role="switch" checked style="width: 20px; height: 20px; accent-color: #EBA53A"></label>
+    <div style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A"><span style="color: #CFC3AE">Fact row</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12.5px">2283</span></div>
+    <div style="height: 56px; border-top: 1px solid #2A231A; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <span style="display: flex; align-items: center; justify-content: center; font-weight: 600; border-top: 2px solid #EBA53A">Stacks</span>
+      <span style="display: flex; align-items: center; justify-content: center; color: #A89B84">Activity</span>
+      <span style="display: flex; align-items: center; justify-content: center; color: #A89B84">Settings</span>
+    </div>
+  </section>
+
+  <section style="grid-column: span 12; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; border-top: 1px solid #2A231A; padding-top: 24px; font-size: 13px; color: #CFC3AE">
+    <div><span style="font-weight: 600; color: #EFE7D8">Spacing</span><br>4 · 8 · 12 · 16 · 22. Screen padding 16, between groups 22.</div>
+    <div><span style="font-weight: 600; color: #EFE7D8">Radius</span><br>8 for controls, 10 for the machine line, cells are hexagons only.</div>
+    <div><span style="font-weight: 600; color: #EFE7D8">Touch</span><br>Every target at least 44 px; cells are 104 × 120 on the phone.</div>
+    <div><span style="font-weight: 600; color: #EFE7D8">Honesty</span><br>Show what deploys says should run. No live container health until hostd reads Docker.</div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      colors: [
+        ['Ground', '#15120D', 'Page background'], ['Surface', '#1C1812', 'Raised areas'], ['Line', '#2A231A', 'Dividers, empty wax'], ['Line strong', '#3E3527', 'Secondary button border'],
+        ['Text', '#EFE7D8', 'Primary text'], ['Text 2', '#CFC3AE', 'Secondary text'], ['Muted', '#A89B84', 'Labels, meta'], ['Wax', '#4A3E2C', 'Cell body, awake'],
+        ['Honey', '#EBA53A', 'Data, primary action, awake'], ['Honey light', '#F3C27A', 'Links, selected honey'], ['Asleep honey', '#4D3F29', 'Honey while comb sleeps'], ['Up', '#4CC38A', 'scout is up'],
+      ].map(([name, hex, use]) => ({ name, hex, use })),
+      cells: [
+        { name: 'immich-server', stack: 'immich', tag: 'v3', color: '#EBA53A', asleep: false, label: 'Stack colour 1 · opens the app' },
+        { name: 'postgres', stack: 'db', tag: 'pg17', color: '#B9852F', asleep: false, label: 'Stack colour 2' },
+        { name: 'next stack', stack: 'example', tag: '', color: '#D9A55C', asleep: false, label: 'Stack colour 3' },
+        { name: 'immich-server', stack: 'immich', tag: 'v3', color: '#EBA53A', asleep: true, label: 'comb asleep' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

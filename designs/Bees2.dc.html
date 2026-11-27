@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — bees, refined</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes hb-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+.hb-wing{transform-box:fill-box;transform-origin:50% 100%;animation:hb-flap .22s ease-in-out infinite}
+.hb-wing.r{animation-delay:.05s}
+@keyframes hb-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.hb-bob{animation:hb-bob 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.hb-wing,.hb-bob{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1100px; height: 760px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; padding: 40px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; position: relative">
+
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="hb-body" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFE3A3"></stop><stop offset="0.45" stop-color="#F2B347"></stop><stop offset="1" stop-color="#B8761E"></stop></radialGradient>
+      <radialGradient id="hb-thorax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#5A4A35"></stop><stop offset="1" stop-color="#1F1910"></stop></radialGradient>
+      <linearGradient id="hb-wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EA" stop-opacity="0.9"></stop><stop offset="1" stop-color="#F3E4C4" stop-opacity="0.35"></stop></linearGradient>
+      <linearGradient id="hb-facet1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3D6"></stop><stop offset="1" stop-color="#E9CF96"></stop></linearGradient>
+      <linearGradient id="hb-drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"></stop><stop offset="1" stop-color="#C98418"></stop></linearGradient>
+      <filter id="hb-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.2" stdDeviation="1.6" flood-color="#000000" flood-opacity="0.45"></feDropShadow></filter>
+    </defs>
+  </svg>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Glass-wing bee"><g filter="url(#hb-shadow)"><g class="hb-wing"><path d="M19 16 C 12 4, 4 8, 7 14 C 9 17, 15 17, 19 16 Z" fill="url(#hb-wing)" stroke="#FFF8EA" stroke-width="0.6"></path><path d="M18 15.5 C 13 12, 10 11, 8 12" fill="none" stroke="#D8C49A" stroke-width="0.4"></path></g><g class="hb-wing r"><path d="M21 16 C 28 4, 36 8, 33 14 C 31 17, 25 17, 21 16 Z" fill="url(#hb-wing)" stroke="#FFF8EA" stroke-width="0.6"></path><path d="M22 15.5 C 27 12, 30 11, 32 12" fill="none" stroke="#D8C49A" stroke-width="0.4"></path></g><ellipse cx="20" cy="17.5" rx="4.2" ry="3.6" fill="url(#hb-thorax)"></ellipse><ellipse cx="20" cy="26" rx="7" ry="8.4" fill="url(#hb-body)"></ellipse><path d="M13.6 23.5 Q 20 25.5 26.4 23.5 M13.3 28 Q 20 30 26.7 28" fill="none" stroke="#2A1F12" stroke-width="2"></path><ellipse cx="17.5" cy="21.5" rx="1.8" ry="1" fill="#FFF1CF" opacity="0.8"></ellipse></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><path d="M19 16 C 12 4, 4 8, 7 14 C 9 17, 15 17, 19 16 Z" fill="url(#hb-wing)"></path><path d="M21 16 C 28 4, 36 8, 33 14 C 31 17, 25 17, 21 16 Z" fill="url(#hb-wing)"></path><ellipse cx="20" cy="26" rx="7.5" ry="9" fill="url(#hb-body)"></ellipse><path d="M13 23.5h14M13 28.5h14" stroke="#2A1F12" stroke-width="2.6"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">11 · Glass wing</span><span style="font-size: 12px; color: #A89B84">Lit honey body, veined see-through wings.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Honey-drop bee"><g filter="url(#hb-shadow)"><g class="hb-wing"><ellipse cx="14" cy="12" rx="6" ry="4" fill="url(#hb-wing)" transform="rotate(-28 14 12)"></ellipse></g><g class="hb-wing r"><ellipse cx="26" cy="12" rx="6" ry="4" fill="url(#hb-wing)" transform="rotate(28 26 12)"></ellipse></g><path d="M20 9 C 25 17, 28 21, 28 25.5 a 8 8 0 0 1 -16 0 C 12 21, 15 17, 20 9 Z" fill="url(#hb-drop)"></path><path d="M14 22.5 Q 20 24.5 26 22.5 M12.6 27 Q 20 29.5 27.4 27" fill="none" stroke="#2A1F12" stroke-width="1.9"></path><path d="M17 15.5 Q 15.6 18.5 15.4 21" fill="none" stroke="#FFF1CF" stroke-width="1.2" stroke-linecap="round" opacity="0.85"></path></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="13" cy="12" rx="6" ry="4" fill="url(#hb-wing)"></ellipse><ellipse cx="27" cy="12" rx="6" ry="4" fill="url(#hb-wing)"></ellipse><path d="M20 8 C 26 17, 29 21, 29 25.5 a 9 9 0 0 1 -18 0 C 11 21, 14 17, 20 8 Z" fill="url(#hb-drop)"></path><path d="M12 23h16M11.5 28h17" stroke="#2A1F12" stroke-width="2.6"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">12 · Honey drop</span><span style="font-size: 12px; color: #A89B84">The body is a drop of honey.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Resting bee in a cell"><polygon points="20,3 34.7,11.5 34.7,28.5 20,37 5.3,28.5 5.3,11.5" fill="#221C15" stroke="#4A3E2C" stroke-width="1.2" stroke-linejoin="round"></polygon><g filter="url(#hb-shadow)"><ellipse cx="17" cy="19.5" rx="5" ry="2.6" fill="url(#hb-wing)" opacity="0.7" transform="rotate(-12 17 19.5)"></ellipse><ellipse cx="20" cy="25" rx="8.5" ry="5.6" fill="url(#hb-body)"></ellipse><path d="M17 19.8 Q 15.8 25 17 30.2 M22 19.6 Q 20.8 25 22 30.4" fill="none" stroke="#2A1F12" stroke-width="1.8"></path><circle cx="28.5" cy="24" r="2.6" fill="url(#hb-thorax)"></circle><path d="M27.6 23.6 q .9 .8 1.8 0" fill="none" stroke="#EFE7D8" stroke-width="0.6" stroke-linecap="round"></path></g><text x="27" y="15" font-family="Inter, sans-serif" font-size="5" font-weight="600" fill="#A89B84">z</text><text x="30.5" y="11.5" font-family="Inter, sans-serif" font-size="3.6" font-weight="600" fill="#6E6352">z</text></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 34.7,11.5 34.7,28.5 20,37 5.3,28.5 5.3,11.5" fill="#2A231A"></polygon><ellipse cx="20" cy="24" rx="10" ry="6.5" fill="url(#hb-body)"></ellipse><path d="M16.5 18v12M22.5 18v12" stroke="#2A1F12" stroke-width="2.4"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">13 · Resting bee</span><span style="font-size: 12px; color: #A89B84">Curled in its cell. For when comb sleeps.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Fuzzy bee"><g filter="url(#hb-shadow)"><g class="hb-wing"><path d="M18 15 C 10 6, 4 11, 8 15.5 C 11 18, 15 17, 18 15 Z" fill="url(#hb-wing)"></path></g><g class="hb-wing r"><path d="M22 15 C 30 6, 36 11, 32 15.5 C 29 18, 25 17, 22 15 Z" fill="url(#hb-wing)"></path></g><circle cx="20" cy="18" r="5.2" fill="#F3C27A" stroke="#FFE3A3" stroke-width="1.6" stroke-dasharray="0.6 1.1" stroke-linecap="round"></circle><circle cx="20" cy="27" r="8" fill="url(#hb-body)" stroke="#F7C660" stroke-width="1.4" stroke-dasharray="0.6 1.2" stroke-linecap="round"></circle><path d="M12.6 25 Q 20 27.4 27.4 25 M12.6 29.5 Q 20 32 27.4 29.5" fill="none" stroke="#2A1F12" stroke-width="2"></path><circle cx="18" cy="16.8" r="1" fill="#FFF8EA"></circle></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><path d="M18 15 C 10 6, 4 11, 8 15.5 C 11 18, 15 17, 18 15 Z" fill="url(#hb-wing)"></path><path d="M22 15 C 30 6, 36 11, 32 15.5 C 29 18, 25 17, 22 15 Z" fill="url(#hb-wing)"></path><circle cx="20" cy="26" r="9.5" fill="url(#hb-body)"></circle><path d="M11 24h18M11 29h18" stroke="#2A1F12" stroke-width="2.6"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">14 · Fuzzy bee</span><span style="font-size: 12px; color: #A89B84">A soft halo of fur on thorax and body.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Faceted bee"><g filter="url(#hb-shadow)"><g class="hb-wing"><polygon points="19,16 6,8 8,15" fill="url(#hb-facet1)"></polygon><polygon points="19,16 8,15 10,19" fill="#D9C08A"></polygon></g><g class="hb-wing r"><polygon points="21,16 34,8 32,15" fill="url(#hb-facet1)"></polygon><polygon points="21,16 32,15 30,19" fill="#D9C08A"></polygon></g><polygon points="20,12.5 23.5,14.5 23.5,18.5 20,20.5 16.5,18.5 16.5,14.5" fill="#3A2F20"></polygon><polygon points="20,20 26,23 25,30 20,35 15,30 14,23" fill="#E8A436"></polygon><polygon points="20,20 26,23 20,25.5 14,23" fill="#FFD27A"></polygon><polygon points="15,30 20,35 25,30 20,31.5" fill="#B8761E"></polygon><path d="M14.4 26.6 L 25.6 26.6" stroke="#2A1F12" stroke-width="1.8"></path></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><polygon points="19,16 5,8 8,17" fill="url(#hb-facet1)"></polygon><polygon points="21,16 35,8 32,17" fill="url(#hb-facet1)"></polygon><polygon points="20,18 27,22 26,31 20,36 14,31 13,22" fill="#E8A436"></polygon><path d="M13.5 26.5h13" stroke="#2A1F12" stroke-width="2.6"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">15 · Faceted</span><span style="font-size: 12px; color: #A89B84">Cut like a gem, lit from the top left.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Bee in the hive logo"><polygon points="20,3 34.7,11.5 34.7,28.5 20,37 5.3,28.5 5.3,11.5" fill="none" stroke="#EFE7D8" stroke-width="2.4" stroke-linejoin="round"></polygon><g filter="url(#hb-shadow)"><g class="hb-wing"><ellipse cx="15.5" cy="15" rx="4.6" ry="2.8" fill="url(#hb-wing)" transform="rotate(-25 15.5 15)"></ellipse></g><g class="hb-wing r"><ellipse cx="24.5" cy="15" rx="4.6" ry="2.8" fill="url(#hb-wing)" transform="rotate(25 24.5 15)"></ellipse></g><polygon points="20,14 26,17.5 26,24.5 20,28 14,24.5 14,17.5" fill="url(#hb-body)"></polygon><path d="M14 19.8h12M14 23.4h12" stroke="#2A1F12" stroke-width="1.7"></path></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 34.7,11.5 34.7,28.5 20,37 5.3,28.5 5.3,11.5" fill="none" stroke="#EFE7D8" stroke-width="3.4" stroke-linejoin="round"></polygon><polygon points="20,13 27,17 27,25 20,29 13,25 13,17" fill="url(#hb-body)"></polygon><path d="M13 21h14" stroke="#2A1F12" stroke-width="2.6"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">16 · Logo bee</span><span style="font-size: 12px; color: #A89B84">The logo's inner cell grows wings.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Bee in flight"><g filter="url(#hb-shadow)"><g opacity="0.25"><ellipse cx="18" cy="12" rx="7" ry="3" fill="#FFF8EA" transform="rotate(-50 18 12)"></ellipse><ellipse cx="23" cy="12" rx="7" ry="3" fill="#FFF8EA" transform="rotate(-10 23 12)"></ellipse></g><g class="hb-wing"><ellipse cx="20" cy="12.5" rx="7" ry="3.2" fill="url(#hb-wing)" transform="rotate(-30 20 12.5)"></ellipse></g><ellipse cx="13.5" cy="21" rx="3.4" ry="3.2" fill="url(#hb-thorax)"></ellipse><ellipse cx="22.5" cy="22.5" rx="8.5" ry="5.8" fill="url(#hb-body)" transform="rotate(12 22.5 22.5)"></ellipse><path d="M19.4 17.2 Q 18 22.5 18.6 28 M24.5 18 Q 23.4 23.2 24 28.8" fill="none" stroke="#2A1F12" stroke-width="1.9"></path><path d="M10.8 19 q -2 -3 -1 -5" fill="none" stroke="#5A4A35" stroke-width="0.8" stroke-linecap="round"></path><ellipse cx="21" cy="19.2" rx="2.6" ry="0.9" fill="#FFF1CF" opacity="0.75" transform="rotate(12 21 19.2)"></ellipse></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="12" rx="8" ry="3.6" fill="url(#hb-wing)" transform="rotate(-30 20 12)"></ellipse><ellipse cx="22" cy="23" rx="10" ry="6.8" fill="url(#hb-body)" transform="rotate(12 22 23)"></ellipse><path d="M19 17v12M25 18v12" stroke="#2A1F12" stroke-width="2.6"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">17 · In flight</span><span style="font-size: 12px; color: #A89B84">Three-quarter view, ghosted wingbeats.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Waggle-dancing bee"><path d="M20 34 C 4 37, 4 7, 20 9 C 36 7, 36 37, 20 34" fill="none" stroke="#4A3E2C" stroke-width="1" stroke-dasharray="1 2" stroke-linecap="round"></path><path d="M20 33 L 21.5 31 L 18.5 29 L 21.5 27 L 18.5 25" fill="none" stroke="#6E6352" stroke-width="0.9" stroke-linejoin="round"></path><g class="hb-bob" filter="url(#hb-shadow)"><g class="hb-wing"><ellipse cx="17.5" cy="14.5" rx="4" ry="2.4" fill="url(#hb-wing)" transform="rotate(-30 17.5 14.5)"></ellipse></g><g class="hb-wing r"><ellipse cx="22.5" cy="14.5" rx="4" ry="2.4" fill="url(#hb-wing)" transform="rotate(30 22.5 14.5)"></ellipse></g><circle cx="20" cy="13" r="2.4" fill="url(#hb-thorax)"></circle><ellipse cx="20" cy="19.5" rx="4.6" ry="5.6" fill="url(#hb-body)"></ellipse><path d="M15.6 18 Q 20 19.4 24.4 18 M15.5 21.2 Q 20 22.6 24.5 21.2" fill="none" stroke="#2A1F12" stroke-width="1.4"></path></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36 C 2 39, 2 3, 20 6 C 38 3, 38 39, 20 36" fill="none" stroke="#6E6352" stroke-width="2.4"></path><ellipse cx="20" cy="20" rx="7" ry="8.5" fill="url(#hb-body)"></ellipse><path d="M13 18h14M13 23h14" stroke="#2A1F12" stroke-width="2.6"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">18 · Waggle</span><span style="font-size: 12px; color: #A89B84">Dancing its figure eight: a job found.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Bee carrying a cell"><g filter="url(#hb-shadow)"><g class="hb-wing"><ellipse cx="15" cy="9.5" rx="5.4" ry="3" fill="url(#hb-wing)" transform="rotate(-25 15 9.5)"></ellipse></g><g class="hb-wing r"><ellipse cx="25" cy="9.5" rx="5.4" ry="3" fill="url(#hb-wing)" transform="rotate(25 25 9.5)"></ellipse></g><circle cx="20" cy="11.5" r="3" fill="url(#hb-thorax)"></circle><ellipse cx="20" cy="18" rx="5.6" ry="5.4" fill="url(#hb-body)"></ellipse><path d="M14.6 16.6 Q 20 18.4 25.4 16.6 M14.6 20 Q 20 21.8 25.4 20" fill="none" stroke="#2A1F12" stroke-width="1.6"></path><path d="M17 22.6 L 17.4 26 M23 22.6 L 22.6 26" stroke="#5A4A35" stroke-width="0.8" stroke-linecap="round"></path><polygon points="20,25 25.2,28 25.2,34 20,37 14.8,34 14.8,28" fill="#FFD27A" stroke="#B8761E" stroke-width="0.8" stroke-linejoin="round"></polygon><path d="M17 29.5 l 1.5 -1" stroke="#FFF8EA" stroke-width="0.9" stroke-linecap="round"></path></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="13" cy="9" rx="6" ry="3.4" fill="url(#hb-wing)"></ellipse><ellipse cx="27" cy="9" rx="6" ry="3.4" fill="url(#hb-wing)"></ellipse><ellipse cx="20" cy="16" rx="7" ry="6.5" fill="url(#hb-body)"></ellipse><polygon points="20,24 26,27.5 26,34.5 20,38 14,34.5 14,27.5" fill="#FFD27A"></polygon></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">19 · Delivery</span><span style="font-size: 12px; color: #A89B84">Carries a cell home: a job done.</span></figcaption>
+  </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 200px; border-radius: 16px; background: #1C1812; display: flex; align-items: center; justify-content: center; gap: 22px">
+      <svg class="hb-bob" width="104" height="104" viewBox="0 0 40 40" role="img" aria-label="Fine-line bee"><g filter="url(#hb-shadow)"><g class="hb-wing"><path d="M19.5 17 C 15 6, 6 6, 8 12 C 9.5 16, 15 17.5, 19.5 17 Z" fill="none" stroke="#EFE7D8" stroke-width="0.9"></path></g><g class="hb-wing r"><path d="M20.5 17 C 25 6, 34 6, 32 12 C 30.5 16, 25 17.5, 20.5 17 Z" fill="none" stroke="#EFE7D8" stroke-width="0.9"></path></g><ellipse cx="20" cy="26" rx="6" ry="8" fill="url(#hb-body)"></ellipse><path d="M14.2 23.8 Q 20 25.6 25.8 23.8 M14.1 28 Q 20 29.8 25.9 28" fill="none" stroke="#2A1F12" stroke-width="1.4"></path><circle cx="20" cy="16.8" r="2.6" fill="none" stroke="#EFE7D8" stroke-width="0.9"></circle><path d="M18.8 14.6 Q 17 11 15.5 10.5 M21.2 14.6 Q 23 11 24.5 10.5" fill="none" stroke="#EFE7D8" stroke-width="0.7" stroke-linecap="round"></path></g></svg>
+      <svg width="20" height="20" viewBox="0 0 40 40" aria-hidden="true"><path d="M19.5 17 C 15 6, 6 6, 8 12 C 9.5 16, 15 17.5, 19.5 17 Z" fill="none" stroke="#EFE7D8" stroke-width="2"></path><path d="M20.5 17 C 25 6, 34 6, 32 12 C 30.5 16, 25 17.5, 20.5 17 Z" fill="none" stroke="#EFE7D8" stroke-width="2"></path><ellipse cx="20" cy="26" rx="7" ry="9" fill="url(#hb-body)"></ellipse><path d="M13 24h14M13 29h14" stroke="#2A1F12" stroke-width="2.4"></path></svg>
+    </div>
+    <figcaption style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">20 · Fine line</span><span style="font-size: 12px; color: #A89B84">Hairline cream wings and antennae.</span></figcaption>
+  </figure>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

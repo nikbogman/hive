@@ -1,14 +1,14 @@
-// Package gateway is raspberry's one service. It sends Wake-on-LAN, either for
+// Package gateway is scout's one service. It sends Wake-on-LAN, either for
 // the UI's Wake (POST /wake, straight from the browser) or on a request to
 // a stack route that asks for it, and reverse-proxies those routes. It's on
-// raspberry because the magic packet is a LAN broadcast.
+// scout because the magic packet is a LAN broadcast.
 package gateway
 
 import (
 	"net/http"
 
-	"github.com/nikbogman/metal/internal/httpresponse"
-	"github.com/nikbogman/metal/internal/tailnet"
+	"github.com/nikbogman/hive/internal/httpresponse"
+	"github.com/nikbogman/hive/internal/tailnet"
 )
 
 type Sender interface {

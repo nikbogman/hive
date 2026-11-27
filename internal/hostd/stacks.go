@@ -13,8 +13,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/nikbogman/metal/internal/routes"
-	"github.com/nikbogman/metal/internal/tailnet"
+	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/hive/internal/tailnet"
 )
 
 // DefaultIdleMinutes is the routes file's default idle time, as in cmd/routes.
@@ -154,7 +154,7 @@ func (s *StackSync) apply(ctx context.Context, name string, decryptErr error, co
 }
 
 // decryptAll writes every <stack>/secrets.env, decrypted, to <stack>/.env
-// (mode 600, gitignored), only where it changed. sops finds blackberry's age
+// (mode 600, gitignored), only where it changed. sops finds comb's age
 // key through SOPS_AGE_KEY_FILE, from hostd's unit. Returns the stacks that
 // failed.
 func (s *StackSync) decryptAll(ctx context.Context) map[string]error {
@@ -207,7 +207,7 @@ func (s *StackSync) updateFirewall(ctx context.Context) error {
 }
 
 // RoutesHandler serves gateway's routes file, built from the synced stacks.
-// gateway polls it, so a route change in deploys reaches raspberry without
+// gateway polls it, so a route change in deploys reaches scout without
 // GitHub credentials on the Pi.
 func (s *StackSync) RoutesHandler() http.Handler {
 	return tailnet.RequireTailnetIdentity(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — honey level</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EFE7D8}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="height: 40px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; font-weight: 600">hive</span>
+    <span style="font-size: 12px; color: #A89B84">scout · always on</span>
+  </header>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 16px">
+    <div role="img" aria-label="{{levelLabel}}" style="position: relative; width: 220px; height: 254px; background: #2A231A; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)">
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: {{level}}; background: #EBA53A; transition: height 0.8s cubic-bezier(0.16, 1, 0.3, 1)"></div>
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center">
+        <span style="font-size: 13px; color: {{labelInk}}">comb</span>
+        <span aria-live="polite" style="font-size: 30px; font-weight: 600; color: {{bigInk}}">{{big}}</span>
+        <span style="font-size: 13px; color: {{labelInk}}">{{small}}</span>
+      </div>
+    </div>
+    <p style="margin: 0; text-align: center; color: #CFC3AE">{{caption}}</p>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <button type="button" onClick="{{ toggle }}" style="flex: 1; height: 48px; border-radius: 8px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 600 15px Inter, sans-serif; cursor: pointer">{{action}}</button>
+    <sc-if value="{{ isAwake }}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{ tick }}" style="height: 48px; padding: 0 14px; border-radius: 8px; border: 1px solid #3E3527; background: transparent; color: #CFC3AE; font: 500 13px Inter, sans-serif; cursor: pointer">+5 min (demo)</button>
+    </sc-if>
+  </div>
+
+  <dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="padding: 10px; border: 1px solid #2A231A; border-radius: 8px"><dt style="font-size: 12px; color: #A89B84">Woken by</dt><dd style="margin: 4px 0 0; font-weight: 600">{{wokenBy}}</dd></div>
+    <div style="padding: 10px; border: 1px solid #2A231A; border-radius: 8px"><dt style="font-size: 12px; color: #A89B84">Last wake</dt><dd style="margin: 4px 0 0; font-weight: 600">8.6 s</dd></div>
+    <div style="padding: 10px; border: 1px solid #2A231A; border-radius: 8px"><dt style="font-size: 12px; color: #A89B84">On today</dt><dd style="margin: 4px 0 0; font-weight: 600">{{onToday}}</dd></div>
+  </dl>
+
+  <section aria-labelledby="l-stacks" style="display: flex; flex-direction: column; gap: 8px">
+    <h2 id="l-stacks" style="margin: 0; font-size: 13px; font-weight: 600; color: #A89B84">Stacks</h2>
+    <div style="display: flex; gap: 6px">
+      <sc-for list="{{ stacks }}" as="s" hint-placeholder-count="3">
+        <a href="#" style="flex: 1; height: 112px; background: {{s.bg}}; color: {{s.ink}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none">
+          <span style="font-weight: 600">{{s.name}}</span><span style="font-size: 12px">{{s.meta}}</span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="l-auto" style="display: flex; flex-direction: column">
+    <h2 id="l-auto" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Automation</h2>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-wake<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-suspend<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true, left: 18 }; }
+  renderVals() {
+    const { awake, left } = this.state, honey = '#EBA53A', idle = 30;
+    const pct = awake ? Math.max(0, Math.min(100, (left / idle) * 100)) : 0;
+    const dark = awake && pct > 55;
+    return {
+      isAwake: awake,
+      level: pct + '%',
+      levelLabel: awake ? `Honey level: ${left} of ${idle} idle minutes left before comb sleeps` : 'Empty: comb is asleep',
+      big: awake ? `${left} min` : 'Asleep',
+      small: awake ? 'until it sleeps' : 'since 11:48',
+      bigInk: dark ? '#1D1404' : '#EFE7D8',
+      labelInk: dark ? '#3A2808' : '#CFC3AE',
+      caption: awake ? 'The honey drains as comb sits idle. A request to a stack fills it back up.' : 'Opening a stack, or Wake, fills the cell again.',
+      action: awake ? 'Suspend comb' : 'Wake comb',
+      btnBg: awake ? 'transparent' : honey,
+      btnInk: awake ? '#EFE7D8' : '#1D1404',
+      btnBorder: awake ? '1px solid #3E3527' : '0',
+      toggle: () => this.setState({ awake: !awake, left: idle }),
+      tick: () => this.setState({ left: Math.max(0, left - 5) }),
+      wokenBy: awake ? 'immich' : '—',
+      onToday: awake ? '2 h 14 m' : '1 h 33 m',
+      stacks: [['immich', '2 min ago'], ['popcorn', '1 h ago'], ['unreel', 'no requests']].map(([name, ago], i) => ({ name, meta: awake ? ago : 'asleep', bg: awake && i === 0 ? honey : '#2A231A', ink: awake && i === 0 ? '#1D1404' : '#EFE7D8' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

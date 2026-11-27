@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — network comb</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F3C27A}a:hover{color:#FFE0A8}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 18px">
+
+  <header style="display: flex; align-items: center; gap: 12px; min-height: 44px">
+    <span style="font-size: 16px; font-weight: 600">hive</span>
+    <span aria-live="polite" style="flex: 1; font-size: 13px; color: #CFC3AE">{{machine}}</span>
+    <button type="button" onClick="{{ toggle }}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 600 13px Inter, sans-serif; cursor: pointer">{{action}}</button>
+  </header>
+
+  <section aria-labelledby="r-h" style="display: flex; flex-direction: column; gap: 8px">
+    <h1 id="r-h" style="margin: 0; font-size: 18px; font-weight: 600">How the stacks connect</h1>
+    <p style="margin: 0; font-size: 13px; color: #CFC3AE">Cells that touch share a network. Tap one to see what it talks to.</p>
+  </section>
+
+  <div style="position: relative; width: 358px; height: 300px">
+    <div style="position: absolute; left: 179px; top: 0; width: 1px; height: 34px; border-left: 2px dashed #6E6352"></div>
+    <span style="position: absolute; left: 190px; top: 6px; font-size: 12px; color: #A89B84">from scout · :2283</span>
+    <div style="position: absolute; left: 30px; top: 150px; width: 298px; height: 140px; border: 1px dashed #3A2C1B; border-radius: 70px"></div>
+    <span style="position: absolute; left: 12px; top: 274px; padding: 0 6px; background: #15120D; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #A89B84">network db</span>
+    <sc-for list="{{ cells }}" as="c" hint-placeholder-count="3">
+      <button type="button" onClick="{{ c.pick }}" aria-pressed="{{c.sel}}" style="position: absolute; left: {{c.x}}; top: {{c.y}}; width: 112px; height: 129px; border: 0; padding: 0; background: {{c.bg}}; color: {{c.ink}}; opacity: {{c.op}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 500 12px Inter, sans-serif; cursor: pointer; transition: opacity 0.3s">
+        <span style="font-size: 11px; opacity: 0.75">{{c.stack}}</span>
+        <span style="font-size: 14px; font-weight: 600">{{c.name}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <section aria-labelledby="r-d" style="border: 1px solid #2E271D; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+    <h2 id="r-d" style="margin: 0; font-size: 15px; font-weight: 600">{{selName}}</h2>
+    <sc-for list="{{ links }}" as="l" hint-placeholder-count="2">
+      <div style="min-height: 34px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2A231A"><span style="color: #A89B84; width: 70px">{{l.dir}}</span><span style="font-weight: 500">{{l.to}}</span><span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #CFC3AE">{{l.how}}</span></div>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="r-auto" style="display: flex; flex-direction: column">
+    <h2 id="r-auto" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Automation</h2>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-wake<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-suspend<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true, sel: 'immich-server' }; }
+  renderVals() {
+    const { awake, sel } = this.state;
+    const g = {
+      'immich-server': { stack: 'immich', x: '123px', y: '36px', links: [['in', 'scout', ':2283'], ['out', 'postgres', 'DB_HOSTNAME'], ['out', 'valkey', 'REDIS_HOSTNAME']], near: ['postgres', 'valkey'] },
+      postgres: { stack: 'db', x: '65px', y: '138px', links: [['in', 'immich-server', ':5432']], near: ['immich-server'] },
+      valkey: { stack: 'db', x: '181px', y: '138px', links: [['in', 'immich-server', ':6379']], near: ['immich-server'] },
+    };
+    const cur = g[sel];
+    return {
+      machine: awake ? 'comb awake · sleeps in 18 min' : 'comb asleep since 11:48',
+      action: awake ? 'Suspend' : 'Wake',
+      btnBg: awake ? 'transparent' : '#EBA53A',
+      btnInk: awake ? '#EFE7D8' : '#1D1404',
+      btnBorder: awake ? '1px solid #3E3527' : '0',
+      toggle: () => this.setState({ awake: !awake }),
+      cells: Object.entries(g).map(([name, c]) => {
+        const on = name === sel, near = cur.near.includes(name);
+        return { name, stack: c.stack, x: c.x, y: c.y, sel: String(on), op: on || near ? '1' : '0.45', bg: !awake ? (on ? '#4A3E2C' : '#2E261B') : on ? '#FFD58A' : c.stack === 'immich' ? '#EBA53A' : '#B9852F', ink: awake ? '#1D1404' : '#EFE7D8', pick: () => this.setState({ sel: name }) };
+      }),
+      selName: sel + ' · stack ' + cur.stack,
+      links: cur.links.map(([dir, to, how]) => ({ dir: dir === 'in' ? 'Called by' : 'Calls', to, how })),
+    };
+  }
+}
+</script>
+</body>
+</html>

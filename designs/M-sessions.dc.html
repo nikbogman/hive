@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>hive — capped sessions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#EFE7D8}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #15120D; color: #EFE7D8; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="height: 40px; display: flex; align-items: center; justify-content: space-between">
+    <span style="font-size: 16px; font-weight: 600">hive</span>
+    <span aria-live="polite" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: {{stateInk}}"><span style="width: 8px; height: 9px; background: {{stateDot}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)"></span>comb {{stateWord}}</span>
+  </header>
+
+  <section aria-labelledby="m-s" style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h1 id="m-s" style="margin: 0; font-size: 18px; font-weight: 600">Awake sessions</h1><span style="font-size: 12px; color: #A89B84">last 2 days</span></div>
+    <p style="margin: 0; font-size: 13px; color: #CFC3AE">Each cell is one time comb was awake. Capped cells are finished; the open one is now.</p>
+    <div style="position: relative; width: 358px; height: 226px">
+      <sc-for list="{{ cells }}" as="c" hint-placeholder-count="5">
+        <button type="button" onClick="{{ c.pick }}" aria-pressed="{{c.sel}}" style="position: absolute; left: {{c.x}}; top: {{c.y}}; width: 110px; height: 126px; border: 0; padding: 0; background: {{c.bg}}; color: {{c.ink}}; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 500 12px Inter, sans-serif; cursor: pointer">
+          <span style="font-size: 11px; opacity: 0.8">{{c.day}}</span>
+          <span style="font-size: 16px; font-weight: 600">{{c.dur}}</span>
+          <span>{{c.range}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="m-d" style="border: 1px solid #2E271D; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <h2 id="m-d" style="margin: 0; font-size: 15px; font-weight: 600">{{selTitle}}</h2>
+    <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ selFacts }}" as="f" hint-placeholder-count="4">
+        <div><dt style="font-size: 12px; color: #A89B84">{{f.k}}</dt><dd style="margin: 2px 0 0; font-weight: 500">{{f.v}}</dd></div>
+      </sc-for>
+    </dl>
+    <button type="button" onClick="{{ toggle }}" style="height: 46px; border-radius: 8px; border: {{btnBorder}}; background: {{btnBg}}; color: {{btnInk}}; font: 600 15px Inter, sans-serif; cursor: pointer">{{action}}</button>
+  </section>
+
+  <section aria-labelledby="m-stacks" style="display: flex; flex-direction: column">
+    <h2 id="m-stacks" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Stacks</h2>
+    <sc-for list="{{ stacks }}" as="s" hint-placeholder-count="3">
+      <a href="#" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A; text-decoration: none"><span style="font-weight: 500">{{s.name}}</span><span style="font-size: 13px; color: #A89B84">{{s.meta}}</span></a>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="m-auto" style="display: flex; flex-direction: column">
+    <h2 id="m-auto" style="margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #A89B84">Automation</h2>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-wake<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+    <label style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A231A">Auto-suspend<input type="checkbox" role="switch" checked style="width: 18px; height: 18px; accent-color: #EBA53A"></label>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { awake: true, sel: 'now' }; }
+  renderVals() {
+    const { awake, sel } = this.state, honey = '#EBA53A', cap = '#D8C495';
+    const sessions = [
+      { id: 'y1', day: 'Yesterday', range: '08:04–09:40', dur: '1 h 36 m', by: 'you', end: 'idle' },
+      { id: 'y2', day: 'Yesterday', range: '19:02–23:10', dur: '4 h 8 m', by: 'popcorn', end: 'idle' },
+      { id: 't1', day: 'Today', range: '10:15–11:48', dur: '1 h 33 m', by: 'you', end: 'idle' },
+    ].concat(awake ? [{ id: 'now', day: 'Now', range: '14:02–', dur: '42 m', by: 'immich', end: 'sleeps in 18 min', open: true }] : []);
+    const pos = [['0px', '0px'], ['124px', '0px'], ['248px', '0px'], ['62px', '98px'], ['186px', '98px']];
+    const current = sessions.find((s) => s.id === sel) || sessions[sessions.length - 1];
+    return {
+      stateWord: awake ? 'awake' : 'asleep',
+      stateInk: awake ? '#F3C27A' : '#CFC3AE',
+      stateDot: awake ? honey : '#6E6352',
+      cells: sessions.map((s, i) => ({ ...s, x: pos[i][0], y: pos[i][1], sel: String(s.id === current.id), bg: s.open ? honey : s.id === current.id ? '#F0DEB0' : cap, ink: '#1D1404', pick: () => this.setState({ sel: s.id }) })),
+      selTitle: current.open ? 'Current session' : `${current.day}, ${current.range}`,
+      selFacts: [{ k: 'Awake for', v: current.dur }, { k: 'Woken by', v: current.by }, { k: current.open ? 'Ends' : 'Ended', v: current.end }, { k: 'Wake took', v: current.open ? '8.6 s' : '9.1 s' }],
+      action: awake ? 'Suspend comb' : 'Wake comb',
+      btnBg: awake ? 'transparent' : honey,
+      btnInk: awake ? '#EFE7D8' : '#1D1404',
+      btnBorder: awake ? '1px solid #3E3527' : '0',
+      toggle: () => this.setState({ awake: !awake, sel: awake ? 't1' : 'now' }),
+      stacks: [['immich', '2 min ago'], ['popcorn', '1 h ago'], ['unreel', 'no requests']].map(([name, ago]) => ({ name, meta: awake ? ago : 'asleep · wakes on open' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

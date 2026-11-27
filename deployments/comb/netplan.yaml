@@ -1,4 +1,4 @@
-# /etc/netplan/00-installer-config.yaml on blackberry, shipped by `task network`.
+# /etc/netplan/00-installer-config.yaml on comb, shipped by `task network`.
 # ignore-carrier keeps the DHCP address when the link drops at suspend, so it
 # needn't be re-acquired on every wake (~4.7s measured); the lease renews in
 # the background.
