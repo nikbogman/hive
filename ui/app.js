@@ -118,6 +118,19 @@ const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
  * Renders the page into `container` and starts polling. Returns a cleanup
  * function that stops polling.
  */
+/** Stacks a bee is working right now: comb awake and Jobs pending in hive-jobs. Exported for tests. */
+export function busyStacks(status, awake) {
+  if (!awake) return []
+  return Object.entries(status?.jobs_pending ?? {})
+    .filter(([, n]) => n > 0)
+    .map(([stack]) => stack)
+    .sort()
+}
+
+// A bee from the design (designs/Home.dc.html): wings, head, striped abdomen.
+const BEE_DEFS = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><linearGradient id="bee-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF8EA" stop-opacity="0.85"/><stop offset="1" stop-color="#E9D7AE" stop-opacity="0.3"/></linearGradient><clipPath id="bee-abd"><polygon points="13.5,20 26.5,20 28,25.5 26.5,31.5 20,39 13.5,31.5 12,25.5"/></clipPath></defs></svg>'
+const BEE = '<svg class="bee-fly" width="22" height="22" viewBox="0 0 40 40"><polygon points="18,15 3,6 3,11 9,16 17.5,17" fill="url(#bee-wing)"/><polygon points="22,15 37,6 37,11 31,16 22.5,17" fill="url(#bee-wing)"/><polygon points="20,11 24.5,13.6 24.5,19 20,21.6 15.5,19 15.5,13.6" fill="#2A2116"/><g clip-path="url(#bee-abd)"><rect x="10" y="19" width="20" height="21" fill="#F2AE3C"/><rect x="10" y="24" width="20" height="3.2" fill="#0E0B07"/><rect x="10" y="30" width="20" height="9" fill="#0E0B07"/></g></svg>'
+
 export function mountUi(container, options) {
   const { hostdBaseUrl, gatewayBaseUrl, intervalMs = POLL_MS } = options
 
@@ -200,7 +213,8 @@ export function mountUi(container, options) {
   // per wake and not on every poll.
   const renderComb = (awake) => {
     const stacks = stacksOf(status)
-    const key = JSON.stringify([stacks, awake])
+    const busy = busyStacks(status, awake)
+    const key = JSON.stringify([stacks, awake, busy])
     if (key === combKey) return
     combKey = key
     const urls = new Map((status?.routes ?? []).map((r) => [r.name, r.url]))
@@ -221,6 +235,16 @@ export function mountUi(container, options) {
           : `<span class="cell" role="img" style="${pos}" aria-label="${escapeHtml(label)}">${body}</span>`
       })
       .join('')
+    // One bee per busy stack, orbiting that stack's first cell.
+    const bees = busy
+      .map((stack) => items.findIndex((it) => it.stack === stack))
+      .filter((i) => i >= 0)
+      .map((i) => {
+        const cx = cells[i].x + CELL_W / 2
+        const cy = cells[i].y + CELL_H / 2
+        return `<span class="bee" aria-hidden="true" style="left:${cx}px;top:${cy}px"><span class="bee-orbit">${BEE}</span></span>`
+      })
+    if (bees.length) comb.innerHTML += BEE_DEFS + bees.join('')
     const services = items.length
     stacksCount.textContent = stacks.length
       ? `${stacks.length} stack${stacks.length === 1 ? '' : 's'} · ${services} component${services === 1 ? '' : 's'}`

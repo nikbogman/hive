@@ -1,7 +1,7 @@
 // node --test ui/app.test.mjs: the "On today" sum.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { awakeToday, awakeSpans, combLayout } from './app.js'
+import { awakeToday, awakeSpans, busyStacks, combLayout } from './app.js'
 
 const at = (h, m = 0) => {
   const d = new Date()
@@ -46,4 +46,11 @@ test('comb rows interlock: no two cells overlap', () => {
       assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 69.9, `n=${n} overlap`)
     }
   }
+})
+
+test('a bee works a stack only while comb is awake and it has Jobs pending', () => {
+  const status = { jobs_pending: { unreel: 2, other: 0 } }
+  assert.deepEqual(busyStacks(status, true), ['unreel'])
+  assert.deepEqual(busyStacks(status, false), [])
+  assert.deepEqual(busyStacks({}, true), [])
 })

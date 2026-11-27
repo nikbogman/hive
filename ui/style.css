@@ -254,6 +254,47 @@ h2 {
   background-position: 100% 0;
   animation: sheen 7s linear infinite;
 }
+/* A bee working a stack's Jobs loops around its cell (designs/Home.dc.html). */
+.bee {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: bee-in 400ms ease-out both;
+}
+.bee-orbit {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: bee-orbit 5s linear infinite;
+}
+.bee-fly {
+  position: absolute;
+  left: -11px;
+  top: -11px;
+  overflow: visible;
+  transform: translate(0, -40px) rotate(90deg);
+  animation: bee-buzz 0.18s ease-in-out infinite;
+}
+@keyframes bee-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bee-buzz {
+  0%,
+  100% {
+    transform: translate(0, -40px) rotate(90deg);
+  }
+  50% {
+    transform: translate(0, -42px) rotate(90deg);
+  }
+}
+@keyframes bee-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes fill {
   from {
     clip-path: inset(100% 0 0 0);
