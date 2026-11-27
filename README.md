@@ -31,7 +31,7 @@ My self-hosting platform: a home server that sleeps until one of its apps is ope
 
 ## How it works
 
-![Architecture: a phone or laptop on the tailnet loads the hive UI from Cloudflare Pages and calls gateway on scout (wake, status) and hostd on comb (suspend). gateway sends Wake-on-LAN to comb, proxies to its stacks, and asks hostd for routes and suspend. hostd pulls the deploys repo and both services pull releases from GitHub. Both send events to Grafana Cloud.](docs/architecture.svg)
+![Architecture: a phone or laptop on the tailnet loads the hive UI from Cloudflare and calls gateway on scout (wake, status) and hostd on comb (suspend). gateway wakes comb with Wake-on-LAN, proxies to its Stacks and asks hostd for routes and suspend; it also holds a WebSocket to hive-jobs on Cloudflare, where apps queue Jobs that the bee workers on comb claim. The home LAN pulls from GitHub and sends events to Grafana Cloud.](docs/architecture.svg)
 
 Two machines, named for their jobs in a beehive: scout finds work and wakes the others, comb holds the stores. Services are named for what they do:
 
