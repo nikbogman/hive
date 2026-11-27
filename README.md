@@ -4,7 +4,7 @@
 
 # hive
 
-My self-hosting platform: a home server that sleeps until one of its apps is opened, deploys its apps on a git push, and keeps itself up to date.
+My self-hosting platform, a home server that sleeps until it's needed, wakes for an app or a queued job, deploys on a git push, and keeps itself up to date.
 
 ![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)
 ![Tailscale](https://img.shields.io/badge/Tailscale-242424?logo=tailscale&logoColor=white)
