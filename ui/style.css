@@ -28,11 +28,14 @@
   color: var(--ground);
 }
 
+/* No min-height: 100vh is taller than a phone's visible area and made the
+   page scroll with nothing below. html carries the background instead. */
+html {
+  background: var(--ground);
+}
 body {
   margin: 0;
-  background: var(--ground);
   color: var(--text);
-  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
