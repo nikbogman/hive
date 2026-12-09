@@ -152,7 +152,7 @@ tasks:
   hdd:
     desc: Spin compute's HDD down when idle (hd-idle, settings in deployments/compute/hd-idle)
     cmds:
-      - scp deployments/compute/hd-idle deployments/compute/hd-idle.sleep {{.COMPUTE}}:/tmp/
+      - scp deployments/compute/hd-idle deployments/compute/hd-idle.sleep deployments/compute/sleep.conf {{.COMPUTE}}:/tmp/
       - task: _root
         vars:
           DEVICE: COMPUTE
@@ -160,7 +160,8 @@ tasks:
             (command -v hd-idle >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq hd-idle)
             && install -m644 /tmp/hd-idle /etc/default/hd-idle
             && install -m755 /tmp/hd-idle.sleep /usr/lib/systemd/system-sleep/hd-idle
-            && rm -f /tmp/hd-idle /tmp/hd-idle.sleep
+            && install -D -m644 /tmp/sleep.conf /etc/systemd/sleep.conf.d/deep-only.conf
+            && rm -f /tmp/hd-idle /tmp/hd-idle.sleep /tmp/sleep.conf
             && systemctl enable hd-idle && systemctl restart hd-idle
 
   gateway:
