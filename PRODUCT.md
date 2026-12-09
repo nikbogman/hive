@@ -12,7 +12,7 @@ One user: the owner, on their own tailnet devices, mostly a phone on the go. A q
 
 ## Product Purpose
 
-hive (called metal until 2026-11-27) is a home server setup. Its control page shows whether comb, the machine that sleeps, is awake. From it the owner can wake or suspend comb, open a Stack, see what woke comb, how long it has been on and today's wakes and suspends. Later it will also show Cloudflare job queues (bees) and storage (honey). Success: the state is clear at a glance and the right action is one tap away.
+homelab is a home server setup. Its control page shows whether compute, the machine that sleeps, is awake. From it the owner can wake or suspend compute, open a Stack, see what woke compute, how long it has been on and today's wakes and suspends. Later it will also show pending Jobs and storage. Success: the state is clear at a glance and the right action is one tap away.
 
 ## Positioning
 
@@ -29,11 +29,11 @@ compute sleeps by default and is woken only when needed: hub (the always-on TV b
 - Machines: hub (always on, gateway), compute (sleeps; runs hostd, the Stacks and the HDD).
 - Controls: Wake, Suspend, Auto-wake and Auto-suspend switches, a link to each Stack.
 - Shown: state, how long awake, woken by, the sleep countdown, last wake duration, time on today, today's events.
-- Planned, not built: jobs (bees) and storage (honey). `bee` and `honey` are proposed terms, not settled.
+- Planned, not built: pending Jobs on the page, and storage.
 
 ## Brand Commitments
 
-- Name: homelab. Bee theme: hub, compute, bee, honey.
+- Name: homelab. Parts are named for what they do: hub, compute, waker, runner.
 
 ## Evidence on Hand
 

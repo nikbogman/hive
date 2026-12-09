@@ -33,7 +33,7 @@ jobs:
           mkdir -p dist
           ldflags="-X main.version=${GITHUB_REF_NAME}"
           # Asset names are <bin>-linux-<GOARCH>, what selfupdate looks for.
-          # the hub is an arm64 TV box (the Pi Zero W it replaced was armv6); compute is amd64.
+          # hub is an arm64 TV box (gateway-linux-arm is for armv6 boards); compute is amd64.
           GOARCH=arm GOARM=6 go build -ldflags "$ldflags" -o dist/gateway-linux-arm ./cmd/gateway
           GOARCH=arm64 go build -ldflags "$ldflags" -o dist/gateway-linux-arm64 ./cmd/gateway
           GOARCH=amd64 go build -ldflags "$ldflags" -o dist/hostd-linux-amd64 ./cmd/hostd

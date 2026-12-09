@@ -34,7 +34,7 @@ Copy `.env.example` to `.env` (gitignored) and fill it in. Task loads it via
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `HUB_HOST`, `HUB_SSH_USER` | `hub`, `pi` | hub's ssh target |
+| `HUB_HOST`, `HUB_SSH_USER` | `hub`, `root` | hub's ssh target |
 | `COMPUTE_HOST`, `COMPUTE_SSH_USER` | `compute`, `admin` | compute's ssh target |
 | `HUB_SUDO_PASSWORD`, `COMPUTE_SUDO_PASSWORD` | — | Fed to `sudo -S`; only needed where sudo asks for one (e.g. sudo-rs on compute) |
 | `TAILSCALE_AUTH_KEY` | — | Only needed for a device's first join |

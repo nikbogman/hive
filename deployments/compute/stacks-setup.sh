@@ -25,6 +25,7 @@ keys)
   install -d -m700 /etc/hostd
   [ -f /etc/hostd/age.key ] || age-keygen -o /etc/hostd/age.key 2>/dev/null
   chmod 600 /etc/hostd/age.key
+  # The comment hostd@comb is the deploy key's title on GitHub; keep it (see Taskfile `stacks`).
   [ -f /etc/hostd/deploy_key ] || ssh-keygen -q -t ed25519 -N '' -C hostd@comb -f /etc/hostd/deploy_key
   echo "age $(age-keygen -y /etc/hostd/age.key)"
   echo "deploy $(cat /etc/hostd/deploy_key.pub)"

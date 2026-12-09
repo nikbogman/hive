@@ -7,7 +7,7 @@ version: '3'
 dotenv: ['.env']
 
 vars:
-  HUB: ${HUB_SSH_USER:-pi}@${HUB_HOST:-hub}
+  HUB: ${HUB_SSH_USER:-root}@${HUB_HOST:-hub}
   COMPUTE: ${COMPUTE_SSH_USER:-admin}@${COMPUTE_HOST:-compute}
   # Checkout of the stacks repo (github.com/nikbogman/deploys). Routes and firewall
   # ports come from the x-route blocks in its */compose.yml (cmd/routes).
@@ -91,7 +91,7 @@ tasks:
         compute_age=$(echo "$keys" | sed -n 's/^age //p')
         deploy_key=$(echo "$keys" | sed -n 's/^deploy //p')
 
-        # Read-only deploy key, so compute can pull the private deploys repo.
+        # Read-only deploy key, so compute can pull the private deploys repo. The key keeps its old title, hostd@comb: renaming it would add a duplicate.
         if command -v gh >/dev/null; then
           echo "$deploy_key" > dist/deploy_key.pub
           gh repo deploy-key list -R {{.DEPLOYS_REPO}} | grep -q hostd@comb ||
@@ -164,7 +164,7 @@ tasks:
         vars:
           DEVICE: HUB
           BIN: gateway
-          # armhf (Pi Zero W, ARM1176) is armv6; arm64 (TV box) maps straight through (GOARM is ignored there).
+          # armhf is armv6; arm64 (the TV box) maps straight through (GOARM is ignored there).
           GOENV: GOARCH=$(ssh {{.HUB}} dpkg --print-architecture | sed 's/^armhf$/arm/') GOARM=6
           DESC: gateway -- Wake-on-LAN for compute, and wake-on-request proxy to its stacks
           # No tailscaled on hub: gateway is its own tsnet node, waker.<tailnet>.ts.net

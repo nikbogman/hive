@@ -112,7 +112,7 @@ After that, day to day:
 
 **Phase 3: the agent and the rest of the UI.** A sandboxed agent container (Claude Code) joins hub. The UI then gains what needs new data from gateway: hub and agent tiles on Home (a new `/status` payload), an Agent tab with a Stop button, failed deploys, and per-app settings you can change from the UI instead of in `x-route`.
 
-Phases 1 (gateway moves from the Pi Zero to the hub TV box) and 2 (the homelab renames and redesigned UI) are done.
+Phases 1 (gateway moves to the hub TV box) and 2 (the homelab renames and redesigned UI) are done.
 
 ## Notes
 
