@@ -1,4 +1,4 @@
-// Package worker runs a bee worker's Jobs: it claims them from homelab-jobs and
+// Package worker runs a runner's Jobs: it claims them from homelab-jobs and
 // hands each to a long-running worker process as one JSON line on its stdin,
 // then reads one JSON line back from its stdout. The worker process can be in
 // any language and needs no SDK or server.
@@ -34,7 +34,7 @@ type reply struct {
 	Error  *string         `json:"error"`
 }
 
-type Bee struct {
+type Runner struct {
 	URL    string // homelab-jobs, e.g. https://homelab-jobs.<account>.workers.dev
 	Token  string // the Stack's token: it says which Stack this is
 	Cmd    []string
@@ -44,8 +44,8 @@ type Bee struct {
 	Restart          time.Duration // pause before restarting a dead worker
 }
 
-func New(url, token string, cmd []string) *Bee {
-	return &Bee{
+func New(url, token string, cmd []string) *Runner {
+	return &Runner{
 		URL: strings.TrimRight(url, "/"), Token: token, Cmd: cmd,
 		Client:  &http.Client{Timeout: 30 * time.Second},
 		MinIdle: 5 * time.Second, MaxIdle: 60 * time.Second, Restart: time.Second,
@@ -58,7 +58,7 @@ type worker struct {
 	lines chan []byte // closed when stdout ends: the worker is gone
 }
 
-func (b *Bee) start() (*worker, error) {
+func (b *Runner) start() (*worker, error) {
 	cmd := exec.Command(b.Cmd[0], b.Cmd[1:]...)
 	cmd.Stderr = os.Stderr // the worker's logs; stdout carries replies
 	stdin, err := cmd.StdinPipe()
@@ -99,7 +99,7 @@ func (w *worker) stop() {
 
 // Run claims and runs Jobs, one at a time, until ctx ends. A Job that's
 // mid-run when ctx ends is left to its lease, which hands it out again.
-func (b *Bee) Run(ctx context.Context) error {
+func (b *Runner) Run(ctx context.Context) error {
 	var w *worker
 	defer func() {
 		if w != nil {
@@ -117,7 +117,7 @@ func (b *Bee) Run(ctx context.Context) error {
 		job, lease, err := b.claim(ctx)
 		if err != nil || job == nil {
 			if err != nil && ctx.Err() == nil {
-				log.Printf("bee: claim: %v", err)
+				log.Printf("runner: claim: %v", err)
 			}
 			sleep(ctx, idle)
 			idle = min(idle*2, b.MaxIdle)
@@ -135,7 +135,7 @@ func (b *Bee) Run(ctx context.Context) error {
 
 // run hands one Job to the worker and reports how it went. false: the
 // worker is gone or confused, so start a fresh one.
-func (b *Bee) run(ctx context.Context, w *worker, job *Job, lease time.Duration) bool {
+func (b *Runner) run(ctx context.Context, w *worker, job *Job, lease time.Duration) bool {
 	line, _ := json.Marshal(job)
 	if _, err := w.stdin.Write(append(line, '\n')); err != nil {
 		b.finish(ctx, job.ID, "fail", map[string]string{"error": "worker exited"})
@@ -170,7 +170,7 @@ func (b *Bee) run(ctx context.Context, w *worker, job *Job, lease time.Duration)
 }
 
 // claim returns the next Job, or nil when there's none.
-func (b *Bee) claim(ctx context.Context) (*Job, time.Duration, error) {
+func (b *Runner) claim(ctx context.Context) (*Job, time.Duration, error) {
 	resp, err := b.post(ctx, "/claim", struct{}{})
 	if err != nil {
 		return nil, 0, err
@@ -195,7 +195,7 @@ func (b *Bee) claim(ctx context.Context) (*Job, time.Duration, error) {
 
 // finish reports a Job's outcome, retrying a few times: if it never gets
 // through, the lease runs out and the Job runs again.
-func (b *Bee) finish(ctx context.Context, id, how string, body any) {
+func (b *Runner) finish(ctx context.Context, id, how string, body any) {
 	for i := 0; i < 5 && ctx.Err() == nil; i++ {
 		resp, err := b.post(ctx, "/jobs/"+id+"/"+how, body)
 		if err == nil {
@@ -206,10 +206,10 @@ func (b *Bee) finish(ctx context.Context, id, how string, body any) {
 		}
 		sleep(ctx, time.Duration(i+1)*time.Second)
 	}
-	log.Printf("bee: couldn't report %s for Job %s; its lease will hand it out again", how, id)
+	log.Printf("runner: couldn't report %s for Job %s; its lease will hand it out again", how, id)
 }
 
-func (b *Bee) post(ctx context.Context, path string, body any) (*http.Response, error) {
+func (b *Runner) post(ctx context.Context, path string, body any) (*http.Response, error) {
 	data, _ := json.Marshal(body)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, b.URL+path, bytes.NewReader(data))
 	if err != nil {
@@ -247,4 +247,4 @@ func truncate(b []byte) string {
 	return s
 }
 
-var ErrUsage = errors.New("usage: bee [--] <worker command> [args...]")
+var ErrUsage = errors.New("usage: runner [--] <worker command> [args...]")

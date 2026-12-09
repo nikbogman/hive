@@ -1,8 +1,8 @@
-// bee is the entrypoint of a bee worker: the Stack container that runs Jobs
+// runner is the entrypoint of a runner Stack: the container that runs Jobs
 // from homelab-jobs. It feeds each Job to the Stack's worker process, one JSON
 // line in and one out (internal/worker):
 //
-//	ENTRYPOINT ["bee", "--", "python", "worker.py"]
+//	ENTRYPOINT ["runner", "--", "python", "worker.py"]
 //
 // HIVE_JOBS_URL and HIVE_JOBS_TOKEN come from the Stack's secrets.env.
 package main
@@ -28,7 +28,7 @@ func main() {
 	if len(args) == 0 {
 		log.Fatal(worker.ErrUsage)
 	}
-	log.Printf("bee %s: running %v", version, args)
+	log.Printf("runner %s: running %v", version, args)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	b := worker.New(env.MustEnv("HIVE_JOBS_URL"), env.MustEnv("HIVE_JOBS_TOKEN"), args)

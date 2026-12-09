@@ -1,11 +1,11 @@
 ---
 name: homelab-ops
-description: Operate homelab from the Windows dev machine. Use when testing or building homelab's Go code, waking or suspending compute, shipping a gateway/hostd/bee release, running a task Deploy, deploying homelab-jobs or adding its tokens, adding a bee worker stack, or redrawing the architecture diagram.
+description: Operate homelab from the Windows dev machine. Use when testing or building homelab's Go code, waking or suspending compute, shipping a gateway/hostd/runner release, running a task Deploy, deploying homelab-jobs or adding its tokens, adding a runner stack stack, or redrawing the architecture diagram.
 ---
 
 # Operating homelab
 
-Vocabulary is in `CONTEXT.md` (hub, compute, gateway, hostd, Stack, Job, homelab-jobs, bee worker). Decisions are in `DESIGN.md`.
+Vocabulary is in `CONTEXT.md` (hub, compute, gateway, hostd, Stack, Job, homelab-jobs, runner stack). Decisions are in `DESIGN.md`.
 
 ## Tools live in WSL
 
@@ -37,7 +37,7 @@ WSL can't resolve tailnet names. Use LAN IPs: hub `192.168.0.17`, compute `192.1
 
 | What changed | How it ships |
 |---|---|
-| Go code in gateway, hostd or bee | Push `main`, wait for CI (`gh run watch <id> --exit-status`), then tag `vX.Y.Z` and push the tag. gateway and hostd update themselves; bee ships as the `bee-linux-amd64` release asset. |
+| Go code in gateway, hostd or runner | Push `main`, wait for CI (`gh run watch <id> --exit-status`), then tag `vX.Y.Z` and push the tag. gateway and hostd update themselves; runner ships as the `runner-linux-amd64` release asset. |
 | gateway's env or unit (`Taskfile.yml` `ENV:`) | A Deploy: check out the release tag clean, then `task --dry gateway`, then `task gateway`. A build that isn't a clean tag pins the binary and stops self-update. |
 | Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; hostd syncs it while compute is awake. |
 | homelab-jobs | `npx wrangler deploy` in `deployments/homelab-jobs` (tests: `npx vitest run`, `npx tsc -p .`). |
@@ -54,9 +54,9 @@ The Worker reads three secrets. `GATEWAY_TOKEN` is a string; `APP_TOKENS` and `S
 3. A stack token also goes in that stack's sops `secrets.env` as `HIVE_JOBS_TOKEN`, next to `HIVE_JOBS_URL=https://homelab-jobs.nicola-manoilov.workers.dev`.
 4. Check with `curl -H "Authorization: Bearer $T" $URL/pending`: no token gives 401.
 
-## Adding a bee worker
+## Adding a runner stack
 
-Follow "Job stacks" in the deploys README: the worker process speaks JSON lines, the image uses `ENTRYPOINT ["bee", "--", ...]`, the stack has an `x-jobs` block, and the stack token is added as above. gateway only watches stacks listed in hostd's `/routes`, so hostd must run v0.5.0 or later.
+Follow "Job stacks" in the deploys README: the worker process speaks JSON lines, the image uses `ENTRYPOINT ["runner", "--", ...]`, the stack has an `x-jobs` block, and the stack token is added as above. gateway only watches stacks listed in hostd's `/routes`, so hostd must run v0.5.0 or later.
 
 ## The architecture diagram
 

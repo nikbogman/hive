@@ -1,4 +1,4 @@
-// homelab-jobs: the queue of Jobs that bee runs on compute. Deploy: npm run deploy.
+// homelab-jobs: the queue of Jobs that runners run on compute. Deploy: npm run deploy.
 // Secrets (wrangler secret put): GATEWAY_TOKEN, APP_TOKENS, STACK_TOKENS.
 {
   "name": "homelab-jobs",

@@ -1,6 +1,6 @@
 # @homelab/jobs
 
-Enqueue Jobs for a Stack on compute and read their results. See [homelab-jobs](../../deployments/homelab-jobs/) for the service and [bee](../../cmd/bee/) for the Stack side.
+Enqueue Jobs for a Stack on compute and read their results. See [homelab-jobs](../../deployments/homelab-jobs/) for the service and [runner](../../cmd/runner/) for the Stack side.
 
 ```ts
 import { createJobs, defineJob } from "@homelab/jobs";

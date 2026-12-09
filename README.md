@@ -23,7 +23,7 @@ My home server, which sleeps until an app or a job needs it and deploys my apps 
 
 - **Wake on request.** Open an app and the server wakes up: gateway, on an always-on box, holds the request, sends Wake-on-LAN, and proxies once the app answers, in about 7 seconds. When nothing has used it for a while, it goes back to sleep, but only if gateway woke it.
 - **Push to deploy.** Apps are plain Docker Compose stacks in the [deploys](https://github.com/nikbogman/deploys) repo. Pushing to `main` deploys them: the server pulls the repo and brings up what changed.
-- **Background jobs from the cloud.** Apps on Cloudflare queue Jobs in homelab-jobs; the server wakes for them, a bee worker runs them, and the app reads the result. Nothing at home is reachable from the internet.
+- **Background jobs from the cloud.** Apps on Cloudflare queue Jobs in homelab-jobs; the server wakes for them, a runner stack runs them, and the app reads the result. Nothing at home is reachable from the internet.
 - **Secrets in git, encrypted.** Each stack's secrets are SOPS-encrypted for two age keys, the dev machine's and the server's, and decrypted only where they're used.
 - **Self-updating, with rollback.** Tagging a release ships both services: each device installs the new binary on its own, and puts the old one back if the new one won't start.
 - **One hostname per app, tailnet only.** Every app gets `https://<app>.<tailnet>.ts.net`, with TLS and the caller's identity from Tailscale. A firewall lets only hub reach an app's port on the LAN.
@@ -65,7 +65,7 @@ For work an app on Cloudflare needs done on compute (a headed browser, the home 
 
 1. **homelab-jobs** ([`deployments/homelab-jobs`](deployments/homelab-jobs/)), a Cloudflare Worker with a SQLite Durable Object, holds the Jobs: queued, running, done, or dead after 5 failed attempts. Apps enqueue and read results with [`@homelab/jobs`](packages/jobs/), over a service binding or HTTPS.
 2. **gateway** keeps a WebSocket open to homelab-jobs. While a stack with an `x-jobs` block has Jobs pending, it wakes compute and holds off suspend.
-3. **Bee workers** are the stacks that run Jobs. Their entrypoint is bee ([`cmd/bee`](cmd/bee/main.go), Go package [`internal/worker`](internal/worker/worker.go)): it claims Jobs, heartbeats their 2-minute lease, and hands each to the stack's worker process, in any language, as one JSON line on stdin; the process writes one line back on stdout. Leases, retries and backoff live in bee, so the worker process is a ten-line loop.
+3. **Runner stacks** are the stacks that run Jobs. Their entrypoint is runner ([`cmd/runner`](cmd/runner/main.go), Go package [`internal/worker`](internal/worker/worker.go)): it claims Jobs, heartbeats their 2-minute lease, and hands each to the stack's worker process, in any language, as one JSON line on stdin; the process writes one line back on stdout. Leases, retries and backoff live in runner, so the worker process is a ten-line loop.
 
 How a stack opts in: [Job stacks](https://github.com/nikbogman/deploys/blob/main/README.md#job-stacks). Rationale: [DESIGN.md](DESIGN.md#design-decisions).
 
@@ -117,6 +117,6 @@ Phases 1 (gateway moves from the Pi Zero to the hub TV box) and 2 (the homelab r
 ## Notes
 
 - Built for one person, me: one operator, one server, one tailnet.
-- Names say what each thing does: homelab is the whole setup, hub is the always-on box, compute is the server that does the work, waker is gateway's tailnet node, and bee workers (a leftover from the old beehive theme) run the Jobs.
+- Names say what each thing does: homelab is the whole setup, hub is the always-on box, compute is the server that does the work, waker is gateway's tailnet node, and runner stacks run the Jobs.
 - The UI is public static files but grants nothing: it reveals the tailnet's hostnames, which only tailnet members can reach.
 - Wake-on-LAN needs both machines on one broadcast domain; a cold wake takes about 7 seconds, most of it firmware resume and the link training.

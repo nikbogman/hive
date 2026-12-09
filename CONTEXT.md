@@ -63,12 +63,12 @@ _Avoid_: service (this repo's term for gateway/hostd; Platform and waker-service
 
 **Job**:
 One unit of background work an app asks a Stack to do: a `type`, a JSON payload, and later a result or an error. Held by homelab-jobs as queued, running, done or dead (after 5 failed attempts). Queued and running Jobs are its Stack's pending count, which keeps compute awake.
-_Avoid_: task (that's `task`, the Deploy), message, bee worker (it runs Jobs; it isn't one)
+_Avoid_: task (that's `task`, the Deploy), message, runner stack (it runs Jobs; it isn't one)
 
 **homelab-jobs**:
-The Cloudflare Worker and Durable Object at [`deployments/homelab-jobs`](deployments/homelab-jobs/) that holds the Jobs. Apps enqueue with [`@homelab/jobs`](packages/jobs/); bee workers claim; gateway keeps a WebSocket to it for the pending counts. It never calls out: every connection starts from the caller. Called hive-jobs until 2026-12-09.
+The Cloudflare Worker and Durable Object at [`deployments/homelab-jobs`](deployments/homelab-jobs/) that holds the Jobs. Apps enqueue with [`@homelab/jobs`](packages/jobs/); runners claim; gateway keeps a WebSocket to it for the pending counts. It never calls out: every connection starts from the caller. Called hive-jobs until 2026-12-09.
 _Avoid_: hive-jobs, queue (fine informally), jobs service
 
-**bee worker**:
-A Stack that runs Jobs: its container's entrypoint is **bee** ([`cmd/bee`](cmd/bee/main.go), Go package [`internal/worker`](internal/worker/worker.go)), which claims Jobs from homelab-jobs, heartbeats their leases, and passes each to the Stack's own long-running **worker process** as one JSON line on stdin, reading one JSON line back from stdout. In code the package is `worker`; in docs, say bee worker for the whole and bee for the binary.
-_Avoid_: consumer, sidecar, bee module
+**runner stack**:
+A Stack that runs Jobs: its container's entrypoint is **runner** ([`cmd/runner`](cmd/runner/main.go), Go package [`internal/worker`](internal/worker/worker.go)), which claims Jobs from homelab-jobs, heartbeats their leases, and passes each to the Stack's own long-running **worker process** as one JSON line on stdin, reading one JSON line back from stdout. In code the package is `worker`; in docs, say runner stack for the whole and runner for the binary. Called bee worker (and the binary bee) until 2026-12-09.
+_Avoid_: bee, bee worker, consumer, sidecar

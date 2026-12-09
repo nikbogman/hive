@@ -15,11 +15,11 @@ import (
 	"time"
 )
 
-// The test binary doubles as the worker: with BEE_TEST_WORKER set it reads
+// The test binary doubles as the worker: with RUNNER_TEST_WORKER set it reads
 // Jobs on stdin and answers per payload: "ok" → result, "err" → error,
 // "crash" → exits, "garbage" → a non-JSON line.
 func TestMain(m *testing.M) {
-	if os.Getenv("BEE_TEST_WORKER") == "" {
+	if os.Getenv("RUNNER_TEST_WORKER") == "" {
 		os.Exit(m.Run())
 	}
 	in := bufio.NewScanner(os.Stdin)
@@ -73,7 +73,7 @@ func TestRun(t *testing.T) {
 	defer srv.Close()
 
 	exe, _ := os.Executable()
-	t.Setenv("BEE_TEST_WORKER", "1")
+	t.Setenv("RUNNER_TEST_WORKER", "1")
 	b := New(srv.URL, "stk", []string{exe})
 	b.MinIdle, b.MaxIdle, b.Restart = 5*time.Millisecond, 10*time.Millisecond, time.Millisecond
 	ctx, cancel := context.WithCancel(context.Background())

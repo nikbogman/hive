@@ -1,4 +1,4 @@
-// homelab-jobs: apps enqueue Jobs for a Stack, bee on compute claims and runs them,
+// homelab-jobs: apps enqueue Jobs for a Stack, a runner on compute claims and runs them,
 // and gateway on hub holds a WebSocket here to Wake compute while any are
 // pending. Every connection starts from the caller: nothing here calls out.
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
@@ -254,7 +254,7 @@ export default class HiveJobs extends WorkerEntrypoint<Env> {
       return job ? Response.json(job) : new Response("not found", { status: 404 });
     }
 
-    // bee: the token says which stack it is.
+    // runner: the token says which stack it is.
     const stack = who(req, this.env.STACK_TOKENS);
     if (req.method === "POST" && (pathname === "/claim" || m?.[2])) {
       if (stack == null) return unauthorized();
