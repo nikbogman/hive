@@ -1,0 +1,166 @@
+{{define "document"}}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>homelab</title>
+    <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png?v={{v}}" />
+    <link rel="manifest" href="/static/site.webmanifest?v={{v}}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css?v={{v}}" />
+    <script src="/static/ui.js?v={{v}}" defer></script>
+  </head>
+  <body>
+    <div id="app">{{template "app" .}}</div>
+    <p id="action-error" role="alert" hidden></p>
+  </body>
+</html>
+{{end}}
+
+{{define "app"}}
+<header class="top" data-state="{{.State}}">
+  <a class="brand" href="/"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 32 32"><path d="M16 4L28 13V28H4V13Z" fill="none" stroke="currentColor" stroke-width="3"/><rect class="logo-light" x="17" y="15" width="7" height="7"/></svg><span>homelab</span></a>
+  <span class="meta mono">hub · always on</span>
+</header>
+<main id="view" data-state="{{.State}}">
+  {{if eq .Page "apps"}}{{template "apps" .}}
+  {{else if eq .Page "app"}}{{template "app-page" .}}
+  {{else if eq .Page "activity"}}{{template "activity" .}}
+  {{else if eq .Page "system"}}{{template "system" .}}
+  {{else if eq .Page "settings"}}{{template "settings" .}}
+  {{else}}{{template "home" .}}{{end}}
+</main>
+<nav class="tabs" aria-label="Sections">
+  {{range $t := tabs}}<a class="tab" href="{{index $t 2}}"{{if eq $.Tab (index $t 0)}} aria-current="page"{{end}}>{{icon (index $t 0) 20}}{{index $t 1}}</a>{{end}}
+</nav>
+{{end}}
+
+{{define "state"}}<span class="state state-{{.}}">{{square . 10}}{{stateWord .}}</span>{{end}}
+
+{{define "meter"}}<span class="meter" role="img" aria-label="{{.Used}} of {{.Total}} GB used"><span style="width:{{printf "%.1f" .Percent}}%"></span></span>{{end}}
+
+{{define "home"}}
+<section class="panel hero">
+  <div class="hero-top">
+    {{.Hero.Chip}}
+    <div class="hero-text">
+      <h1>compute</h1>
+      <span class="state state-{{.Hero.Kind}}" aria-live="polite">{{square .Hero.Kind 10}}{{.Hero.Word}}</span>
+      {{with .Hero.Why}}<span class="meta">{{.}}</span>{{end}}
+      {{with .Hero.Timer}}<span class="mono">{{.}}</span>{{end}}
+    </div>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn{{if .Hero.CanWake}} btn-go{{end}}" data-post="/wake" data-busy="Waking…"{{if not .Hero.CanWake}} disabled{{end}}>{{icon "power" 18}}{{.Hero.WakeLabel}}</button>
+    <button type="button" class="btn{{if .Hero.CanSuspend}} btn-line{{end}}" data-post="/suspend" data-busy="Suspending…"{{if not .Hero.CanSuspend}} disabled{{end}}>Suspend</button>
+  </div>
+</section>
+<div class="tiles">
+  <a class="panel tile" href="/system">
+    <span class="tile-head"><span>{{icon "system" 16}}hub</span></span>
+    {{with .Hub.Mem}}<span><span class="tile-big mono">{{.Used}}</span><span class="meta"> of {{.Total}} GB</span></span>{{template "meter" .}}{{end}}
+    <span class="meta">{{if .Hub.Up}}up {{.Hub.Up}}{{else}}always on{{end}}</span>
+  </a>
+  <a class="panel tile" href="/apps">
+    <span class="tile-head"><span>{{icon "apps" 16}}apps</span></span>
+    <span class="squares" role="img" aria-label="apps:{{range .Apps}} {{.Name}} {{.Word}},{{end}}">{{range $i, $a := .Apps}}{{if lt $i 6}}<span class="sq-cell">{{square $a.Kind 24}}<span class="mono">{{short $a.Name}}</span></span>{{end}}{{end}}</span>
+    <span class="meta">{{.AppsLine}}</span>
+  </a>
+</div>
+{{end}}
+
+{{define "apps"}}
+<h1 class="page-title">Apps</h1>
+<p class="meta lead">Stacks on compute. Tap one for its status and settings.</p>
+{{if .Apps}}<ul class="list">{{range .Apps}}
+  <li><a class="row" href="/apps/{{.Name}}">
+    <span class="row-main">
+      <span class="row-title">{{.Name}}</span>
+      <span class="mono meta">{{if .Routed}}{{.Host}} · {{if .Wake}}wakes compute{{else}}doesn’t wake compute{{end}}{{else}}internal · not routed{{end}}</span>
+    </span>
+    <span class="state state-{{.Kind}}">{{square .Kind 10}}{{.Word}}</span>
+  </a></li>{{end}}
+</ul>{{else}}<p class="meta">No stacks in deploys yet.</p>{{end}}
+<p class="meta">New apps appear here after their first deploy from the deploys repo.</p>
+{{end}}
+
+{{define "app-page"}}
+<a class="back" href="/apps">{{icon "back" 18}}Apps</a>
+<h1 class="page-title">{{.AppName}}</h1>
+{{with .App}}
+{{if .Routed}}<span class="mono meta">{{.Host}}</span>
+<a class="btn btn-solid" href="{{.URL}}" target="_blank" rel="noopener">Open {{.Name}}{{icon "open" 18}}</a>{{end}}
+<section>
+  <h2>Status</h2>
+  <dl class="facts">
+    <dt>State</dt><dd>{{template "state" .Kind}}</dd>
+    <dt>Jobs</dt><dd>{{.Jobs}}</dd>
+    {{if .Routed}}<dt>Last request</dt><dd>{{.LastRequest}}</dd>{{end}}
+    <dt>Services</dt><dd>{{.Services}}</dd>
+  </dl>
+</section>
+<section>
+  <h2>{{.Name}} settings</h2>
+  <dl class="facts">
+    <dt>Wakes compute</dt><dd>{{if .Routed}}{{if .Wake}}yes, a request wakes compute (~7 s){{else}}no, waits until compute is up{{end}}{{else}}not routed{{end}}</dd>
+  </dl>
+  <p class="meta">Set in the deploys repo, in <span class="mono">{{.Name}}/compose.yml</span>’s <span class="mono">x-route</span> block; a push applies it.</p>
+</section>
+{{else}}<p class="meta">No such app in deploys.</p>{{end}}
+{{end}}
+
+{{define "log"}}{{range .}}
+  <li><time class="mono meta" datetime="{{.At.Format "2006-01-02T15:04:05Z07:00"}}">{{clock .At}}</time>{{square .Kind 10}}<span class="row-main"><span>{{.Title}}</span>{{with .Detail}}<span class="meta">{{.}}</span>{{end}}</span></li>{{end}}{{end}}
+
+{{define "activity"}}
+<h1 class="page-title">Activity</h1>
+<section class="days">
+  {{range .Activity.Days}}<div class="day"><span class="meta">{{.Name}}</span><div class="track" role="img" aria-label="{{.Label}}">{{range .Spans}}<span style="left:{{printf "%.2f" .Left}}%;width:{{printf "%.2f" .Width}}%"></span>{{end}}</div></div>{{end}}
+  <div class="axis mono" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  <p class="mono meta">{{.Activity.Summary}}</p>
+</section>
+<nav class="filters" aria-label="Show">{{range .Activity.Filters}}<a class="filter" href="/activity?filter={{index . 0}}"{{if eq $.Activity.Filter (index . 0)}} aria-current="true"{{end}}>{{index . 1}}</a>{{end}}</nav>
+<ol class="list log" aria-label="Today">{{template "log" .Activity.Today}}{{if not .Activity.Today}}<li class="meta">Nothing yet today</li>{{end}}</ol>
+{{if .Activity.HasOlder}}{{if .Activity.ShowOlder}}<h2>Yesterday</h2><ol class="list log" aria-label="Yesterday">{{template "log" .Activity.Older}}</ol>
+{{else}}<a class="btn btn-line" href="/activity?filter={{.Activity.Filter}}&amp;yesterday=1">Show yesterday</a>{{end}}{{end}}
+{{end}}
+
+{{define "system"}}
+<div class="title-row"><h1 class="page-title">System</h1><a class="icon-btn" href="/settings" aria-label="Settings">{{icon "gear" 20}}</a></div>
+<section class="panel">
+  <h2>hub</h2>
+  <dl class="facts">
+    <dt>Role</dt><dd>always on · wakes compute, proxies the apps</dd>
+    {{with .Hub.Model}}<dt>Hardware</dt><dd>{{.}}</dd>{{end}}
+    {{with .Hub.Mem}}<dt>Memory</dt><dd>{{.Used}} of {{.Total}} GB used{{template "meter" .}}</dd>{{end}}
+    {{with .Hub.Up}}<dt>Up</dt><dd>{{.}}</dd>{{end}}
+    <dt>gateway</dt><dd>{{if .Hub.GatewayUp}}up {{.Hub.GatewayUp}}{{else}}running{{end}}</dd>
+  </dl>
+</section>
+<section class="panel">
+  <h2>compute</h2>
+  <dl class="facts">
+    <dt>State</dt><dd><span class="state state-{{.Compute.Kind}}">{{square .Compute.Kind 10}}{{.State}}</span></dd>
+    {{with .Compute.Since}}<dt>Since</dt><dd>{{.}}</dd>{{end}}
+    {{with .Compute.LastWake}}<dt>Last wake</dt><dd>{{.}}</dd>{{end}}
+    {{with .Compute.Hardware}}<dt>Hardware</dt><dd>{{.}}</dd>{{end}}
+    {{with .Compute.Disk}}<dt>Disk</dt><dd>{{.Used}} of {{.Total}} GB used{{template "meter" .}}</dd>{{end}}
+    <dt>Apps</dt><dd>{{len .Apps}}</dd>
+  </dl>
+  {{with .Compute.AsOf}}<p class="meta">Hardware and disk as of {{.}}, when compute was last awake.</p>{{end}}
+</section>
+{{end}}
+
+{{define "settings"}}
+<a class="back" href="/system">{{icon "back" 18}}System</a>
+<h1 class="page-title">Settings</h1>
+<section class="panel switches">
+  <label class="switch"><span>Auto-wake<span class="meta">hub wakes compute when an app is opened. Off: apps wait until you press Wake.</span></span><input type="checkbox" role="switch" name="wake" data-setting{{if .AutoWake}} checked{{end}} /></label>
+  <label class="switch"><span>Auto-suspend<span class="meta">Suspends compute when idle, if hub woke it.</span></span><input type="checkbox" role="switch" name="suspend" data-setting{{if .AutoSuspend}} checked{{end}} /></label>
+</section>
+<a class="panel row" href="/apps"><span class="row-main"><span>Per-app settings live on each app’s page</span><span class="meta">wake on request</span></span><span>Apps</span></a>
+{{end}}

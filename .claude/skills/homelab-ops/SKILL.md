@@ -42,7 +42,7 @@ WSL can't resolve tailnet names. Use LAN IPs: hub `192.168.0.17`, compute `192.1
 | gateway's env or unit (`Taskfile.yml` `ENV:`) | A Deploy: check out the release tag clean, then `task --dry gateway`, then `task gateway`. A build that isn't a clean tag pins the binary and stops self-update. |
 | Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; hostd syncs it while compute is awake. |
 | homelab-jobs | `npx wrangler deploy` in `deployments/homelab-jobs` (tests: `npx vitest run`, `npx tsc -p .`). |
-| The UI | `task ui`, or `npx wrangler@4 pages deploy` on Windows. |
+| The UI | Part of gateway: tag a release. To check a change locally, serve `ui.New` with a fake status from a throwaway test and screenshot it at phone width. |
 
 Deploys are manual only: run `task` only when the user asks.
 

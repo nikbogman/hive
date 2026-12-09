@@ -33,7 +33,7 @@ _Avoid_: gate, proxy, reverse proxy, wake service, WoL plugin
 compute's own daemon: exposes Suspend and a reachability health check, and deploys the Stacks by pulling the deploys repo (stack sync). Carries no workload traffic and never reads Docker's state: the repo alone decides what runs. Fronted by its own `tailscale serve` instance; called by the UI, and by gateway for auto-suspend and its routes file.
 
 **UI**:
-Static browser app on Cloudflare Pages, branded **homelab**: shows compute's state from gateway's `GET /status`, with Wake and Suspend. The only user-facing surface. Works only from a tailnet device: the browser calls gateway and hostd directly. Before 2026-10-23 it was served by edge, a relay on Railway, now removed.
+The control page, branded **homelab**, served by gateway on hub (`https://waker.<tailnet>.ts.net/`): shows compute's state, from the same data as gateway's `GET /status`, with Wake and Suspend. The only user-facing surface. Works only from a tailnet device. It was static files on Cloudflare Pages until v0.8.0, and before 2026-10-23 was served by edge, a relay on Railway, now removed.
 
 **Reachable**:
 Whether compute currently responds to hostd's health check. The UI polls this to decide which of Wake/Suspend is actionable.

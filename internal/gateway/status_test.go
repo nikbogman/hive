@@ -2,12 +2,14 @@ package gateway
 
 import (
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/nikbogman/homelab/internal/routes"
+	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
 func TestStatusTracksWakesAndSuspends(t *testing.T) {
@@ -71,7 +73,7 @@ func TestIdleSuspendAndJobsAreLogged(t *testing.T) {
 	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	now := time.Now()
 	g.observe(true, now)
-	g.setSuspendReason("idle")
+	g.setSuspend("idle", "")
 	g.observe(false, now.Add(time.Minute))
 
 	g.SetJobsPending(map[string]int{"immich": 12})
@@ -87,5 +89,29 @@ func TestIdleSuspendAndJobsAreLogged(t *testing.T) {
 	}
 	if g.suspendReason != "" {
 		t.Fatal("suspend reason not cleared")
+	}
+}
+
+func TestUISuspendGoesThroughHostdAndIsLogged(t *testing.T) {
+	calls := 0
+	hostd := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost && r.URL.Path == "/suspend" {
+			calls++
+		}
+	}))
+	defer hostd.Close()
+	g := NewRouter(hostd.URL, "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
+	g.observe(true, time.Now())
+
+	req := httptest.NewRequest(http.MethodPost, "/suspend", nil)
+	req.Header.Set(tailnet.IdentityHeader, "nik@github")
+	rec := httptest.NewRecorder()
+	tailnet.RequireTailnetIdentity(g.SuspendHandler()).ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || calls != 1 {
+		t.Fatalf("got %d, %d hostd calls", rec.Code, calls)
+	}
+	g.observe(false, time.Now().Add(time.Second))
+	if e := g.host.Events[len(g.host.Events)-1]; e.Reason != "button" || e.By != "nik@github" {
+		t.Fatalf("suspend event %+v", e)
 	}
 }

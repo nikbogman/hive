@@ -20,9 +20,9 @@ compute sleeps by default and is woken only when needed: hub (the always-on TV b
 
 ## Operating Context
 
-- The browser calls gateway and hostd directly, so the page works only from a tailnet device.
-- State comes from gateway's `GET /status`, polled about every 12 s; Wake goes to gateway, Suspend to hostd.
-- Static app on Cloudflare Pages.
+- gateway serves the page on hub, so it works only from a tailnet device.
+- gateway renders it from its own state; the page refreshes about every 12 s. Wake and Suspend both go to gateway.
+- No framework or build step: Go templates and one small script, shipped inside gateway.
 
 ## Capabilities and Constraints
 

@@ -1,6 +1,5 @@
 # Converges hub (`task hub`: hostname, packages, zram) and compute (hostd, Docker, HDD spindown, network, stack firewall, stack sync setup) over plain ssh.
 # gateway is deployed on its own, from a release tag (`task gateway`); `task hub` doesn't call it.
-# `task ui` deploys the UI to Cloudflare Pages; it isn't part of `task`.
 # Every run re-ships both binaries and restarts both services -- no diffing.
 # See DEPLOY.md.
 version: '3'
@@ -191,7 +190,6 @@ tasks:
             Environment=GATEWAY_PORT=${GATEWAY_PORT:-5000}
             Environment=COMPUTE_MAC_ADDRESS=${COMPUTE_MAC_ADDRESS:?set COMPUTE_MAC_ADDRESS}
             Environment=HOSTD_URL=${HOSTD_URL:?set HOSTD_URL}
-            Environment=UI_ORIGIN=${UI_ORIGIN:?set UI_ORIGIN}
             Environment=HIVE_JOBS_URL=${HIVE_JOBS_URL:-}
             Environment=HIVE_JOBS_GATEWAY_TOKEN=${HIVE_JOBS_GATEWAY_TOKEN:-}
 
@@ -209,21 +207,10 @@ tasks:
           # The deploys clone and the age key come from `task stacks`.
           ENV: |
             Environment=HOSTD_PORT=${HOSTD_PORT:-5000}
-            Environment=UI_ORIGIN=${UI_ORIGIN:?set UI_ORIGIN}
             Environment=STACKS_DIR=/srv/deploys
             Environment=HOSTD_DISK=/mnt/hdd
             Environment=SOPS_AGE_KEY_FILE=/etc/hostd/age.key
             Environment=HOME=/root
-
-  ui:
-    desc: Deploy the UI to Cloudflare Pages (needs Node for npx wrangler; first run asks you to log in)
-    cmds:
-      - rm -rf dist/ui && mkdir -p dist/ui
-      - cp -r ui/index.html ui/app.js ui/style.css ui/site.webmanifest ui/icons dist/ui/
-      - >-
-        printf 'export default { gatewayBaseUrl: "%s", hostdBaseUrl: "%s" }\n'
-        "${GATEWAY_URL:?set GATEWAY_URL}" "${HOSTD_URL:?set HOSTD_URL}" > dist/ui/config.js
-      - npx wrangler pages deploy dist/ui --project-name=${CLOUDFLARE_PAGES_PROJECT:-homelab} --branch=main
 
   cleanup:
     desc: 'Stop and remove a service left behind by a rename: task cleanup DEVICE=HUB|COMPUTE OLD=<old-binary-name>'

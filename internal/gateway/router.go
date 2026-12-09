@@ -63,6 +63,7 @@ type Router struct {
 	// while gateway's own idle suspend is in flight, else "" (the UI's
 	// Suspend button, or the power button: gateway can't tell them apart).
 	suspendReason string
+	suspendBy     string // the login that pressed Suspend, for reason "button"
 	started       time.Time
 }
 
@@ -312,27 +313,52 @@ func (g *Router) suspendIfIdle(ctx context.Context) {
 		time.Now().UnixNano() < g.idleAt.Load() {
 		return
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.hostdURL+"/suspend", nil)
-	if err != nil {
-		return
-	}
-	// Set before the call: the probe may see compute go down before hostd answers.
-	g.setSuspendReason("idle")
-	resp, err := g.client.Do(req)
-	if err != nil {
-		g.setSuspendReason("")
-		g.logger.SendEvent("autosuspend_failed", "failed", nil, nil)
-		return
-	}
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		g.setSuspendReason("")
+	if g.suspend(ctx, "idle", "") != nil {
 		g.logger.SendEvent("autosuspend_failed", "failed", nil, nil)
 		return
 	}
 	g.autoWoken.Store(false)
 	g.save()
 	g.logger.SendEvent("autosuspend_succeeded", "succeeded", nil, nil)
+}
+
+// suspend asks hostd to suspend compute, with the reason (and who asked) its
+// event will carry. The reason is set before the call: the probe may see
+// compute go down before hostd answers.
+func (g *Router) suspend(ctx context.Context, reason, by string) error {
+	g.setSuspend(reason, by)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.hostdURL+"/suspend", nil)
+	if err == nil {
+		var resp *http.Response
+		if resp, err = g.client.Do(req); err == nil {
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				err = fmt.Errorf("hostd: HTTP %d", resp.StatusCode)
+			}
+		}
+	}
+	if err != nil {
+		g.setSuspend("", "")
+	}
+	return err
+}
+
+// SuspendHandler serves POST /suspend for the UI's Suspend button. hostd sees
+// gateway as the caller, so gateway logs who pressed it.
+func (g *Router) SuspendHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		identity := tailnet.GetCallerIdentity(r)
+		g.logger.SendEvent("suspend_requested", "requested", &identity, nil)
+		if err := g.suspend(r.Context(), "button", identity); err != nil {
+			g.logger.SendEvent("suspend_failed", "failed", &identity, nil)
+			httpresponse.WriteJSON(w, http.StatusBadGateway, map[string]string{"suspend": "failed"})
+			return
+		}
+		g.autoWoken.Store(false)
+		g.save()
+		g.logger.SendEvent("suspend_succeeded", "succeeded", &identity, nil)
+		httpresponse.WriteJSON(w, http.StatusOK, map[string]string{"suspend": "succeeded"})
+	})
 }
 
 // SettingsHandler reads (GET) and sets (POST, form fields wake/suspend =

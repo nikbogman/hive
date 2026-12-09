@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nikbogman/homelab/internal/cors"
 	"github.com/nikbogman/homelab/internal/eventlog"
 	"github.com/nikbogman/homelab/internal/gateway"
 	"github.com/nikbogman/homelab/internal/routes"
 	"github.com/nikbogman/homelab/internal/tailnet"
+	"github.com/nikbogman/homelab/ui"
 )
 
 // version is set at build time (-ldflags "-X main.version=..."): a release
@@ -66,6 +66,9 @@ func main() {
 	mux.Handle("/", handler)
 	mux.Handle("/settings", tailnet.RequireTailnetIdentity(router.SettingsHandler()))
 	mux.Handle("GET /status", tailnet.RequireTailnetIdentity(router.StatusHandler()))
+	mux.Handle("POST /suspend", tailnet.RequireTailnetIdentity(router.SuspendHandler()))
+	// The control page itself, built from the same data as /status.
+	ui.New(router.StatusJSON).Mount(mux, tailnet.RequireTailnetIdentity)
 
 	for _, r := range rs.Routes {
 		h, err := router.RouteHandler(r)
@@ -105,11 +108,11 @@ func main() {
 	}
 
 	log.Printf("gateway serving https://%s on the tailnet", cfg.Hostname)
-	go func() { log.Fatal(gateway.ServeNode(node, false, cors.Allow(cfg.UIOrigin, mux))) }()
+	go func() { log.Fatal(gateway.ServeNode(node, false, mux)) }()
 	// Loopback too, for /wake from a shell on the hub (no identity there).
 	addr := net.JoinHostPort(cfg.BindHost, cfg.Port)
 	log.Printf("gateway listening on %s", addr)
-	go func() { log.Fatal(http.ListenAndServe(addr, cors.Allow(cfg.UIOrigin, mux))) }()
+	go func() { log.Fatal(http.ListenAndServe(addr, mux)) }()
 
 	go router.RunIdleSuspend(context.Background())
 

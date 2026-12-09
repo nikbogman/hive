@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/nikbogman/homelab/internal/cors"
 	"github.com/nikbogman/homelab/internal/eventlog"
 	"github.com/nikbogman/homelab/internal/hostd"
 	"github.com/nikbogman/homelab/internal/selfupdate"
@@ -46,7 +45,7 @@ func main() {
 
 	addr := net.JoinHostPort(cfg.Host, cfg.Port)
 	log.Printf("hostd listening on %s", addr)
-	go func() { log.Fatal(http.ListenAndServe(addr, cors.Allow(cfg.UIOrigin, mux))) }()
+	go func() { log.Fatal(http.ListenAndServe(addr, mux)) }()
 
 	// One loop, so a sync and a binary swap never overlap. Returning exits
 	// hostd; systemd (Restart=always) starts the new binary.

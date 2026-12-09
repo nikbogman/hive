@@ -3,8 +3,8 @@
 [Task](https://taskfile.dev/) over plain `ssh`, defined in the repo root
 [`Taskfile.yml`](Taskfile.yml). One run converges hub and compute:
 Docker installed on compute, the stack sync set up, and gateway and hostd
-deployed as systemd services served on the tailnet. `task ui` uploads the UI
-to Cloudflare Pages separately.
+deployed as systemd services served on the tailnet. The UI is part of
+gateway: it ships with gateway's releases.
 
 A Deploy is for setting a device up, and for what doesn't update itself:
 unit files, environment and secrets. After that:
@@ -58,7 +58,6 @@ task firewall       # just the gated-stack firewall, on compute
 task network        # just compute's netplan config; auto-rolls back after 2 min if compute drops off
 task hdd            # just hd-idle (HDD spindown), on compute
 task hostd          # just hostd, on compute
-task ui             # the UI, to Cloudflare Pages (not part of `task`)
 task docker         # just Docker on compute
 task tailscale      # install + join the tailnet, compute only (not part of `task`)
 task --dry          # print the commands without running them

@@ -1,83 +1,54 @@
 # UI
 
-**homelab**, the browser app, hosted on Cloudflare Pages: shows whether
-compute is awake, what woke it and when it suspends again, and offers
-Wake/Suspend. The only user-facing surface in the system. Dark, in a
-status-board palette (green, yellow, red on near-black) used only for state
-and actions; every state also has a shape and a word (filled = up, hollow =
-asleep, dashed = Jobs pending), so it never relies on colour alone. Logo: a
-house with a status light, lit while compute is awake. Design:
+**homelab**, the control page, served by [gateway](../cmd/gateway/README.md)
+on hub at `https://waker.<tailnet>.ts.net/`: shows whether compute is awake,
+what woke it and when it suspends again, and offers Wake/Suspend. The only
+user-facing surface in the system. Dark, in a status-board palette (green,
+yellow, red on near-black) used only for state and actions; every state also
+has a shape and a word (filled = up, hollow = asleep, dashed = Jobs pending),
+so it never relies on colour alone. Logo: a house with a status light, lit
+while compute is awake. Design:
 [homelab](https://claude.ai/artifact/96bS5R5gymbBVo1EQiVYmS), section
 "Final v2". Per-app settings stay read-only: they live in `x-route`.
 
-Plain static files — HTML, one ES module, one stylesheet. No framework, no
-bundler, no build step.
-
-Code: [`ui/`](.).
+Go `html/template` pages, one stylesheet and one small script, all embedded
+in gateway's binary. No framework, no build step; it ships with gateway's
+releases.
 
 ## Pages
 
-Hash routes, one bottom tab bar:
+One bottom tab bar. Each page needs the caller's tailnet identity, like
+`/status`.
 
-| Route | Page |
+| Path | Page |
 |---|---|
-| `#/` | **Home**: compute as a chip (cores lit while awake; 16 pins count down the idle window to suspend), why it woke, Wake and Suspend, a hub tile (memory used, uptime) and an apps tile with one square per stack. |
-| `#/apps` | **Apps**: each stack, its hostname, whether it wakes compute, and its state. |
-| `#/apps/<name>` | One stack: Open, state, pending Jobs, last request, services, and its settings (read-only: they live in its `x-route` block in deploys). |
-| `#/activity` | Today and yesterday as bars with the day's wakes and suspends, then the log: who woke compute and how fast, why it slept, Jobs finished. Filters for compute and Jobs; yesterday behind a button. |
-| `#/system` | hub (hardware, memory, uptime, gateway) and compute (state, last wake, hardware, disk; kept from its last awake moment while it sleeps); a gear opens `#/settings`, the auto-wake and auto-suspend switches. |
+| `/` | **Home**: compute as a chip (cores lit while awake; 16 pins count down the idle window to suspend), why it woke, Wake and Suspend, a hub tile (memory used, uptime) and an apps tile with one square per stack. |
+| `/apps` | **Apps**: each stack, its hostname, whether it wakes compute, and its state. |
+| `/apps/{name}` | One stack: Open, state, pending Jobs, last request, services, and its settings (read-only: they live in its `x-route` block in deploys). |
+| `/activity` | Today and yesterday as bars with the day's wakes and suspends, then the log: who woke compute and how fast, why it slept, Jobs finished. `?filter=compute` or `jobs`; `?yesterday=1` shows yesterday's log. |
+| `/system` | hub (hardware, memory, uptime, gateway) and compute (state, last wake, hardware, disk; kept from its last awake moment while it sleeps); a gear opens `/settings`, the auto-wake and auto-suspend switches. |
 
-## Behavior
+## How it works
 
-All of it lives in [`mountUi`](app.js), called by the inline module script
-in [`index.html`](index.html):
-
-- Polls gateway's [`GET /status`](../cmd/gateway/README.md#routes) every 12s
-  (every 2s for 90s after Wake or Suspend). Everything on every page comes
-  from it: awake or asleep and since when, what woke it, when it suspends
-  again, the stacks and their services (`stacks`, from the deploys repo; a
-  routed stack opens its app), pending Jobs, and the last two days of wakes
-  and suspends. Awake periods, "awake today" and the lit pins are worked out
-  in the browser ([`awakeSpans`, `awakeToday`, `pinsLit`](app.js), tested in
-  [`app.test.mjs`](app.test.mjs): `node --test ui/app.test.mjs`).
-- **Motion**: only while waking, the chip's cores pulse yellow. It pauses
-  while the tab is hidden; reduced motion turns it off.
-- **Wake and Suspend** on Home: Wake while asleep (`POST` gateway `/wake`),
-  Suspend while awake (`POST` hostd `/suspend`); the other is disabled.
-- **Auto-wake / Auto-suspend switches**, under System → Settings: a
-  form-encoded `POST` to gateway's `/settings`.
-- Failures surface in an error line; successes don't. gateway unreachable
-  reads as "unknown".
-
-The browser calls [gateway](../cmd/gateway/README.md) and
-[hostd](../cmd/hostd/README.md) directly at their tailnet URLs, so it only works
-from a device on the tailnet. Both backends allow the page's origin
-(`UI_ORIGIN`) via CORS; `tailscale serve` (hostd) and gateway's tsnet node add
-the identity header.
-
-## Configuration
-
-`config.js`, generated by `task ui` from the repo root `.env`, not committed:
-
-```js
-export default { gatewayBaseUrl: "$GATEWAY_URL", hostdBaseUrl: "$HOSTD_URL" }
-```
-
-## Deployment
-
-`task ui` copies the files to `dist/ui/`, writes `config.js`, and uploads it
-with `npx wrangler pages deploy` to the production branch of the Pages project
-`$CLOUDFLARE_PAGES_PROJECT` (default `homelab`). Needs Node on the dev
-machine; the first run asks you to log in to Cloudflare and, if the project
-doesn't exist, to create it (newer wrangler wants `npx wrangler pages project create <name> --production-branch=main --force` once, to make a classic Pages project).
-
-Then set `UI_ORIGIN` to the production origin and redeploy gateway and hostd
-so CORS allows it. Pages subdomains are global, so the origin may carry a
-suffix (`homelab-700.pages.dev`); `npx wrangler pages project list` shows
-it. Preview deployments have other origins and can't call the backends.
+- [`ui.go`](ui.go) reads gateway's `GET /status` body (the same JSON the
+  endpoint serves) into a model per page; [`templates/pages.html`](templates/pages.html)
+  renders it. Awake periods, the lit pins and how each event reads are in
+  [`marks.go`](marks.go), with the chip, squares and icons. Times are in
+  hub's time zone. Tests: `go test ./ui`.
+- [`static/ui.js`](static/ui.js) refetches the page every 12 s (every 2 s for
+  90 s after Wake or Suspend) with `X-Partial: 1`, which returns only
+  `#app`'s contents, and swaps them in when they changed. It pauses while
+  the tab is hidden.
+- **Wake and Suspend** post to gateway's `/wake` and `/suspend` (gateway
+  calls hostd for the suspend). **The switches** post to `/settings`.
+  Failures show in a line above the tabs.
+- **Motion**: only while waking, the chip's cores pulse yellow; reduced
+  motion turns it off.
+- Static files are under `/static/`, with a content hash in their URLs so a
+  release isn't served from cache.
 
 ## Development
 
-There is no local loop against the real backends: CORS only allows
-`UI_ORIGIN`. Edit, `task ui`, reload. Asset paths are relative; `file://`
-URLs don't work, since ES modules need an HTTP origin.
+`go test ./ui` renders every page from a fake status. To look at them, serve
+`ui.New(fakeStatus)` on a local port from a throwaway test and open it in a
+browser at phone width.

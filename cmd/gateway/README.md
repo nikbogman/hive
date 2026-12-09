@@ -3,7 +3,7 @@
 Runs on hub, the always-on TV box. It sends Wake-on-LAN to
 compute in two cases:
 
-- **The UI's Wake.** The browser calls `POST /wake` directly, over the tailnet.
+- **The UI.** gateway serves it on its own node, `https://waker.<tailnet>.ts.net/` ([`ui/`](../../ui/README.md)), and handles its Wake, Suspend and switches.
 - **A request to a stack route flagged `wake`** in the [routes file](#routes-file).
   gateway holds the request until the route's upstream accepts a TCP connection
   on the LAN, then reverse-proxies it. Once every route has been quiet for its
@@ -32,7 +32,9 @@ Code: [`internal/gateway/`](../../internal/gateway), entrypoint [`cmd/gateway/`]
 |---|---|
 | `POST /wake` on `$GATEWAY_PORT` (published on 443) | Requires the identity header or a `127.0.0.1` caller. Sends WoL to `COMPUTE_MAC_ADDRESS`, logs `wake_requested`/`_succeeded`/`_failed`, returns `{"wake": ...}`. |
 | `GET`/`POST /settings` on `$GATEWAY_PORT` (published on 443) | Requires the identity header. Reads, or sets from form fields `wake`/`suspend` (`true`/`false`), the auto-wake and auto-suspend switches; returns `{"wake": ..., "suspend": ...}`. Logs `settings_changed`. Off auto-wake makes `wake` routes 502 while asleep; off auto-suspend keeps a pending auto-wake for when it's back on. |
-| `GET /status` | Requires the identity header. Everything the UI shows: `awake` (null until the first probe), `since`, `woken_by` (a route name or a login; empty if gateway didn't send the wake), `last_wake_seconds`, `sleeps_at` and `idle_window_seconds` (only when gateway did the waking and auto-suspend is on), `wake_pending`, the switches, each route's `url` and `last_request`, every stack and its services from the routes file (`stacks`), the last 48h of `events` (`woke` with `by` and `seconds`, `suspended` with `reason` `idle` when gateway's idle suspend did it, and `jobs` with `stack` and `count` when a Stack's pending Jobs go down, folded together within 10 minutes), `hub` (hub's `model`, `os`, `cpu`, `mem_total`, `mem_available`, `uptime_seconds`) and `gateway_since`. |
+| `POST /suspend` | Requires the identity header. The UI's Suspend: calls hostd's `/suspend` as gateway's node (so hostd sees gateway, not the user) and logs `suspend_requested`/`_succeeded`/`_failed` with the caller's login; the `suspended` event gets `reason` `button` and `by`. Returns `{"suspend": ...}`, 502 if hostd failed. |
+| `GET /`, `/apps`, `/apps/{name}`, `/activity`, `/system`, `/settings`, `/static/` | Requires the identity header. The UI's pages, rendered from the same data as `/status`; with `X-Partial` just the page's `#app` contents. See [`ui/`](../../ui/README.md). |
+| `GET /status` | Requires the identity header. Everything the UI shows: `awake` (null until the first probe), `since`, `woken_by` (a route name or a login; empty if gateway didn't send the wake), `last_wake_seconds`, `sleeps_at` and `idle_window_seconds` (only when gateway did the waking and auto-suspend is on), `wake_pending`, the switches, each route's `url` and `last_request`, every stack and its services from the routes file (`stacks`), the last 48h of `events` (`woke` with `by` and `seconds`, `suspended` with `reason` `idle` (gateway's idle suspend) or `button` (the UI's Suspend, with `by`), and `jobs` with `stack` and `count` when a Stack's pending Jobs go down, folded together within 10 minutes), `hub` (hub's `model`, `os`, `cpu`, `mem_total`, `mem_available`, `uptime_seconds`) `gateway_since`, and `compute` with `compute_at`: hostd's `/health` from when compute was last awake, refreshed at most every 10 minutes. |
 | Each stack route, at its own hostname or under its `path` on 443 | Reverse-proxies to `upstream`, waking compute first if the route has `wake`. Logs `autowake_*` and `autosuspend_*`. |
 
 ## Routes file
@@ -58,7 +60,7 @@ A path route removed from the file is gone on the next start.
 | `idle_minutes` | Quiet time before gateway suspends compute. Top level: the default, 30 (`cmd/routes -idle-minutes`). Per route: an override, shorter for SSD-only stacks, so the HDD only stays spun up for stacks that use it (immich). A route's use keeps compute up for at least its own time. |
 | `name` | The Compose project's `name`. Label for logs, and the route's own tailnet hostname: `https://<name>.<tailnet>.ts.net` on 443, from an in-process tsnet node. A lowercase DNS label, unique. |
 | `service` | `x-route` only. The service whose first published port is the upstream; optional when the stack has one service. |
-| `path` | Optional. Serves the route at `https://waker.<tailnet>.ts.net<path>/`, on gateway's own node, instead of at its own hostname. Looks like `/name`; not `/wake` or `/settings`. gateway strips the prefix, so the stack sees `/`. Only for stacks that work behind a prefix (APIs, not web UIs). Can't be `public`. |
+| `path` | Optional. Serves the route at `https://waker.<tailnet>.ts.net<path>/`, on gateway's own node, instead of at its own hostname. Looks like `/name`; not `/wake`, `/suspend`, `/settings`, `/static` or a UI page (`/apps`, `/activity`, `/system`). gateway strips the prefix, so the stack sees `/`. Only for stacks that work behind a prefix (APIs, not web UIs). Can't be `public`. |
 | `upstream` | Not set by hand: `http://<host_ip>:<published>` of `service`'s first port. That port must be bound to compute's LAN IP, never `0.0.0.0`. |
 | `public` | `true` publishes the route's hostname on Funnel, with no identity check. `false` accepts tailnet callers only; the route's tsnet node looks the caller up and sets the identity header. |
 | `wake` | `true` sends WoL and holds the request while compute is asleep. `false` returns 502 while it's asleep. |
@@ -74,11 +76,10 @@ machine; `task gateway` passes them to the unit. Bold variables are required.
 |---|---|
 | **`COMPUTE_MAC_ADDRESS`** | MAC address the magic packet targets. Validated at startup. |
 | **`HOSTD_URL`** | hostd's tailnet URL, as hub reaches it. |
-| **`UI_ORIGIN`** | The UI's Cloudflare Pages origin, allowed by CORS on `/wake`. Unset disables CORS (required by the deploy). |
 | **`GRAFANA_CLOUD_LOKI_URL`** | Grafana Cloud's Loki push endpoint. |
 | **`GRAFANA_CLOUD_LOKI_USER`** | Loki basic-auth username (numeric instance ID). |
 | **`GRAFANA_CLOUD_LOKI_API_KEY`** | Grafana Cloud Access Policy token, scoped to `logs:write`. |
-| `GATEWAY_HOSTNAME` | gateway's own tsnet node (default `waker`): `https://<name>.<tailnet>.ts.net` serves `/wake`, `/settings` and path routes, and carries gateway's calls to hostd. No route may use the name. |
+| `GATEWAY_HOSTNAME` | gateway's own tsnet node (default `waker`): `https://<name>.<tailnet>.ts.net` serves the UI, `/wake`, `/suspend`, `/settings` and path routes, and carries gateway's calls to hostd. No route may use the name. |
 | `GATEWAY_PORT` | Loopback listen port (default `5000`), for `/wake` from a shell on hub. |
 | `GATEWAY_HOST` | `/wake` bind address (default `127.0.0.1`). Must be loopback or tailnet. The deploy never sets it. |
 | `GATEWAY_ROUTES` | Routes file path (default `/etc/gateway/routes.json`). The deploy never sets it. |

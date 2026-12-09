@@ -3,8 +3,9 @@
 compute's own daemon. Exposes a Reachable health check and the Suspend
 action, and deploys the Stacks: it keeps compute in step with the
 [deploys](https://github.com/nikbogman/deploys) repo. Fronted by its own
-`tailscale serve` instance; called by the [UI](../../ui/README.md), straight
-from the browser, and by gateway (auto-suspend, routes).
+`tailscale serve` instance; called only by gateway: auto-suspend and the
+[UI](../../ui/README.md)'s Suspend, `/health` for compute's hardware, and
+`/routes`.
 
 Vocabulary (compute, Reachable, Suspend) is in [`CONTEXT.md`](../../CONTEXT.md).
 
@@ -72,7 +73,6 @@ machine; `task hostd` passes them to the unit. Bold variables are required.
 
 | Variable | Purpose |
 |---|---|
-| **`UI_ORIGIN`** | The UI's Cloudflare Pages origin, allowed by CORS. Unset disables CORS (required by the deploy). |
 | **`GRAFANA_CLOUD_LOKI_URL`** | Grafana Cloud's Loki push endpoint. |
 | **`GRAFANA_CLOUD_LOKI_USER`** | Loki basic-auth username (numeric instance ID). |
 | **`GRAFANA_CLOUD_LOKI_API_KEY`** | Grafana Cloud Access Policy token, scoped to `logs:write`. |

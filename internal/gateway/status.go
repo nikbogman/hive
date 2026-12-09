@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"sync/atomic"
 	"time"
@@ -20,10 +21,12 @@ const eventsKept = 48 * time.Hour
 type Event struct {
 	At   time.Time `json:"at"`
 	Type string    `json:"type"` // "woke", "suspended" or "jobs"
-	// woke: who gateway woke it for (empty if gateway didn't), and how long it took.
+	// woke: who gateway woke it for (empty if gateway didn't), and how long
+	// it took. suspended: who pressed Suspend, for reason "button".
 	By      string  `json:"by,omitempty"`
 	Seconds float64 `json:"seconds,omitempty"`
-	// suspended: "idle" if gateway's idle suspend did it, else empty.
+	// suspended: "idle" (gateway's idle suspend), "button" (the UI's
+	// Suspend), or empty (the power button, or anything else).
 	Reason string `json:"reason,omitempty"`
 	// jobs: how many of Stack's Jobs left homelab-jobs' pending count.
 	Stack string `json:"stack,omitempty"`
@@ -44,7 +47,13 @@ type hostState struct {
 	WokenBy         string    `json:"woken_by,omitempty"` // a route name or a tailnet login; empty if gateway didn't send the wake
 	LastWakeSeconds float64   `json:"last_wake_seconds,omitempty"`
 	Events          []Event   `json:"events,omitempty"`
+	// Compute is hostd's GET /health from the last time compute was awake,
+	// fetched at most every computeRefresh; ComputeAt is when.
+	Compute   *sysinfo.Info `json:"compute,omitempty"`
+	ComputeAt time.Time     `json:"compute_at,omitempty"`
 }
+
+const computeRefresh = 10 * time.Minute
 
 type pendingWake struct {
 	by string
@@ -76,7 +85,11 @@ func (g *Router) WakeRequested(by string) {
 // stack down reads as asleep.
 func (g *Router) RunProbe(ctx context.Context, addr string, probeEvery time.Duration) {
 	for {
-		g.observe(g.up(ctx, addr), time.Now())
+		up := g.up(ctx, addr)
+		g.observe(up, time.Now())
+		if up {
+			go g.refreshCompute(ctx)
+		}
 		wait := probeEvery
 		g.statusMu.Lock()
 		if !g.pending.at.IsZero() && time.Since(g.pending.at) < g.wakeTimeout {
@@ -118,9 +131,9 @@ func (g *Router) observe(up bool, now time.Time) {
 		}
 		h.Events = append(h.Events, ev)
 	} else {
-		h.Events = append(h.Events, Event{At: now, Type: "suspended", Reason: g.suspendReason})
+		h.Events = append(h.Events, Event{At: now, Type: "suspended", Reason: g.suspendReason, By: g.suspendBy})
 		h.WokenBy = ""
-		g.suspendReason = ""
+		g.suspendReason, g.suspendBy = "", ""
 	}
 	g.pending = pendingWake{}
 	g.trimEvents(now)
@@ -136,10 +149,38 @@ func (g *Router) trimEvents(now time.Time) {
 	}
 }
 
-func (g *Router) setSuspendReason(r string) {
+func (g *Router) setSuspend(reason, by string) {
 	g.statusMu.Lock()
-	g.suspendReason = r
+	g.suspendReason, g.suspendBy = reason, by
 	g.statusMu.Unlock()
+}
+
+// refreshCompute keeps hostd's GET /health in hostState, so the UI can show
+// compute's hardware and disk while it sleeps.
+func (g *Router) refreshCompute(ctx context.Context) {
+	g.statusMu.Lock()
+	fresh := time.Since(g.host.ComputeAt) < computeRefresh
+	g.statusMu.Unlock()
+	if fresh {
+		return
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, g.hostdURL+"/health", nil)
+	if err != nil {
+		return
+	}
+	resp, err := g.client.Do(req)
+	if err != nil {
+		return
+	}
+	defer resp.Body.Close()
+	var info sysinfo.Info
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&info) != nil {
+		return
+	}
+	g.statusMu.Lock()
+	g.host.Compute, g.host.ComputeAt = &info, time.Now()
+	g.statusMu.Unlock()
+	g.save()
 }
 
 // SetStacks records the stacks from the routes file, for GET /status.
@@ -193,36 +234,46 @@ type status struct {
 // Suspend themselves.
 func (g *Router) StatusHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		g.statusMu.Lock()
-		st := status{
-			hostState:    g.host,
-			Events:       append([]Event{}, g.host.Events...),
-			WakePending:  !g.pending.at.IsZero() && time.Since(g.pending.at) < g.wakeTimeout,
-			AutoWake:     g.autoWake.Load(),
-			AutoSuspend:  g.autoSuspend.Load(),
-			Routes:       []routeStatus{},
-			Stacks:       append([]routes.Stack{}, g.stacks...),
-			JobsPending:  map[string]int{},
-			GatewaySince: g.started,
-		}
-		for k, v := range g.jobsPending {
-			st.JobsPending[k] = v
-		}
-		for _, s := range g.routeStats {
-			rs := routeStatus{Name: s.route.Name, URL: s.url, Wake: s.route.Wake}
-			if n := s.last.Load(); n != 0 {
-				t := time.Unix(0, n)
-				rs.LastRequest = &t
-			}
-			st.Routes = append(st.Routes, rs)
-		}
-		g.statusMu.Unlock()
-		st.Hub = sysinfo.Read("")
-		if st.Awake != nil && *st.Awake && g.autoWoken.Load() && st.AutoSuspend {
-			t := time.Unix(0, g.idleAt.Load())
-			st.SleepsAt = &t
-			st.IdleWindowSeconds = time.Duration(g.idleWindow.Load()).Seconds()
-		}
-		httpresponse.WriteJSON(w, http.StatusOK, st)
+		httpresponse.WriteJSON(w, http.StatusOK, g.status())
 	})
+}
+
+// StatusJSON is GET /status's body, for the pages gateway renders (package ui).
+func (g *Router) StatusJSON() []byte {
+	b, _ := json.Marshal(g.status())
+	return b
+}
+
+func (g *Router) status() status {
+	g.statusMu.Lock()
+	st := status{
+		hostState:    g.host,
+		Events:       append([]Event{}, g.host.Events...),
+		WakePending:  !g.pending.at.IsZero() && time.Since(g.pending.at) < g.wakeTimeout,
+		AutoWake:     g.autoWake.Load(),
+		AutoSuspend:  g.autoSuspend.Load(),
+		Routes:       []routeStatus{},
+		Stacks:       append([]routes.Stack{}, g.stacks...),
+		JobsPending:  map[string]int{},
+		GatewaySince: g.started,
+	}
+	for k, v := range g.jobsPending {
+		st.JobsPending[k] = v
+	}
+	for _, s := range g.routeStats {
+		rs := routeStatus{Name: s.route.Name, URL: s.url, Wake: s.route.Wake}
+		if n := s.last.Load(); n != 0 {
+			t := time.Unix(0, n)
+			rs.LastRequest = &t
+		}
+		st.Routes = append(st.Routes, rs)
+	}
+	g.statusMu.Unlock()
+	st.Hub = sysinfo.Read("")
+	if st.Awake != nil && *st.Awake && g.autoWoken.Load() && st.AutoSuspend {
+		t := time.Unix(0, g.idleAt.Load())
+		st.SleepsAt = &t
+		st.IdleWindowSeconds = time.Duration(g.idleWindow.Load()).Seconds()
+	}
+	return st
 }

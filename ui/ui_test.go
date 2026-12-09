@@ -1,0 +1,147 @@
+package ui
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/nikbogman/homelab/internal/routes"
+	"github.com/nikbogman/homelab/internal/sysinfo"
+)
+
+func at(h, m int) time.Time {
+	y, mo, d := time.Now().Date()
+	return time.Date(y, mo, d, h, m, 0, 0, time.Local)
+}
+
+func TestAwakeSpans(t *testing.T) {
+	day := func(evs []Event, awake bool, since, now time.Time) time.Duration {
+		return awakeFor(awakeSpans(evs, awake, since, startOfDay(now), now))
+	}
+	evs := []Event{{At: at(10, 0), Type: "woke"}, {At: at(10, 30), Type: "jobs"}, {At: at(11, 0), Type: "suspended"}, {At: at(14, 0), Type: "woke"}}
+	if d := day(evs, true, at(14, 0), at(15, 0)); d != 2*time.Hour {
+		t.Fatalf("intervals add up: %v", d)
+	}
+	if d := day([]Event{{At: at(2, 0), Type: "suspended"}}, false, at(2, 0), at(9, 0)); d != 2*time.Hour {
+		t.Fatalf("awake since before midnight counts from midnight: %v", d)
+	}
+	if d := day(nil, true, at(8, 0), at(9, 0)); d != time.Hour {
+		t.Fatalf("no events: from since: %v", d)
+	}
+	if d := day(nil, false, at(8, 0), at(9, 0)); d != 0 {
+		t.Fatalf("no events, asleep: %v", d)
+	}
+}
+
+func TestPinsLit(t *testing.T) {
+	now := at(12, 0)
+	half := now.Add(10 * time.Minute)
+	if n := pinsLit(&half, 1200, now); n != 8 {
+		t.Fatalf("half the window: %d", n)
+	}
+	if n := pinsLit(nil, 0, now); n != pins {
+		t.Fatalf("nothing will suspend it: %d", n)
+	}
+}
+
+func TestEventLines(t *testing.T) {
+	for _, c := range []struct {
+		e    Event
+		want string
+	}{
+		{Event{Type: "woke", By: "immich", Seconds: 6.8}, "immich request · up in 6.8 s"},
+		{Event{Type: "woke", By: "nik@github"}, "Wake from nik"},
+		{Event{Type: "suspended", Reason: "idle"}, "idle"},
+		{Event{Type: "suspended", Reason: "button", By: "nik@github"}, "Suspend button · nik"},
+		{Event{Type: "jobs", Stack: "immich", Count: 12}, "immich"},
+	} {
+		if got := eventLine(c.e).Detail; got != c.want {
+			t.Errorf("%+v: got %q, want %q", c.e, got, c.want)
+		}
+	}
+	if got := eventLine(Event{Type: "jobs", Count: 12}).Title; got != "12 Jobs finished" {
+		t.Errorf("jobs title %q", got)
+	}
+	if uptime(41*86400+6*3600) != "41 d 6 h" || gb(1288490189) != "1.2" || gb(412<<30) != "412" {
+		t.Error("formatting")
+	}
+}
+
+func fakeStatus(awake bool) []byte {
+	now := time.Now()
+	sleeps := now.Add(9 * time.Minute)
+	st := Status{
+		Awake: &awake, Since: now.Add(-18 * time.Minute), WokenBy: "immich", LastWakeSeconds: 6.8,
+		AutoWake: true, AutoSuspend: true, IdleWindowSeconds: 1200,
+		Routes: []Route{{Name: "immich", URL: "https://immich.tail1.ts.net/", Wake: true}},
+		Stacks: []routes.Stack{{Name: "immich", Services: []routes.Service{{Name: "server"}}}, {Name: "db", Services: []routes.Service{{Name: "postgres"}}}},
+		Events: []Event{
+			{At: now.Add(-300 * time.Minute), Type: "woke", By: "nik@github", Seconds: 6.4},
+			{At: now.Add(-280 * time.Minute), Type: "jobs", Stack: "immich", Count: 12},
+			{At: now.Add(-260 * time.Minute), Type: "suspended", Reason: "idle"},
+		},
+		JobsPending:  map[string]int{"immich": 3},
+		Hub:          sysinfo.Info{Model: "H96 Max", MemTotal: 1800 << 20, MemAvailable: 600 << 20, UptimeSeconds: 86400},
+		GatewaySince: now.Add(-time.Hour),
+		Compute:      &sysinfo.Info{CPU: "AMD Ryzen 3 3250U with Radeon Graphics", MemTotal: 8 << 30, OS: "Ubuntu 26.04 LTS", Disk: &sysinfo.Disk{Path: "/mnt/hdd", Used: 412 << 30, Total: 931 << 30}},
+		ComputeAt:    now.Add(-time.Hour),
+	}
+	if awake {
+		st.SleepsAt = &sleeps
+	}
+	b, _ := json.Marshal(st)
+	return b
+}
+
+func get(t *testing.T, h http.Handler, path string, partial bool) (int, string) {
+	t.Helper()
+	req := httptest.NewRequest("GET", path, nil)
+	if partial {
+		req.Header.Set("X-Partial", "1")
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec.Code, rec.Body.String()
+}
+
+func TestPagesRender(t *testing.T) {
+	for _, awake := range []bool{true, false} {
+		mux := http.NewServeMux()
+		New(func() []byte { return fakeStatus(awake) }).Mount(mux, func(h http.Handler) http.Handler { return h })
+		for path, want := range map[string]string{
+			"/":                        "compute",
+			"/apps":                    "wakes compute",
+			"/apps/immich":             "Open immich",
+			"/activity?filter=jobs":    "12 Jobs finished",
+			"/activity?yesterday=1":    "Today",
+			"/system":                  "AMD Ryzen 3 3250U · 8 GB · Ubuntu 26.04 LTS",
+			"/settings":                "Auto-suspend",
+			"/static/style.css":        "--ground",
+			"/static/ui.js":            "X-Partial",
+			"/static/site.webmanifest": "homelab",
+		} {
+			code, body := get(t, mux, path, false)
+			if code != 200 || !strings.Contains(body, want) {
+				t.Errorf("awake=%v %s: %d, want %q in it", awake, path, code, want)
+			}
+		}
+		if _, body := get(t, mux, "/", true); strings.Contains(body, "<html") || !strings.Contains(body, `class="tabs"`) {
+			t.Errorf("partial should be #app's contents only")
+		}
+		if code, _ := get(t, mux, "/apps/nope", false); code != 404 {
+			t.Errorf("unknown app: %d", code)
+		}
+	}
+}
+
+func TestHeroAsleepSaysWhyAndHowFast(t *testing.T) {
+	mux := http.NewServeMux()
+	New(func() []byte { return fakeStatus(false) }).Mount(mux, func(h http.Handler) http.Handler { return h })
+	_, body := get(t, mux, "/", false)
+	if !strings.Contains(body, ", idle") || !strings.Contains(body, "opening an app wakes it in ~7 s") {
+		t.Fatalf("asleep hero: %s", body)
+	}
+}

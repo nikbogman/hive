@@ -12,7 +12,6 @@ My home server, which sleeps until an app or a job needs it and deploys my apps 
 ![Armbian](https://img.shields.io/badge/Armbian-FF6D00?logo=armbian&logoColor=white)
 ![AMD Ryzen](https://img.shields.io/badge/AMD_Ryzen-ED1C24?logo=amd&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white)
-![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-F38020?logo=cloudflarepages&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 ![SOPS + age](https://img.shields.io/badge/SOPS_+_age-3A3F47)
 ![Grafana Loki](https://img.shields.io/badge/Grafana_Loki-F46800?logo=grafana&logoColor=white)
@@ -31,7 +30,7 @@ My home server, which sleeps until an app or a job needs it and deploys my apps 
 
 ## How it works
 
-![Architecture, left to right: a phone or laptop on the tailnet sends a request to gateway on hub (1), which sends compute a Wake-on-LAN packet (2) and proxies the request to its app stacks once compute answers (3); a firewall lets only hub reach those ports. The phone also loads the homelab UI from Cloudflare Pages and calls hostd on compute (/suspend, /health). gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
+![Architecture, left to right: a phone or laptop on the tailnet sends a request to gateway on hub (1), which sends compute a Wake-on-LAN packet (2) and proxies the request to its app stacks once compute answers (3); a firewall lets only hub reach those ports. gateway also serves the homelab UI, and calls hostd on compute for Suspend and compute's hardware (/health). gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
 
 Two machines, named for their jobs: hub is always on and wakes the other, compute does the heavy work.
 
@@ -69,9 +68,9 @@ Work an app on Cloudflare needs done on compute (a headed browser, the home IP, 
 
 [More](https://github.com/nikbogman/deploys/blob/main/README.md#job-stacks) on how a stack opts in; rationale in [DESIGN.md](DESIGN.md#design-decisions).
 
-### The UI <img src="https://cdn.simpleicons.org/cloudflarepages/F38020" height="16" alt="">
+### The UI <img src="https://cdn.simpleicons.org/go/00ADD8" height="16" alt="">
 
-The control page: static files on Cloudflare Pages, no build step. It works only from a device on the tailnet, since the browser calls gateway and hostd directly at their tailnet URLs: tailnet membership is the access control. Dark, in a status-board palette: green, yellow and red mark state only, and each state also has a shape and a word. [More](ui/README.md).
+The control page, served by gateway on hub at `https://waker.<tailnet>.ts.net/`: Go templates rendered from gateway's own state, embedded in its binary, so it ships with gateway's releases and only exists on the tailnet. A small script refreshes it and sends Wake, Suspend and the switches; no framework, no build step. Dark, in a status-board palette: green, yellow and red mark state only, and each state also has a shape and a word. [More](ui/README.md).
 
 ### Releases <img src="https://cdn.simpleicons.org/githubactions/2088FF" height="16" alt="">
 
@@ -86,14 +85,14 @@ cp .env.example .env    # hosts, MAC address, tailnet URLs, Grafana token
 task hub                # hub's base system: packages, zram, tailscaled (gateway is `task gateway`)
 task                    # converge both machines: Docker, HDD spindown, network,
                         # stack sync setup, firewall, gateway, hostd
-task ui                 # the UI, to Cloudflare Pages
 ```
+
+The UI comes with gateway: open `https://waker.<tailnet>.ts.net/` from a tailnet device.
 
 Checks:
 
 ```sh
 go vet ./... && go test ./...
-node --test ui/app.test.mjs
 ```
 
 After that, day to day:
@@ -117,5 +116,5 @@ After that, day to day:
 
 - Built for one person, me: one operator, one server, one tailnet.
 - Names say what each thing does: homelab is the whole setup, hub is the always-on box, compute is the server that does the work, waker is gateway's tailnet node, and runner stacks run the Jobs.
-- The UI is public static files but grants nothing: it reveals the tailnet's hostnames, which only tailnet members can reach.
+- The UI exists only on the tailnet: gateway serves it, and every page needs a tailnet login.
 - Wake-on-LAN needs both machines on one broadcast domain; a cold wake takes about 7 seconds, most of it firmware resume and the link training.
