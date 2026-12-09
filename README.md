@@ -31,7 +31,7 @@ My home server, which sleeps until an app or a job needs it and deploys my apps 
 
 ## How it works
 
-![Architecture, left to right: a phone or laptop on the tailnet sends a request to gateway on hub (1), which sends compute a Wake-on-LAN packet (2) and proxies the request to its app stacks once compute answers (3); a firewall lets only hub reach those ports. The phone also loads the homelab UI from Cloudflare Pages and calls hostd on compute (/suspend, /health). gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute (e.g. unreel) claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
+![Architecture, left to right: a phone or laptop on the tailnet sends a request to gateway on hub (1), which sends compute a Wake-on-LAN packet (2) and proxies the request to its app stacks once compute answers (3); a firewall lets only hub reach those ports. The phone also loads the homelab UI from Cloudflare Pages and calls hostd on compute (/suspend, /health). gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
 
 Two machines, named for their jobs: hub is always on and wakes the other, compute does the heavy work.
 
