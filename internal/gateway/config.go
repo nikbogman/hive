@@ -23,12 +23,12 @@ type EnvConfig struct {
 	JobsURL, JobsToken string
 }
 
-// ConfigFromEnv reads the gateway's runtime configuration. COMB_MAC_ADDRESS
+// ConfigFromEnv reads the gateway's runtime configuration. COMPUTE_MAC_ADDRESS
 // and HOSTD_URL have no safe default, so they're required.
 func ConfigFromEnv() EnvConfig {
 	return EnvConfig{
 		Config: Config{
-			MACAddress: env.MustEnv("COMB_MAC_ADDRESS"),
+			MACAddress: macFromEnv(),
 			BindHost:   env.EnvOr("GATEWAY_HOST", "127.0.0.1"),
 		},
 		Port:       env.EnvOr("GATEWAY_PORT", "5000"),
@@ -36,10 +36,20 @@ func ConfigFromEnv() EnvConfig {
 		RoutesFile: env.EnvOr("GATEWAY_ROUTES", "/etc/gateway/routes.json"),
 		UIOrigin:   env.EnvOr("UI_ORIGIN", ""),
 		TsnetDir:   env.EnvOr("GATEWAY_TSNET_DIR", "/var/lib/gateway/tsnet"),
-		Hostname:   env.EnvOr("GATEWAY_HOSTNAME", "scout"),
+		Hostname:   env.EnvOr("GATEWAY_HOSTNAME", "waker"),
 		StateFile:  env.EnvOr("GATEWAY_STATE_FILE", "/var/lib/gateway/state.json"),
 		Update:     selfupdate.ConfigFromEnv(),
 		JobsURL:    strings.TrimRight(env.EnvOr("HIVE_JOBS_URL", ""), "/"),
 		JobsToken:  env.EnvOr("HIVE_JOBS_GATEWAY_TOKEN", ""),
 	}
+}
+
+// macFromEnv reads COMPUTE_MAC_ADDRESS, falling back to its old name COMB_MAC_ADDRESS
+// so a unit file from before the rename still starts after a self-update.
+// ponytail: drop the fallback once every deployed unit sets COMPUTE_MAC_ADDRESS.
+func macFromEnv() string {
+	if v := env.EnvOr("COMB_MAC_ADDRESS", ""); v != "" && env.EnvOr("COMPUTE_MAC_ADDRESS", "") == "" {
+		return v
+	}
+	return env.MustEnv("COMPUTE_MAC_ADDRESS")
 }

@@ -47,9 +47,9 @@ func FromCompose(data []byte) (r Route, ok bool, err error) {
 		return r, false, fmt.Errorf("stack %q: x-route.service must name one of its services", c.Name)
 	}
 	// Gated stacks bind their LAN IP, never all interfaces: stack-firewall
-	// only lets scout through, and the upstream has to be that address.
+	// only lets hub through, and the upstream has to be that address.
 	if len(s.Ports) == 0 || s.Ports[0].HostIP == "" || s.Ports[0].HostIP == "0.0.0.0" {
-		return r, false, fmt.Errorf("stack %q: service %q must publish a port bound to comb's LAN IP", c.Name, svc)
+		return r, false, fmt.Errorf("stack %q: service %q must publish a port bound to compute's LAN IP", c.Name, svc)
 	}
 	r = c.XRoute.Route
 	r.Name = c.Name

@@ -154,7 +154,7 @@ func (s *StackSync) apply(ctx context.Context, name string, decryptErr error, co
 }
 
 // decryptAll writes every <stack>/secrets.env, decrypted, to <stack>/.env
-// (mode 600, gitignored), only where it changed. sops finds comb's age
+// (mode 600, gitignored), only where it changed. sops finds compute's age
 // key through SOPS_AGE_KEY_FILE, from hostd's unit. Returns the stacks that
 // failed.
 func (s *StackSync) decryptAll(ctx context.Context) map[string]error {
@@ -207,7 +207,7 @@ func (s *StackSync) updateFirewall(ctx context.Context) error {
 }
 
 // RoutesHandler serves gateway's routes file, built from the synced stacks.
-// gateway polls it, so a route change in deploys reaches scout without
+// gateway polls it, so a route change in deploys reaches hub without
 // GitHub credentials on the Pi.
 func (s *StackSync) RoutesHandler() http.Handler {
 	return tailnet.RequireTailnetIdentity(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

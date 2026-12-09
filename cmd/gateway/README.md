@@ -30,7 +30,7 @@ Code: [`internal/gateway/`](../../internal/gateway), entrypoint [`cmd/gateway/`]
 
 | Route | Behavior |
 |---|---|
-| `POST /wake` on `$GATEWAY_PORT` (published on 443) | Requires the identity header or a `127.0.0.1` caller. Sends WoL to `COMB_MAC_ADDRESS`, logs `wake_requested`/`_succeeded`/`_failed`, returns `{"wake": ...}`. |
+| `POST /wake` on `$GATEWAY_PORT` (published on 443) | Requires the identity header or a `127.0.0.1` caller. Sends WoL to `COMPUTE_MAC_ADDRESS`, logs `wake_requested`/`_succeeded`/`_failed`, returns `{"wake": ...}`. |
 | `GET`/`POST /settings` on `$GATEWAY_PORT` (published on 443) | Requires the identity header. Reads, or sets from form fields `wake`/`suspend` (`true`/`false`), the auto-wake and auto-suspend switches; returns `{"wake": ..., "suspend": ...}`. Logs `settings_changed`. Off auto-wake makes `wake` routes 502 while asleep; off auto-suspend keeps a pending auto-wake for when it's back on. |
 | `GET /status` | Requires the identity header. Everything the UI shows: `awake` (null until the first probe), `since`, `woken_by` (a route name or a login; empty if gateway didn't send the wake), `last_wake_seconds`, `sleeps_at` and `idle_window_seconds` (only when gateway did the waking and auto-suspend is on), `wake_pending`, the switches, each route's `url` and `last_request`, every stack and its services from the routes file (`stacks`), and the wakes and suspends of the last 48h (`events`). |
 | Each stack route, at its own hostname or under its `path` on 443 | Reverse-proxies to `upstream`, waking comb first if the route has `wake`. Logs `autowake_*` and `autosuspend_*`. |
@@ -58,7 +58,7 @@ A path route removed from the file is gone on the next start.
 | `idle_minutes` | Quiet time before gateway suspends comb. Top level: the default, 30 (`cmd/routes -idle-minutes`). Per route: an override, shorter for SSD-only stacks, so the HDD only stays spun up for stacks that use it (immich). A route's use keeps comb up for at least its own time. |
 | `name` | The Compose project's `name`. Label for logs, and the route's own tailnet hostname: `https://<name>.<tailnet>.ts.net` on 443, from an in-process tsnet node. A lowercase DNS label, unique. |
 | `service` | `x-route` only. The service whose first published port is the upstream; optional when the stack has one service. |
-| `path` | Optional. Serves the route at `https://scout.<tailnet>.ts.net<path>/`, on gateway's own node, instead of at its own hostname. Looks like `/name`; not `/wake` or `/settings`. gateway strips the prefix, so the stack sees `/`. Only for stacks that work behind a prefix (APIs, not web UIs). Can't be `public`. |
+| `path` | Optional. Serves the route at `https://waker.<tailnet>.ts.net<path>/`, on gateway's own node, instead of at its own hostname. Looks like `/name`; not `/wake` or `/settings`. gateway strips the prefix, so the stack sees `/`. Only for stacks that work behind a prefix (APIs, not web UIs). Can't be `public`. |
 | `upstream` | Not set by hand: `http://<host_ip>:<published>` of `service`'s first port. That port must be bound to comb's LAN IP, never `0.0.0.0`. |
 | `public` | `true` publishes the route's hostname on Funnel, with no identity check. `false` accepts tailnet callers only; the route's tsnet node looks the caller up and sets the identity header. |
 | `wake` | `true` sends WoL and holds the request while comb is asleep. `false` returns 502 while it's asleep. |
@@ -72,13 +72,13 @@ machine; `task gateway` passes them to the unit. Bold variables are required.
 
 | Variable | Purpose |
 |---|---|
-| **`COMB_MAC_ADDRESS`** | MAC address the magic packet targets. Validated at startup. |
+| **`COMPUTE_MAC_ADDRESS`** | MAC address the magic packet targets. Validated at startup. |
 | **`HOSTD_URL`** | hostd's tailnet URL, as scout reaches it. |
 | **`UI_ORIGIN`** | The UI's Cloudflare Pages origin, allowed by CORS on `/wake`. Unset disables CORS (required by the deploy). |
 | **`GRAFANA_CLOUD_LOKI_URL`** | Grafana Cloud's Loki push endpoint. |
 | **`GRAFANA_CLOUD_LOKI_USER`** | Loki basic-auth username (numeric instance ID). |
 | **`GRAFANA_CLOUD_LOKI_API_KEY`** | Grafana Cloud Access Policy token, scoped to `logs:write`. |
-| `GATEWAY_HOSTNAME` | gateway's own tsnet node (default `scout`): `https://<name>.<tailnet>.ts.net` serves `/wake`, `/settings` and path routes, and carries gateway's calls to hostd. No route may use the name. |
+| `GATEWAY_HOSTNAME` | gateway's own tsnet node (default `waker`): `https://<name>.<tailnet>.ts.net` serves `/wake`, `/settings` and path routes, and carries gateway's calls to hostd. No route may use the name. |
 | `GATEWAY_PORT` | Loopback listen port (default `5000`), for `/wake` from a shell on scout. |
 | `GATEWAY_HOST` | `/wake` bind address (default `127.0.0.1`). Must be loopback or tailnet. The deploy never sets it. |
 | `GATEWAY_ROUTES` | Routes file path (default `/etc/gateway/routes.json`). The deploy never sets it. |
@@ -116,5 +116,5 @@ routes. See
 [`DEPLOY.md`](../../DEPLOY.md).
 
 Replacing the old waker and gate units on scout, once:
-`task cleanup DEVICE=SCOUT OLD=waker`, `task cleanup DEVICE=SCOUT OLD=gate`,
+`task cleanup DEVICE=HUB OLD=waker`, `task cleanup DEVICE=HUB OLD=gate`,
 then `task gateway`.

@@ -12,20 +12,20 @@ import (
 	"github.com/nikbogman/hive/internal/routes"
 )
 
-// JobsWatch Wakes comb while a Stack with an x-jobs block has Jobs pending in
+// JobsWatch Wakes compute while a Stack with an x-jobs block has Jobs pending in
 // hive-jobs, and keeps it up for that Stack's idle_minutes after the last
 // one. hive-jobs pushes the counts over a WebSocket that gateway dials out
-// to, so nothing on scout is reachable from Cloudflare.
+// to, so nothing on hub is reachable from Cloudflare.
 type JobsWatch struct {
 	URL, Token string // hive-jobs and gateway's token for it
 	Jobs       []routes.Job
 	Router     *Router
-	// ProbeAddr is a Stack's upstream on comb, which the Wake polls until it
+	// ProbeAddr is a Stack's upstream on compute, which the Wake polls until it
 	// answers: the same one RunProbe dials.
 	ProbeAddr string
 	Client    *http.Client
 
-	// Every re-applies the last counts: keeps comb's idle deadline moving
+	// Every re-applies the last counts: keeps compute's idle deadline moving
 	// while Jobs are pending, and retries a Wake that timed out.
 	Every time.Duration
 }
@@ -160,8 +160,8 @@ func (j *JobsWatch) apply(ctx context.Context, counts chan map[string]int) {
 	}
 }
 
-// JobPending counts as use of comb on stack's behalf, like a request to a
-// Wake route: it pushes the idle deadline and, with auto-wake on, Wakes comb.
+// JobPending counts as use of compute on stack's behalf, like a request to a
+// Wake route: it pushes the idle deadline and, with auto-wake on, Wakes compute.
 func (g *Router) JobPending(stack string, idle time.Duration, probeAddr string) {
 	g.touch(idle)
 	if g.autoWake.Load() && probeAddr != "" {

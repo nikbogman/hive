@@ -49,7 +49,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// gateway's own tailnet node (scout.<tailnet>.ts.net): the Pi runs no
+	// gateway's own tailnet node (waker.<tailnet>.ts.net): the Pi runs no
 	// tailscaled, so this node is both how the UI reaches /wake and /settings
 	// and how gateway reaches hostd.
 	node := gateway.Node(cfg.Hostname, cfg.TsnetDir)
@@ -81,7 +81,7 @@ func main() {
 		log.Printf("gateway route %s on %s%s -> %s", r.Name, cfg.Hostname, r.Path, r.Upstream)
 		mux.Handle(r.Path+"/", http.StripPrefix(r.Path, h))
 	}
-	// "scout.tail1234.ts.net." -> "tail1234.ts.net", for the routes' URLs.
+	// "waker.tail1234.ts.net." -> "tail1234.ts.net", for the routes' URLs.
 	if _, domain, ok := strings.Cut(strings.TrimSuffix(tsStatus.Self.DNSName, "."), "."); ok {
 		router.SetURLs(cfg.Hostname, domain)
 	}
@@ -106,7 +106,7 @@ func main() {
 
 	log.Printf("gateway serving https://%s on the tailnet", cfg.Hostname)
 	go func() { log.Fatal(gateway.ServeNode(node, false, cors.Allow(cfg.UIOrigin, mux))) }()
-	// Loopback too, for /wake from a shell on scout (no identity there).
+	// Loopback too, for /wake from a shell on the hub (no identity there).
 	addr := net.JoinHostPort(cfg.BindHost, cfg.Port)
 	log.Printf("gateway listening on %s", addr)
 	go func() { log.Fatal(http.ListenAndServe(addr, cors.Allow(cfg.UIOrigin, mux))) }()

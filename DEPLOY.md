@@ -34,12 +34,12 @@ Copy `.env.example` to `.env` (gitignored) and fill it in. Task loads it via
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SCOUT_HOST`, `SCOUT_SSH_USER` | `scout`, `pi` | scout's ssh target |
-| `COMB_HOST`, `COMB_SSH_USER` | `comb`, `admin` | comb's ssh target |
-| `SCOUT_SUDO_PASSWORD`, `COMB_SUDO_PASSWORD` | — | Fed to `sudo -S`; only needed where sudo asks for one (e.g. sudo-rs on comb) |
+| `HUB_HOST`, `HUB_SSH_USER` | `hub`, `pi` | hub's ssh target |
+| `COMPUTE_HOST`, `COMPUTE_SSH_USER` | `compute`, `admin` | compute's ssh target |
+| `HUB_SUDO_PASSWORD`, `COMPUTE_SUDO_PASSWORD` | — | Fed to `sudo -S`; only needed where sudo asks for one (e.g. sudo-rs on comb) |
 | `TAILSCALE_AUTH_KEY` | — | Only needed for a device's first join |
 
-`SCOUT_HOST`/`COMB_HOST` are ssh targets — on a fresh device that hasn't
+`HUB_HOST`/`COMPUTE_HOST` are ssh targets — on a fresh device that hasn't
 joined the tailnet, use a LAN address. Any `~/.ssh/config` alias works too,
 including one with a non-default port.
 
@@ -102,7 +102,7 @@ after a rename. Remove the old one first — it still holds the port — then
 deploy the new name:
 
 ```sh
-task cleanup DEVICE=SCOUT OLD=old-binary-name
+task cleanup DEVICE=HUB OLD=old-binary-name
 task gateway
 ```
 
@@ -121,7 +121,7 @@ docker run -d --name gateway-test --privileged --cgroupns=host \
 # enable openssh-server, install sudo, seed authorized_keys via `docker exec`
 
 # ~/.ssh/config: Host gateway-test / HostName localhost / Port 2201 / User root
-SCOUT_HOST=gateway-test SCOUT_SSH_USER=root task gateway
+HUB_HOST=gateway-test HUB_SSH_USER=root task gateway
 ```
 
 `tailscale serve` fails in a container that isn't on the tailnet; everything

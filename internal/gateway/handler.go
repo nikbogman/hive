@@ -1,7 +1,7 @@
-// Package gateway is scout's one service. It sends Wake-on-LAN, either for
+// Package gateway is hub's one service. It sends Wake-on-LAN, either for
 // the UI's Wake (POST /wake, straight from the browser) or on a request to
 // a stack route that asks for it, and reverse-proxies those routes. It's on
-// scout because the magic packet is a LAN broadcast.
+// hub because the magic packet is a LAN broadcast.
 package gateway
 
 import (

@@ -1,11 +1,11 @@
 ---
 name: hive-ops
-description: Operate hive from the Windows dev machine. Use when testing or building hive's Go code, waking or suspending comb, shipping a gateway/hostd/bee release, running a task Deploy, deploying hive-jobs or adding its tokens, adding a bee worker stack, or redrawing the architecture diagram.
+description: Operate hive from the Windows dev machine. Use when testing or building hive's Go code, waking or suspending compute, shipping a gateway/hostd/bee release, running a task Deploy, deploying hive-jobs or adding its tokens, adding a bee worker stack, or redrawing the architecture diagram.
 ---
 
 # Operating hive
 
-Vocabulary is in `CONTEXT.md` (scout, comb, gateway, hostd, Stack, Job, hive-jobs, bee worker). Decisions are in `DESIGN.md`.
+Vocabulary is in `CONTEXT.md` (hub, compute, gateway, hostd, Stack, Job, hive-jobs, bee worker). Decisions are in `DESIGN.md`.
 
 ## Tools live in WSL
 
@@ -28,10 +28,10 @@ MSYS_NO_PATHCONV=1 wsl.exe -d Debian -e sh /mnt/c/.../run.sh
 
 ## Reaching the machines
 
-WSL can't resolve tailnet names. Use LAN IPs: scout `192.168.0.168`, comb `192.168.0.196`. Sudo passwords are in the root `.env` (`*_SUDO_PASSWORD`); load it with `set -a; . ./.env; set +a`. Never print them.
+WSL can't resolve tailnet names. Use LAN IPs: hub `192.168.0.17`, compute `192.168.0.196`. Sudo passwords are in the root `.env` (`*_SUDO_PASSWORD`); load it with `set -a; . ./.env; set +a`. Never print them.
 
-- **Wake comb:** `ssh root@192.168.0.17 'curl -s -X POST http://127.0.0.1:5000/wake'`. This is gateway's loopback listener; a manual Wake is never auto-suspended.
-- **gateway logs:** `printf '%s\n' "$SCOUT_SUDO_PASSWORD" | ssh root@192.168.0.17 "sudo -S -p '' journalctl -u gateway -n 30 --no-pager"`
+- **Wake compute:** `ssh root@192.168.0.17 'curl -s -X POST http://127.0.0.1:5000/wake'`. This is gateway's loopback listener; a manual Wake is never auto-suspended.
+- **gateway logs:** `printf '%s\n' "$HUB_SUDO_PASSWORD" | ssh root@192.168.0.17 "sudo -S -p '' journalctl -u gateway -n 30 --no-pager"`
 
 ## Shipping
 
@@ -39,7 +39,7 @@ WSL can't resolve tailnet names. Use LAN IPs: scout `192.168.0.168`, comb `192.1
 |---|---|
 | Go code in gateway, hostd or bee | Push `main`, wait for CI (`gh run watch <id> --exit-status`), then tag `vX.Y.Z` and push the tag. gateway and hostd update themselves; bee ships as the `bee-linux-amd64` release asset. |
 | gateway's env or unit (`Taskfile.yml` `ENV:`) | A Deploy: check out the release tag clean, then `task --dry gateway`, then `task gateway`. A build that isn't a clean tag pins the binary and stops self-update. |
-| Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; hostd syncs it while comb is awake. |
+| Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; hostd syncs it while compute is awake. |
 | hive-jobs | `npx wrangler deploy` in `deployments/hive-jobs` (tests: `npx vitest run`, `npx tsc -p .`). |
 | The UI | `task ui`, or `npx wrangler@4 pages deploy` on Windows. |
 

@@ -1,4 +1,4 @@
-# Converges scout (gateway) and comb (hostd, Docker, HDD spindown, network, stack firewall, stack sync setup) over plain ssh.
+# Converges hub (gateway) and compute (hostd, Docker, HDD spindown, network, stack firewall, stack sync setup) over plain ssh.
 # `task ui` deploys the UI to Cloudflare Pages; it isn't part of `task`.
 # Every run re-ships both binaries and restarts both services -- no diffing.
 # See DEPLOY.md.
@@ -7,8 +7,8 @@ version: '3'
 dotenv: ['.env']
 
 vars:
-  SCOUT: ${SCOUT_SSH_USER:-pi}@${SCOUT_HOST:-scout}
-  COMB: ${COMB_SSH_USER:-admin}@${COMB_HOST:-comb}
+  HUB: ${HUB_SSH_USER:-pi}@${HUB_HOST:-hub}
+  COMPUTE: ${COMPUTE_SSH_USER:-admin}@${COMPUTE_HOST:-compute}
   # Checkout of the stacks repo (github.com/nikbogman/deploys). Routes and firewall
   # ports come from the x-route blocks in its */compose.yml (cmd/routes).
   STACKS_DIR: ${STACKS_DIR:-../deploys}
@@ -29,69 +29,69 @@ tasks:
       - task: hostd
 
   tailscale:
-    desc: Install Tailscale and join the tailnet on comb (needs TAILSCALE_AUTH_KEY on first join). scout runs none; gateway is its tsnet node
+    desc: Install Tailscale and join the tailnet on compute (needs TAILSCALE_AUTH_KEY on first join). hub runs none; gateway is its tsnet node
     cmds:
       - task: _root
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           CMD: >-
             (command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh)
             && systemctl enable --now tailscaled
             && (tailscale status >/dev/null 2>&1 || tailscale up --ssh --authkey=${TAILSCALE_AUTH_KEY:-})
 
   docker:
-    desc: Install and enable the Docker engine on comb
+    desc: Install and enable the Docker engine on compute
     cmds:
       - task: _root
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           CMD: (command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh) && systemctl enable --now docker
 
   network:
-    desc: Install comb's netplan config (deployments/comb/netplan.yaml); rolls back by itself if comb drops off
+    desc: Install compute's netplan config (deployments/compute/netplan.yaml); rolls back by itself if compute drops off
     cmds:
-      - scp deployments/comb/netplan.yaml deployments/comb/netplan-apply.sh {{.COMB}}:/tmp/
+      - scp deployments/compute/netplan.yaml deployments/compute/netplan-apply.sh {{.COMPUTE}}:/tmp/
       - task: _root
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           CMD: sh /tmp/netplan-apply.sh
-      # A fresh ssh session proves comb is still on the network; only then cancel the rollback.
+      # A fresh ssh session proves compute is still on the network; only then cancel the rollback.
       - sleep 15
       - task: _root
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           CMD: systemctl stop netplan-rollback.timer
 
   firewall:
-    desc: Allow gated stack ports on comb only from scout (deployments/comb/stack-firewall.service, ports from STACKS_DIR)
+    desc: Allow gated stack ports on compute only from hub (deployments/compute/stack-firewall.service, ports from STACKS_DIR)
     cmds:
       - mkdir -p dist
       - >-
         ports=$(go run ./cmd/routes -ports {{.STACKS_DIR}})
-        && sed "s/^Environment=\"PORTS=.*/Environment=\"PORTS=$ports\"/" deployments/comb/stack-firewall.service > dist/stack-firewall.service
-      - scp dist/stack-firewall.service {{.COMB}}:/tmp/
+        && sed "s/^Environment=\"PORTS=.*/Environment=\"PORTS=$ports\"/" deployments/compute/stack-firewall.service > dist/stack-firewall.service
+      - scp dist/stack-firewall.service {{.COMPUTE}}:/tmp/
       - task: _root
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           CMD: >-
             install -m644 /tmp/stack-firewall.service /etc/systemd/system/stack-firewall.service
             && rm -f /tmp/stack-firewall.service
             && systemctl daemon-reload && systemctl enable stack-firewall && systemctl restart stack-firewall
 
   stacks:
-    desc: Set comb up for hostd's stack sync (sops, age, keys, deploys clone) and encrypt every stack's secrets.env for this machine and comb
+    desc: Set compute up for hostd's stack sync (sops, age, keys, deploys clone) and encrypt every stack's secrets.env for this machine and compute
     cmds:
       # sops and age on this machine too, to edit secrets (`sops <stack>/secrets.env`).
       - command -v sops >/dev/null || go install github.com/getsops/sops/v3/cmd/sops@{{.SOPS_VERSION}}
       - command -v age-keygen >/dev/null || go install filippo.io/age/cmd/...@{{.AGE_VERSION}}
-      - mkdir -p dist && scp deployments/comb/stacks-setup.sh {{.COMB}}:/tmp/
+      - mkdir -p dist && scp deployments/compute/stacks-setup.sh {{.COMPUTE}}:/tmp/
       - |
         set -eu
-        keys=$(printf '%s\n' "${COMB_SUDO_PASSWORD:-}" | ssh {{.COMB}} "sudo -S -p '' sh /tmp/stacks-setup.sh keys")
+        keys=$(printf '%s\n' "${COMPUTE_SUDO_PASSWORD:-}" | ssh {{.COMPUTE}} "sudo -S -p '' sh /tmp/stacks-setup.sh keys")
         comb_age=$(echo "$keys" | sed -n 's/^age //p')
         deploy_key=$(echo "$keys" | sed -n 's/^deploy //p')
 
-        # Read-only deploy key, so comb can pull the private deploys repo.
+        # Read-only deploy key, so compute can pull the private deploys repo.
         if command -v gh >/dev/null; then
           echo "$deploy_key" > dist/deploy_key.pub
           gh repo deploy-key list -R {{.DEPLOYS_REPO}} | grep -q hostd@comb ||
@@ -134,16 +134,16 @@ tasks:
         echo "Commit and push .sops.yaml and */secrets.env in {{.STACKS_DIR}}."
       - task: _root
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           CMD: sh /tmp/stacks-setup.sh clone && rm -f /tmp/stacks-setup.sh
 
   hdd:
-    desc: Spin comb's HDD down when idle (hd-idle, settings in deployments/comb/hd-idle)
+    desc: Spin compute's HDD down when idle (hd-idle, settings in deployments/compute/hd-idle)
     cmds:
-      - scp deployments/comb/hd-idle deployments/comb/hd-idle.sleep {{.COMB}}:/tmp/
+      - scp deployments/compute/hd-idle deployments/compute/hd-idle.sleep {{.COMPUTE}}:/tmp/
       - task: _root
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           CMD: >-
             (command -v hd-idle >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -qq hd-idle)
             && install -m644 /tmp/hd-idle /etc/default/hd-idle
@@ -152,46 +152,46 @@ tasks:
             && systemctl enable hd-idle && systemctl restart hd-idle
 
   gateway:
-    desc: Build and deploy gateway (routes from STACKS_DIR's x-route blocks) to scout
+    desc: Build and deploy gateway (routes from STACKS_DIR's x-route blocks) to hub
     cmds:
       - mkdir -p dist && go run ./cmd/routes {{.STACKS_DIR}} > dist/routes.json
-      - scp dist/routes.json {{.SCOUT}}:/tmp/gateway-routes.json
+      - scp dist/routes.json {{.HUB}}:/tmp/gateway-routes.json
       - task: _root
         vars:
-          DEVICE: SCOUT
+          DEVICE: HUB
           CMD: install -D -m644 /tmp/gateway-routes.json /etc/gateway/routes.json && rm -f /tmp/gateway-routes.json
       - task: _service
         vars:
-          DEVICE: SCOUT
+          DEVICE: HUB
           BIN: gateway
           # armhf (Pi Zero W, ARM1176) is armv6; arm64 (TV box) maps straight through (GOARM is ignored there).
-          GOENV: GOARCH=$(ssh {{.SCOUT}} dpkg --print-architecture | sed 's/^armhf$/arm/') GOARM=6
-          DESC: gateway -- Wake-on-LAN for comb, and wake-on-request proxy to its stacks
-          # No tailscaled on scout: gateway is its own tsnet node, scout.<tailnet>.ts.net
+          GOENV: GOARCH=$(ssh {{.HUB}} dpkg --print-architecture | sed 's/^armhf$/arm/') GOARM=6
+          DESC: gateway -- Wake-on-LAN for compute, and wake-on-request proxy to its stacks
+          # No tailscaled on hub: gateway is its own tsnet node, waker.<tailnet>.ts.net
           # (/wake, /settings), plus one per hostname route (<name>.<tailnet>.ts.net).
           # TS_AUTHKEY is only read when a node joins for the first time. GATEWAY_PORT is
-          # loopback only, for /wake from a shell on scout.
+          # loopback only, for /wake from a shell on hub.
           ENV: |
             Environment=TS_AUTHKEY=${TAILSCALE_AUTH_KEY:-}
             StateDirectory=gateway/tsnet
             Environment=GATEWAY_TSNET_DIR=/var/lib/gateway/tsnet
             Environment=GATEWAY_PORT=${GATEWAY_PORT:-5000}
-            Environment=COMB_MAC_ADDRESS=${COMB_MAC_ADDRESS:?set COMB_MAC_ADDRESS}
+            Environment=COMPUTE_MAC_ADDRESS=${COMPUTE_MAC_ADDRESS:?set COMPUTE_MAC_ADDRESS}
             Environment=HOSTD_URL=${HOSTD_URL:?set HOSTD_URL}
             Environment=UI_ORIGIN=${UI_ORIGIN:?set UI_ORIGIN}
             Environment=HIVE_JOBS_URL=${HIVE_JOBS_URL:-}
             Environment=HIVE_JOBS_GATEWAY_TOKEN=${HIVE_JOBS_GATEWAY_TOKEN:-}
 
   hostd:
-    desc: Build and deploy hostd to comb
+    desc: Build and deploy hostd to compute
     cmds:
       - task: _service
         vars:
-          DEVICE: COMB
+          DEVICE: COMPUTE
           BIN: hostd
           # dpkg and Go agree on amd64/arm64; anything else fails in go build.
-          GOENV: GOARCH=$(ssh {{.COMB}} dpkg --print-architecture)
-          DESC: hostd -- comb's own daemon (suspend, reachability health check, stack sync)
+          GOENV: GOARCH=$(ssh {{.COMPUTE}} dpkg --print-architecture)
+          DESC: hostd -- compute's own daemon (suspend, reachability health check, stack sync)
           PORT: ${HOSTD_PORT:-5000}
           # The deploys clone and the age key come from `task stacks`.
           ENV: |
@@ -212,11 +212,11 @@ tasks:
       - npx wrangler pages deploy dist/ui --project-name=${CLOUDFLARE_PAGES_PROJECT:-hive} --branch=main
 
   cleanup:
-    desc: 'Stop and remove a service left behind by a rename: task cleanup DEVICE=SCOUT|COMB OLD=<old-binary-name>'
+    desc: 'Stop and remove a service left behind by a rename: task cleanup DEVICE=HUB|COMPUTE OLD=<old-binary-name>'
     requires:
       vars:
         - name: DEVICE
-          enum: [SCOUT, COMB]
+          enum: [HUB, COMPUTE]
         - OLD
     cmds:
       - task: _root
@@ -288,7 +288,7 @@ tasks:
             {{if .PORT}}&& tailscale serve --bg --https=443 localhost:{{.PORT}}{{end}}
 
   # Runs CMD as root on DEVICE. The device's <DEVICE>_SUDO_PASSWORD, if set,
-  # goes to sudo on stdin (sudo-rs on comb needs it); sudo ignores
+  # goes to sudo on stdin (sudo-rs on compute needs it); sudo ignores
   # stdin when no password is required. CMD must not contain single quotes.
   _root:
     internal: true
