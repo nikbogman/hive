@@ -4,7 +4,7 @@ import json
 import os
 import sys
 
-W, H = 1320, 940
+W, H = 1090, 1070
 BG, ZONE, PANEL, LINE = "#0A0A0A", "#0F0F0F", "#141414", "#2A2A2A"
 TEXT, MUTED, DIM = "#F2F2F2", "#A6A6A6", "#6B6B6B"
 GREEN, YELLOW, RED = "#39E75F", "#C9A400", "#FF5A4F"
@@ -121,66 +121,79 @@ text(100, 66, "homelab", TEXT, 30, 700)
 text(244, 66, "architecture", MUTED, 17)
 
 # Legend: every signal colour is paired with a line style and a label.
-lx, ly = 700, 44
+lx, ly = 560, 44
 add(f'<path d="M{lx} {ly}h40" stroke="{GREEN}" stroke-width="2" marker-end="url(#g)"/>'); text(lx + 52, ly + 4, "request path", MUTED, 12)
-add(f'<path d="M{lx + 190} {ly}h40" stroke="{YELLOW}" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#y)"/>'); text(lx + 242, ly + 4, "waits for compute", MUTED, 12)
-add(f'<path d="M{lx + 420} {ly}h40" stroke="{MUTED}" stroke-width="2" marker-end="url(#m)"/>'); text(lx + 472, ly + 4, "connection", MUTED, 12)
+add(f'<path d="M{lx + 175} {ly}h40" stroke="{YELLOW}" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#y)"/>'); text(lx + 227, ly + 4, "waits for compute", MUTED, 12)
+add(f'<path d="M{lx + 350} {ly}h40" stroke="{MUTED}" stroke-width="2" marker-end="url(#m)"/>'); text(lx + 402, ly + 4, "connection", MUTED, 12)
 ly += 30
 rect(lx, ly - 8, 40, 16, ZONE, DIM, r=3, dash="4 3"); text(lx + 52, ly + 4, "planned", MUTED, 12)
-cross(lx + 190 + 15, ly - 6, 10); text(lx + 242, ly + 4, "blocked", MUTED, 12)
-square(lx + 420, ly - 5, "awake"); square(lx + 436, ly - 5, "asleep"); text(lx + 472, ly + 4, "awake / asleep", MUTED, 12)
+cross(lx + 190, ly - 6, 10); text(lx + 227, ly + 4, "blocked", MUTED, 12)
+square(lx + 350, ly - 5, "awake"); square(lx + 366, ly - 5, "asleep"); text(lx + 402, ly + 4, "awake / asleep", MUTED, 12)
 
-# Left: the client.
-card(30, 420, 190, 84, "phone / laptop", "on the tailnet", mk="phone")
+
+def group(x, y, w, h, title, tech=()):
+    """A titled box of example cards inside a machine panel."""
+    rect(x, y, w, h, ZONE)
+    text(x + 16, y + 28, title, TEXT, 15, 600)
+    logos(x + w - 14, y + 12, tech)
+
+
+def mini(x, y, w, title, line, mono=True):
+    rect(x, y, w, 56, PANEL)
+    text(x + 14, y + 23, title, TEXT, 14, 600)
+    text(x + 14, y + 43, line, TEXT if mono else MUTED, 12, mono=mono)
+
+
+# The client.
+card(30, 440, 200, 84, "phone / laptop", "on the tailnet", mk="phone")
 
 # Cloudflare.
-zone(280, 100, 1010, 190, "Cloudflare")
-logos(380, 112, ["cloudflare"], right=False)
-text(1270, 128, "every connection to it starts at home", MUTED, 12, anchor="end")
-card(300, 140, 270, 130, "homelab UI", "control page, on Pages", lines=[("app.js", True)], tech=["cloudflarepages"])
-card(610, 140, 340, 130, "homelab-jobs", "Worker + Durable Object (SQLite)", lines=[("holds the Jobs; never calls out", False), ("/pending  /claim  WebSocket", True)], tech=["cloudflareworkers"])
-card(1010, 140, 260, 130, "apps", "e.g. unreel, on Cloudflare", lines=[("@homelab/jobs", True)], tech=["cloudflarepages"])
+zone(290, 100, 720, 190, "Cloudflare")
+logos(390, 112, ["cloudflare"], right=False)
+text(990, 128, "every connection to it starts at home", MUTED, 12, anchor="end")
+card(310, 140, 180, 130, "homelab UI", "control page", lines=[("app.js", True)], tech=["cloudflarepages"])
+card(520, 140, 240, 130, "homelab-jobs", "Worker + Durable Object", lines=[("holds the Jobs", False), ("/pending  /claim  WebSocket", True)], tech=["cloudflareworkers"])
+card(800, 140, 190, 130, "apps", "enqueue Jobs", lines=[("@homelab/jobs", True)], tech=["cloudflarepages"])
 
-# Home LAN.
-zone(280, 350, 720, 550, "Home LAN")
-rect(300, 392, 680, 180, PANEL)
-mark("hub", 316, 400, 28)
-text(354, 421, "hub", TEXT, 16, 600)
-status(915, 421, "awake", "always on")
-card(320, 440, 230, 116, "gateway", mk="waker", lines=[(f"waker.{TN}.ts.net", True), ("/wake  /status  /settings", True), ("Wake-on-LAN, proxy", False)], tech=["go"])
-card(590, 440, 200, 116, "Home Assistant", lines=[(f"hub.{TN}.ts.net", True), ("via tailscale serve", False)], tech=["homeassistant"])
-card(810, 440, 150, 116, "agent", mk="agent", dash="5 4", lines=[("phase 3", False), ("sandboxed", False), ("Claude Code", False)], tech=["claude"])
+# Home LAN: hub above compute.
+zone(290, 350, 720, 560, "Home LAN")
+rect(310, 392, 680, 180, PANEL)
+mark("hub", 326, 400, 28)
+text(364, 421, "hub", TEXT, 16, 600)
+status(970, 421, "awake", "always on")
+card(330, 440, 230, 116, "gateway", mk="waker", lines=[(f"waker.{TN}.ts.net", True), ("/wake  /status  /settings", True), ("Wake-on-LAN, proxy", False)], tech=["go"])
+card(580, 440, 200, 116, "Home Assistant", lines=[(f"hub.{TN}.ts.net", True), ("via tailscale serve", False)], tech=["homeassistant"])
+card(800, 440, 170, 116, "agent", mk="agent", dash="5 4", lines=[("phase 3", False), ("sandboxed", False), ("Claude Code", False)], tech=["claude"])
 
-rect(300, 620, 680, 260, PANEL)
-mark("compute", 316, 628, 28)
-text(354, 649, "compute", TEXT, 16, 600)
-logos(430, 632, ["ubuntu", "docker"], right=False)
-status(915, 649, "asleep", "sleeps when idle")
-card(320, 676, 180, 180, "hostd", "outside Docker", lines=[("/suspend  /health", True), ("/routes", True), ("via tailscale serve", False)], tech=["go"])
-card(520, 676, 230, 180, "app stacks", "Docker Compose, sops", lines=[(f"immich.{TN}.ts.net", True), ("db: Postgres, Valkey", False)], tech=["docker"])
-square(536, 805, "awake")
-text(554, 815, "firewall: from hub only", MUTED, 12)
-cross(536, 828, 10)
-text(554, 837, "any other host: blocked", MUTED, 12)
-card(770, 676, 190, 180, "runner stacks", "Jobs, apart from app stacks", lines=[("runner: claims a Job,", False), ("keeps its lease, pipes it", False), ("to the stack's worker", False), ("runner -- worker.py", True), ("e.g. unreel", False)], tech=["go"])
+rect(310, 620, 680, 270, PANEL)
+mark("compute", 326, 628, 28)
+text(364, 649, "compute", TEXT, 16, 600)
+logos(444, 632, ["ubuntu", "docker"], right=False)
+status(970, 649, "asleep", "sleeps when idle")
+card(330, 676, 170, 194, "hostd", "outside Docker", lines=[("/suspend  /health", True), ("/routes", True), ("via tailscale serve", False)], tech=["go"])
+group(520, 676, 240, 194, "app stacks", ["docker"])
+mini(536, 716, 208, "immich", f"immich.{TN}.ts.net")
+mini(536, 780, 208, "db", "Postgres, Valkey", mono=False)
+square(536, 847, "awake")
+text(554, 857, "firewall: only hub connects", MUTED, 12)
+group(780, 676, 190, 194, "runner stacks", ["docker"])
+mini(796, 716, 158, "unreel", "runner → worker.py")
 
-# Outside.
-rect(1040, 350, 250, 550, ZONE, LINE, r=14)
-text(1060, 378, "Elsewhere", TEXT, 15, 600)
-card(1060, 440, 210, 116, "Grafana Cloud", "Loki: events", tech=["grafana"])
-card(1060, 700, 210, 116, "GitHub", "deploys repo, releases", tech=["github"])
+# Outside, below.
+card(330, 950, 230, 84, "GitHub", "deploys repo, releases", tech=["github"])
+card(600, 950, 230, 84, "Grafana Cloud", "Loki: events", tech=["grafana"])
 
-# Edges.
-edge("M125 420V205H298", MUTED, False, "loads the UI", 138, 320)
-edge("M222 480H318", GREEN, False, "tailnet", 232, 472)
-edge("M125 505V766H318", MUTED, False, "tailnet", 138, 758)
-edge("M360 556V618", GREEN, False, "Wake-on-LAN", 370, 598)
+# Edges, all in the gutters between blocks.
+edge("M130 440V205H308", MUTED, False, "loads the UI", 140, 320)
+edge("M232 498H328", GREEN, False, "tailnet", 244, 490)
+edge("M130 524V773H328", MUTED, False, "tailnet", 140, 765)
+edge("M380 556V618", GREEN, False, "Wake-on-LAN", 390, 598)
 edge("M540 556V674", GREEN, False, "proxy", 550, 598)
-edge("M500 440V325H720V272", YELLOW, True, "WebSocket: pending Jobs", 510, 318)
-edge("M940 674V596H968V300H930V272", MUTED, False, "runner claims Jobs, heartbeats", 960, 320, "end")
-edge("M1008 205H952", MUTED, False, "enqueue", 980, 196, "middle")
-edge("M982 498H1058", MUTED, False, "events", 1020, 490, "middle")
-edge("M982 756H1058", MUTED, False, "pulls", 1020, 748, "middle")
+edge("M510 440V310H600V272", YELLOW, True, "WebSocket: pending Jobs", 520, 336)
+edge("M954 744H1040V325H700V272", MUTED, False, "runner claims Jobs", 1030, 316, "end")
+edge("M798 205H762", MUTED)
+edge("M415 870V948", MUTED, False, "pulls deploys", 425, 930)
+edge("M715 890V948", MUTED, False, "events", 725, 930)
 
 add('</svg>')
 open(sys.argv[1], "w", encoding="utf-8").write("".join(out) + "\n")
