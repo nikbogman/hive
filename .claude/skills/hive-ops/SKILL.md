@@ -30,8 +30,8 @@ MSYS_NO_PATHCONV=1 wsl.exe -d Debian -e sh /mnt/c/.../run.sh
 
 WSL can't resolve tailnet names. Use LAN IPs: scout `192.168.0.168`, comb `192.168.0.196`. Sudo passwords are in the root `.env` (`*_SUDO_PASSWORD`); load it with `set -a; . ./.env; set +a`. Never print them.
 
-- **Wake comb:** `ssh pi@192.168.0.168 'curl -s -X POST http://127.0.0.1:5000/wake'`. This is gateway's loopback listener; a manual Wake is never auto-suspended.
-- **gateway logs:** `printf '%s\n' "$SCOUT_SUDO_PASSWORD" | ssh pi@192.168.0.168 "sudo -S -p '' journalctl -u gateway -n 30 --no-pager"`
+- **Wake comb:** `ssh root@192.168.0.17 'curl -s -X POST http://127.0.0.1:5000/wake'`. This is gateway's loopback listener; a manual Wake is never auto-suspended.
+- **gateway logs:** `printf '%s\n' "$SCOUT_SUDO_PASSWORD" | ssh root@192.168.0.17 "sudo -S -p '' journalctl -u gateway -n 30 --no-pager"`
 
 ## Shipping
 
