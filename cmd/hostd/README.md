@@ -15,7 +15,7 @@ entrypoint [`cmd/hostd/`](.).
 
 | Route | Behavior |
 |---|---|
-| `GET /health` | Requires the identity header. Returns `{"reachable": true}`. Logs `reachability_changed` the first time; it can never observe going unreachable, since the process is asleep whenever that's true. |
+| `GET /health` | Requires the identity header. Returns `{"reachable": true}` plus compute's `model`, `cpu`, `os`, `mem_total` and the usage of the disk at `HOSTD_DISK` (default `/`; the Taskfile sets the HDD), for the UI's System page. Logs `reachability_changed` the first time; it can never observe going unreachable, since the process is asleep whenever that's true. |
 | `GET /routes` | Requires the identity header. gateway's routes file, built from the synced stacks' `x-route` blocks; see [gateway's routes file](../gateway/README.md#routes-file). 404 without `STACKS_DIR`. |
 | `POST /suspend` | Requires the identity header. Runs `systemctl suspend` (see [`suspend.go`](../../internal/hostd/suspend.go)), logs `suspend_requested`/`_succeeded`/`_failed`, returns `{"suspend": ...}`. |
 

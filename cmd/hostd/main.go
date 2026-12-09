@@ -34,6 +34,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	handler.DiskPath = cfg.DiskPath
 	mux := http.NewServeMux()
 	mux.Handle("/", handler)
 

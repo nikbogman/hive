@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/nikbogman/homelab/internal/httpresponse"
+	"github.com/nikbogman/homelab/internal/sysinfo"
 	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
@@ -36,6 +37,8 @@ type Handler struct {
 	logger       EventLogger
 	reachability reachabilityTracker
 	mux          *http.ServeMux
+	// DiskPath is the disk GET /health reports usage for; "" leaves it out.
+	DiskPath string
 }
 
 // NewHandler refuses to start if bindHost would expose the app off-tailnet.
@@ -57,7 +60,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleHealth(w http.ResponseWriter, r *http.Request) {
 	h.reachability.noteReachable(h.logger)
-	httpresponse.WriteJSON(w, http.StatusOK, map[string]bool{"reachable": true})
+	// compute's hardware too: the UI shows it, and keeps it while compute sleeps.
+	httpresponse.WriteJSON(w, http.StatusOK, struct {
+		Reachable bool `json:"reachable"`
+		sysinfo.Info
+	}{true, sysinfo.Read(h.DiskPath)})
 }
 
 func (h *Handler) handleSuspend(w http.ResponseWriter, r *http.Request) {

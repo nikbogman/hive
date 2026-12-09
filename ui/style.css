@@ -477,3 +477,44 @@ h2 {
   color: var(--text);
   font-weight: 650;
 }
+
+/* Memory and disk: a bar of used out of total. The number beside it carries
+   the value; the bar is the glance. */
+.meter {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  background: var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--text);
+}
+.tile-big {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Activity filters: pressed = filled. */
+.filters {
+  display: flex;
+  gap: 8px;
+}
+.filter {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+}
+.filter[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ground);
+  font-weight: 650;
+}

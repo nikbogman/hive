@@ -1,6 +1,7 @@
 package hostd
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -71,9 +72,9 @@ func TestHealthCheckReportsReachableWithValidIdentity(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("got status %d, want 200", rec.Code)
 	}
-	want := `{"reachable":true}` + "\n"
-	if rec.Body.String() != want {
-		t.Fatalf("got body %q, want %q", rec.Body.String(), want)
+	var got struct{ Reachable bool }
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || !got.Reachable {
+		t.Fatalf("got body %q, want reachable true", rec.Body.String())
 	}
 }
 

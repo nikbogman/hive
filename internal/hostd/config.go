@@ -15,7 +15,9 @@ type EnvConfig struct {
 	// GET /routes off.
 	StacksDir      string
 	FirewallDropIn string
-	Update         selfupdate.Config
+	// DiskPath is the disk GET /health reports usage for (the HDD).
+	DiskPath string
+	Update   selfupdate.Config
 }
 
 // ConfigFromEnv reads hostd runtime configuration from the process
@@ -29,6 +31,7 @@ func ConfigFromEnv() (EnvConfig, error) {
 		UIOrigin:       env.EnvOr("UI_ORIGIN", ""),
 		StacksDir:      env.EnvOr("STACKS_DIR", ""),
 		FirewallDropIn: env.EnvOr("FIREWALL_DROPIN", "/etc/systemd/system/stack-firewall.service.d/ports.conf"),
+		DiskPath:       env.EnvOr("HOSTD_DISK", "/"),
 		Update:         selfupdate.ConfigFromEnv(),
 	}, nil
 }

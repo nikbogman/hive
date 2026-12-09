@@ -59,6 +59,11 @@ type Router struct {
 	stacks      []routes.Stack
 	jobsPending map[string]int // homelab-jobs' latest counts per Stack
 	kick        chan struct{}
+	// suspendReason is why the next suspend happens, for its event: "idle"
+	// while gateway's own idle suspend is in flight, else "" (the UI's
+	// Suspend button, or the power button: gateway can't tell them apart).
+	suspendReason string
+	started       time.Time
 }
 
 type routerState struct {
@@ -131,6 +136,7 @@ func NewRouter(hostdURL, mac string, sender Sender, logger EventLogger) *Router 
 		pollEvery:    250 * time.Millisecond,
 		probeTimeout: 300 * time.Millisecond,
 		kick:         make(chan struct{}, 1),
+		started:      time.Now(),
 	}
 	g.idleAt.Store(time.Now().UnixNano())
 	g.autoWake.Store(true)
@@ -310,13 +316,17 @@ func (g *Router) suspendIfIdle(ctx context.Context) {
 	if err != nil {
 		return
 	}
+	// Set before the call: the probe may see compute go down before hostd answers.
+	g.setSuspendReason("idle")
 	resp, err := g.client.Do(req)
 	if err != nil {
+		g.setSuspendReason("")
 		g.logger.SendEvent("autosuspend_failed", "failed", nil, nil)
 		return
 	}
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		g.setSuspendReason("")
 		g.logger.SendEvent("autosuspend_failed", "failed", nil, nil)
 		return
 	}

@@ -43,6 +43,9 @@ func TestStatusTracksWakesAndSuspends(t *testing.T) {
 	if st.LastWakeSeconds < 7.5 || st.LastWakeSeconds > 8.5 {
 		t.Fatalf("last wake %vs, want ~8s", st.LastWakeSeconds)
 	}
+	if w, sl := st.Events[0], st.Events[1]; w.By != "nik@github" || w.Seconds != st.LastWakeSeconds || sl.Reason != "" {
+		t.Fatalf("event details %+v %+v", w, sl)
+	}
 	if len(st.Routes) != 1 || st.Routes[0].URL != "https://immich.tail1.ts.net/" || st.Routes[0].LastRequest != nil {
 		t.Fatalf("routes %+v", st.Routes)
 	}
@@ -61,5 +64,28 @@ func TestStatusTracksWakesAndSuspends(t *testing.T) {
 	g2.observe(true, time.Now().Add(eventsKept+2*time.Hour))
 	if len(g2.host.Events) != 1 || g2.host.WokenBy != "" {
 		t.Fatalf("old events kept or stale woken_by: %+v", g2.host)
+	}
+}
+
+func TestIdleSuspendAndJobsAreLogged(t *testing.T) {
+	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
+	now := time.Now()
+	g.observe(true, now)
+	g.setSuspendReason("idle")
+	g.observe(false, now.Add(time.Minute))
+
+	g.SetJobsPending(map[string]int{"immich": 12})
+	g.SetJobsPending(map[string]int{"immich": 9}) // 3 finished
+	g.SetJobsPending(map[string]int{})            // the other 9, folded into one event
+
+	evs := g.host.Events
+	if len(evs) != 2 || evs[0].Reason != "idle" {
+		t.Fatalf("events %+v", evs)
+	}
+	if j := evs[1]; j.Type != "jobs" || j.Stack != "immich" || j.Count != 12 {
+		t.Fatalf("jobs event %+v", j)
+	}
+	if g.suspendReason != "" {
+		t.Fatal("suspend reason not cleared")
 	}
 }

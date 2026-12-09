@@ -211,6 +211,7 @@ tasks:
             Environment=HOSTD_PORT=${HOSTD_PORT:-5000}
             Environment=UI_ORIGIN=${UI_ORIGIN:?set UI_ORIGIN}
             Environment=STACKS_DIR=/srv/deploys
+            Environment=HOSTD_DISK=/mnt/hdd
             Environment=SOPS_AGE_KEY_FILE=/etc/hostd/age.key
             Environment=HOME=/root
 

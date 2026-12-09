@@ -8,7 +8,7 @@ and actions; every state also has a shape and a word (filled = up, hollow =
 asleep, dashed = Jobs pending), so it never relies on colour alone. Logo: a
 house with a status light, lit while compute is awake. Design:
 [homelab](https://claude.ai/artifact/96bS5R5gymbBVo1EQiVYmS), section
-"Final v2". A hub tile and per-app settings are planned (see the root README).
+"Final v2". Per-app settings stay read-only: they live in `x-route`.
 
 Plain static files — HTML, one ES module, one stylesheet. No framework, no
 bundler, no build step.
@@ -21,14 +21,11 @@ Hash routes, one bottom tab bar:
 
 | Route | Page |
 |---|---|
-| `#/` | **Home**: compute as a chip (cores lit while awake; 16 pins count down the idle window to suspend), why it woke, Wake and Suspend, and an apps tile with one square per stack. |
+| `#/` | **Home**: compute as a chip (cores lit while awake; 16 pins count down the idle window to suspend), why it woke, Wake and Suspend, a hub tile (memory used, uptime) and an apps tile with one square per stack. |
 | `#/apps` | **Apps**: each stack, its hostname, whether it wakes compute, and its state. |
 | `#/apps/<name>` | One stack: Open, state, pending Jobs, last request, services, and its settings (read-only: they live in its `x-route` block in deploys). |
-| `#/activity` | Today and yesterday as bars, then every wake and suspend of the last two days. |
-| `#/system` | hub and compute; a gear opens `#/settings`, the auto-wake and auto-suspend switches. |
-
-Planned: a hub tile on Home and per-app settings you can change here; they
-need new data from gateway (see the root [README](../README.md#planned)).
+| `#/activity` | Today and yesterday as bars with the day's wakes and suspends, then the log: who woke compute and how fast, why it slept, Jobs finished. Filters for compute and Jobs; yesterday behind a button. |
+| `#/system` | hub (hardware, memory, uptime, gateway) and compute (state, last wake, hardware, disk; kept from its last awake moment while it sleeps); a gear opens `#/settings`, the auto-wake and auto-suspend switches. |
 
 ## Behavior
 

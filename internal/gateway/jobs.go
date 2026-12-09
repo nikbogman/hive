@@ -173,9 +173,38 @@ func (g *Router) JobPending(stack string, idle time.Duration, probeAddr string) 
 	}
 }
 
-// SetJobsPending records homelab-jobs' latest counts, for GET /status.
+// SetJobsPending records homelab-jobs' latest counts, for GET /status. A
+// Stack's count going down is Jobs finishing (done or dead), logged as a
+// "jobs" event.
 func (g *Router) SetJobsPending(p map[string]int) {
+	now := time.Now()
 	g.statusMu.Lock()
-	defer g.statusMu.Unlock()
+	changed := false
+	for stack, before := range g.jobsPending {
+		if done := before - p[stack]; done > 0 {
+			g.jobsDone(stack, done, now)
+			changed = true
+		}
+	}
 	g.jobsPending = p
+	g.trimEvents(now)
+	g.statusMu.Unlock()
+	if changed {
+		g.save()
+	}
+}
+
+// jobsDone adds n to stack's latest "jobs" event if it's recent, else starts
+// one. Caller holds statusMu.
+func (g *Router) jobsDone(stack string, n int, now time.Time) {
+	evs := g.host.Events
+	for i := len(evs) - 1; i >= 0 && now.Sub(evs[i].At) < jobsCoalesce; i-- {
+		if evs[i].Type == "jobs" && evs[i].Stack == stack {
+			// Moved to the end, at now, so events stay in time order.
+			n += evs[i].Count
+			evs = append(evs[:i], evs[i+1:]...)
+			break
+		}
+	}
+	g.host.Events = append(evs, Event{At: now, Type: "jobs", Stack: stack, Count: n})
 }

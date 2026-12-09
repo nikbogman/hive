@@ -1,7 +1,8 @@
 // homelab: compute's control page. Everything shown comes from gateway's
 // GET /status (gateway probes compute, keeps the last two days of wakes and
 // suspends, and the stacks from the deploys repo); Wake goes to gateway,
-// Suspend to hostd. Pages are hash routes: #/ (Home), #/apps, #/apps/<name>,
+// Suspend to hostd, which also reports compute's hardware and disk while it's
+// awake. Pages are hash routes: #/ (Home), #/apps, #/apps/<name>,
 // #/activity, #/system, #/settings.
 
 const POLL_MS = 12_000
@@ -13,6 +14,8 @@ const REQUEST_TIMEOUT_MS = 8_000
 const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 const PINS = 16
+const COMPUTE_KEY = 'homelab.compute'
+const COMPUTE_REFRESH_MS = 10 * MINUTE
 
 const clock = (date) => date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
@@ -39,7 +42,10 @@ const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
  * gateway's events and its current state. Exported for tests.
  */
 export function awakeSpans(events, awake, since, from, to) {
-  const evs = events.map((e) => ({ at: new Date(e.at), type: e.type })).sort((a, b) => a.at - b.at)
+  const evs = events
+    .filter((e) => e.type === 'woke' || e.type === 'suspended')
+    .map((e) => ({ at: new Date(e.at), type: e.type }))
+    .sort((a, b) => a.at - b.at)
   const before = evs.filter((e) => e.at < from)
   const after = evs.filter((e) => e.at >= from)
   // The state at `from`: the last event before it, else the opposite of the
@@ -85,7 +91,38 @@ export function pinsLit(sleepsAt, idleWindowSeconds, now = new Date()) {
   return Math.max(0, Math.min(PINS, Math.ceil(left * PINS)))
 }
 
-// ---- Marks (designs/: F-Identity, V-Home-*) ----
+/** Bytes as GB: one decimal below 100 ("1.2"), whole above ("412"). */
+export const gb = (bytes) => {
+  const n = bytes / 2 ** 30
+  return n < 100 ? n.toFixed(1) : String(Math.round(n))
+}
+
+/** Seconds of uptime as "41 d 6 h", "6 h 12 m" or "12 min". */
+export function uptime(seconds) {
+  const m = Math.floor(seconds / 60)
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h} h ${m % 60} m`
+  return `${Math.floor(h / 24)} d ${h % 24} h`
+}
+
+/**
+ * One event as the log shows it: { kind (for its square), filter, title, detail }.
+ * woke.by is a route name (an app's request) or a tailnet login (the UI's
+ * Wake); empty when gateway didn't send the wake. Exported for tests.
+ */
+export function eventLine(e) {
+  if (e.type === 'jobs') {
+    return { kind: 'jobs', filter: 'jobs', title: `${e.count} Job${e.count === 1 ? '' : 's'} finished`, detail: e.stack }
+  }
+  if (e.type === 'woke') {
+    const by = !e.by ? 'not by gateway: power button or another machine' : e.by.includes('@') ? `Wake from ${who(e.by)}` : `${e.by} request`
+    return { kind: 'up', filter: 'compute', title: 'compute woke', detail: e.seconds ? `${by} · up in ${e.seconds.toFixed(1)} s` : by }
+  }
+  return { kind: 'asleep', filter: 'compute', title: 'compute suspended', detail: e.reason === 'idle' ? 'idle' : 'Suspend button or power' }
+}
+
+// ---- Marks: the homelab design's identity and Home ----
 
 const C = { on: '#39E75F', idle: '#C9A400', bad: '#FF5A4F', text: '#F2F2F2', dim: '#3A3A3A', line: '#4A4A4A' }
 
@@ -177,6 +214,14 @@ export function mountUi(container, options) {
   const errorElement = $('#action-error')
 
   let status = null // the last GET /status, or null if gateway didn't answer
+  // compute's hardware and disk from hostd's GET /health, kept while compute
+  // sleeps: { at, info }. localStorage is a convenience; it may be empty.
+  let computeInfo = null
+  try {
+    computeInfo = JSON.parse(localStorage.getItem(COMPUTE_KEY))
+  } catch {}
+  let activityFilter = 'all' // 'all' | 'compute' | 'jobs'
+  let showYesterday = false
   let pending = null // 'wake' | 'suspend' while one is settling
   let fastUntil = 0
   let pollInFlight = false
@@ -231,15 +276,19 @@ export function mountUi(container, options) {
       why = 'usually under 10 s'
     } else if (state === 'awake') {
       word = pending === 'suspend' ? 'suspending…' : 'awake'
-      why = status.woken_by ? `woken by ${who(status.woken_by)} · ${duration(now - new Date(status.since))} ago` : `up ${duration(now - new Date(status.since))}`
+      why = status.woken_by
+        ? `${eventLine({ type: 'woke', by: status.woken_by }).detail} · ${duration(now - new Date(status.since))} ago`
+        : `up ${duration(now - new Date(status.since))}`
       if (status.sleeps_at) {
         const left = new Date(status.sleeps_at) - now
         timer = left > MINUTE ? `sleeps in ${duration(left)}` : 'sleeps any moment'
       } else timer = status.suspend ? 'stays on until you suspend it' : 'auto-suspend is off'
     } else {
       word = 'asleep'
-      why = `since ${clock(new Date(status.since))}`
-      if (status.wake && status.routes?.some((r) => r.wake)) timer = 'opening an app wakes it'
+      const last = [...(status.events ?? [])].reverse().find((e) => e.type === 'suspended')
+      why = `suspended ${clock(new Date(status.since))}${last?.reason === 'idle' ? ', idle' : ''}`
+      if (status.wake && status.routes?.some((r) => r.wake))
+        timer = `opening an app wakes it${status.last_wake_seconds ? ` in ~${Math.round(status.last_wake_seconds)} s` : ''}`
     }
     const kind = state === 'awake' ? 'up' : state === 'asleep' || state === 'waking' ? 'asleep' : 'unknown'
     const busy = pending !== null || state === 'waking' || (pollInFlight && !s.known)
@@ -278,7 +327,26 @@ export function mountUi(container, options) {
       </a>`
   }
 
-  const home = (s) => hero(s) + `<div class="tiles">${appsTile(s)}</div>`
+  const meter = (used, total, label) =>
+    `<span class="meter" role="img" aria-label="${label}"><span style="width:${Math.min(100, (used / total) * 100).toFixed(1)}%"></span></span>`
+
+  // hub's memory, from gateway's GET /status.
+  const hubMemory = () => {
+    const h = status?.hub
+    return h?.mem_total ? { used: h.mem_total - h.mem_available, total: h.mem_total } : null
+  }
+
+  const hubTile = () => {
+    const mem = hubMemory()
+    return `
+      <a class="panel tile" href="#/system">
+        <span class="tile-head"><span>${icon('system', 16)}hub</span></span>
+        ${mem ? `<span><span class="tile-big mono">${gb(mem.used)}</span><span class="meta"> of ${gb(mem.total)} GB</span></span>${meter(mem.used, mem.total, `memory: ${gb(mem.used)} of ${gb(mem.total)} GB used`)}` : ''}
+        <span class="meta">${status?.hub?.uptime_seconds ? `up ${uptime(status.hub.uptime_seconds)}` : status ? 'always on' : 'not answering'}</span>
+      </a>`
+  }
+
+  const home = (s) => hero(s) + `<div class="tiles">${hubTile()}${appsTile(s)}</div>`
 
   const appRow = (a) => `
     <li><a class="row" href="#/apps/${encodeURIComponent(a.name)}">
@@ -333,41 +401,64 @@ export function mountUi(container, options) {
       .join('')}</div></div>`
   }
 
+  const logRow = (x) => `
+    <li><time class="mono meta" datetime="${x.e.at}">${clock(x.at)}</time>${square(x.kind)}<span class="row-main"><span>${escapeHtml(x.title)}</span>${x.detail ? `<span class="meta">${escapeHtml(x.detail)}</span>` : ''}</span></li>`
+
   const activity = (s) => {
     const evs = status?.events ?? []
     const today = startOfDay(s.now)
     const yesterday = new Date(today - DAY)
-    const wakes = evs.filter((e) => new Date(e.at) >= today && e.type === 'woke').length
-    const log = [...evs].reverse()
+    const todays = evs.filter((e) => new Date(e.at) >= today)
+    const count = (type) => todays.filter((e) => e.type === type).length
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+    const lines = [...evs]
+      .reverse()
+      .map((e) => ({ e, at: new Date(e.at), ...eventLine(e) }))
+      .filter((x) => activityFilter === 'all' || x.filter === activityFilter)
+    const todayLines = lines.filter((x) => x.at >= today)
+    const olderLines = lines.filter((x) => x.at < today)
     return `
       <h1 class="page-title">Activity</h1>
       <section class="days">
         ${dayBar('Today', today, s.now, s)}
         ${dayBar('Yesterday', yesterday, today, s)}
         <div class="axis mono" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-        <p class="mono meta">${s.known ? `awake ${duration(awakeToday(evs, s.awake, status.since, s.now))} today · ${wakes} wake${wakes === 1 ? '' : 's'}` : ''}</p>
+        <p class="mono meta">${s.known ? `awake ${duration(awakeToday(evs, s.awake, status.since, s.now))} today · ${plural(count('woke'), 'wake')} · ${plural(count('suspended'), 'suspend')}` : ''}</p>
       </section>
-      <ol class="list log">${
-        log.length
-          ? log
-              .map((e) => {
-                const at = new Date(e.at)
-                return `<li><time class="mono meta" datetime="${e.at}">${at >= today ? '' : 'yest. '}${clock(at)}</time>${square(e.type === 'woke' ? 'up' : 'asleep')}<span>compute ${e.type === 'woke' ? 'woke' : 'suspended'}</span></li>`
-              })
-              .join('')
-          : `<li class="meta">${s.known ? 'Nothing in the last two days' : '—'}</li>`
-      }</ol>`
+      <div class="filters" role="group" aria-label="Show">${[
+        ['all', 'All'],
+        ['compute', 'compute'],
+        ['jobs', 'Jobs'],
+      ]
+        .map(([f, label]) => `<button type="button" class="filter" data-filter="${f}" aria-pressed="${f === activityFilter}">${label}</button>`)
+        .join('')}</div>
+      <ol class="list log" aria-label="Today">${
+        todayLines.length ? todayLines.map(logRow).join('') : `<li class="meta">${s.known ? 'Nothing yet today' : '—'}</li>`
+      }</ol>
+      ${
+        !olderLines.length ? ''
+        : showYesterday ? `<h2>Yesterday</h2><ol class="list log" aria-label="Yesterday">${olderLines.map(logRow).join('')}</ol>`
+        : `<button type="button" class="btn btn-line" data-yesterday>Show yesterday</button>`
+      }`
   }
 
   const system = (s) => {
     const kind = s.state === 'awake' ? 'up' : s.state === 'unknown' ? 'unknown' : 'asleep'
+    const h = status?.hub
+    const mem = hubMemory()
+    const c = computeInfo?.info
+    const lastWake = [...(status?.events ?? [])].reverse().find((e) => e.type === 'woke')
+    const hardware = c && [c.cpu?.replace(/ with .*/, ''), c.mem_total && `${Math.round(c.mem_total / 2 ** 30)} GB`, c.os].filter(Boolean).join(' · ')
     return `
       <div class="title-row"><h1 class="page-title">System</h1><a class="icon-btn" href="#/settings" aria-label="Settings">${icon('gear')}</a></div>
       <section class="panel">
         <h2>hub</h2>
         <dl class="facts">
-          <dt>Role</dt><dd>always on · gateway: wakes compute, proxies the apps</dd>
-          <dt>gateway</dt><dd><span class="state state-${status ? 'up' : 'unknown'}">${square(status ? 'up' : 'unknown')}${status ? 'answering' : 'not answering'}</span></dd>
+          <dt>Role</dt><dd>always on · wakes compute, proxies the apps</dd>
+          ${h?.model ? `<dt>Hardware</dt><dd>${escapeHtml(h.model)}</dd>` : ''}
+          ${mem ? `<dt>Memory</dt><dd>${gb(mem.used)} of ${gb(mem.total)} GB used${meter(mem.used, mem.total, `memory: ${Math.round((mem.used / mem.total) * 100)}% used`)}</dd>` : ''}
+          ${h?.uptime_seconds ? `<dt>Up</dt><dd>${uptime(h.uptime_seconds)}</dd>` : ''}
+          <dt>gateway</dt><dd><span class="state state-${status ? 'up' : 'unknown'}">${square(status ? 'up' : 'unknown')}${status ? `answering${status.gateway_since ? ` · up ${uptime((s.now - new Date(status.gateway_since)) / 1000)}` : ''}` : 'not answering'}</span></dd>
         </dl>
       </section>
       <section class="panel">
@@ -375,10 +466,12 @@ export function mountUi(container, options) {
         <dl class="facts">
           <dt>State</dt><dd><span class="state state-${kind}">${square(kind)}${s.state}</span></dd>
           ${s.known ? `<dt>Since</dt><dd>${clock(new Date(status.since))} · ${duration(s.now - new Date(status.since))}</dd>` : ''}
-          ${status?.woken_by ? `<dt>Woken by</dt><dd>${escapeHtml(who(status.woken_by))}</dd>` : ''}
-          ${status?.last_wake_seconds ? `<dt>Last wake</dt><dd>up in ${status.last_wake_seconds.toFixed(1)} s</dd>` : ''}
+          ${lastWake ? `<dt>Last wake</dt><dd>${clock(new Date(lastWake.at))} · ${escapeHtml(eventLine(lastWake).detail)}</dd>` : ''}
+          ${hardware ? `<dt>Hardware</dt><dd>${escapeHtml(hardware)}</dd>` : ''}
+          ${c?.disk ? `<dt>Disk</dt><dd>${gb(c.disk.used)} of ${gb(c.disk.total)} GB used${meter(c.disk.used, c.disk.total, `disk: ${Math.round((c.disk.used / c.disk.total) * 100)}% used`)}</dd>` : ''}
           <dt>Apps</dt><dd>${s.apps.length}</dd>
         </dl>
+        ${c && s.state !== 'awake' ? `<p class="meta">Hardware and disk as of ${clock(new Date(computeInfo.at))}, when compute was last awake.</p>` : ''}
       </section>`
   }
 
@@ -436,12 +529,26 @@ export function mountUi(container, options) {
       status = null
     }
     pollInFlight = false
+    if (status?.awake && (!computeInfo || Date.now() - computeInfo.at > COMPUTE_REFRESH_MS)) void refreshCompute()
     // A pending action is done once the state it asked for shows up.
     if ((pending === 'wake' && status?.awake) || (pending === 'suspend' && status?.awake === false) || Date.now() > fastUntil) {
       pending = null
     }
     render()
     schedule()
+  }
+
+  // compute's hardware and disk, from hostd. Only while awake: hostd sleeps with it.
+  const refreshCompute = async () => {
+    try {
+      const response = await fetchWithTimeout(`${hostdBaseUrl}/health`)
+      if (!response.ok) return
+      computeInfo = { at: Date.now(), info: await response.json() }
+      try {
+        localStorage.setItem(COMPUTE_KEY, JSON.stringify(computeInfo))
+      } catch {}
+      render()
+    } catch {}
   }
 
   const act = async (kind, request) => {
@@ -465,6 +572,15 @@ export function mountUi(container, options) {
 
   // Views are re-rendered, so listen on the container.
   const onClick = (event) => {
+    const filter = event.target.closest('[data-filter]')
+    if (filter) {
+      activityFilter = filter.dataset.filter
+      return render()
+    }
+    if (event.target.closest('[data-yesterday]')) {
+      showYesterday = true
+      return render()
+    }
     const button = event.target.closest('[data-act]')
     if (!button || button.disabled) return
     // Suspend lives on hostd, Wake on gateway (compute can't wake itself).

@@ -52,3 +52,24 @@ test('a stack is busy only while compute is awake and it has Jobs pending', () =
   assert.deepEqual(busyStacks(status, false), [])
   assert.deepEqual(busyStacks({}, true), [])
 })
+
+test('event lines say who woke compute and why it slept', async () => {
+  const { eventLine, uptime, gb } = await import('./app.js')
+  assert.equal(eventLine({ type: 'woke', by: 'immich', seconds: 6.8 }).detail, 'immich request · up in 6.8 s')
+  assert.equal(eventLine({ type: 'woke', by: 'nik@github' }).detail, 'Wake from nik')
+  assert.match(eventLine({ type: 'woke' }).detail, /not by gateway/)
+  assert.equal(eventLine({ type: 'suspended', reason: 'idle' }).detail, 'idle')
+  assert.equal(eventLine({ type: 'jobs', stack: 'immich', count: 12 }).title, '12 Jobs finished')
+  assert.equal(uptime(41 * 86400 + 6 * 3600), '41 d 6 h')
+  assert.equal(gb(1.2 * 2 ** 30), '1.2')
+  assert.equal(gb(412 * 2 ** 30), '412')
+})
+
+test('jobs events do not break awake spans', () => {
+  const events = [
+    { at: at(10).toISOString(), type: 'woke' },
+    { at: at(10, 30).toISOString(), type: 'jobs', stack: 'x', count: 3 },
+    { at: at(11).toISOString(), type: 'suspended' },
+  ]
+  assert.equal(awakeToday(events, false, at(11).toISOString(), at(12)), H)
+})
