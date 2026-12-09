@@ -28,12 +28,16 @@
   color: var(--ground);
 }
 
-/* No min-height: 100vh is taller than a phone's visible area. html carries
-   the background instead. */
+/* The page is exactly the visible area unless its content is longer: 100vh
+   and 100dvh count the system bars on Android (viewport-fit=cover), which
+   left a short page scrollable. html carries the background. */
 html {
+  height: 100%;
   background: var(--ground);
+  overscroll-behavior-y: none;
 }
 body {
+  height: 100%;
   margin: 0;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -43,7 +47,7 @@ body {
   max-width: 480px;
   margin: 0 auto;
   padding: max(16px, env(safe-area-inset-top)) 16px 0;
-  min-height: 100dvh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   gap: 20px;
