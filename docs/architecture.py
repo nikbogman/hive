@@ -31,7 +31,6 @@ MARKS = {
     "compute": '<rect x="5" y="5" width="14" height="14"/><rect x="10" y="10" width="4" height="4" fill="{c}"/>'
                '<path d="M9 2v1M15 2v1M9 21v1M15 21v1M2 9h1M2 15h1M21 9h1M21 15h1"/>',
     "waker": '<path d="M2 20h20"/><path d="M6 20a6 6 0 0 1 12 0"/><path d="M12 3v7M9 6l3-3 3 3"/>',
-    "agent": '<rect x="5" y="8" width="14" height="12"/><path d="M12 3v5M9.5 13v2M14.5 13v2M2 12v4M22 12v4"/>',
     "phone": '<rect x="7" y="2" width="10" height="20"/><path d="M11 18h2"/>',
 }
 
@@ -64,7 +63,7 @@ LOGOS = json.load(open(os.path.join(os.path.dirname(__file__), "architecture-log
 
 # Brand colours from Simple Icons; GitHub's near-black is swapped for white on this dark ground.
 BRAND = {"cloudflare": "#F38020", "cloudflarepages": "#F38020", "cloudflareworkers": "#F38020", "go": "#00ADD8",
-         "homeassistant": "#18BCF2", "claude": "#D97757", "ubuntu": "#E95420", "docker": "#2496ED",
+         "ubuntu": "#E95420", "docker": "#2496ED",
          "grafana": "#F46800", "github": "#F2F2F2"}
 
 
@@ -126,9 +125,8 @@ add(f'<path d="M{lx} {ly}h40" stroke="{GREEN}" stroke-width="2" marker-end="url(
 add(f'<path d="M{lx + 175} {ly}h40" stroke="{YELLOW}" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#y)"/>'); text(lx + 227, ly + 4, "waits for compute", MUTED, 12)
 add(f'<path d="M{lx + 350} {ly}h40" stroke="{MUTED}" stroke-width="2" marker-end="url(#m)"/>'); text(lx + 402, ly + 4, "connection", MUTED, 12)
 ly += 30
-rect(lx, ly - 8, 40, 16, ZONE, DIM, r=3, dash="4 3"); text(lx + 52, ly + 4, "planned", MUTED, 12)
-cross(lx + 190, ly - 6, 10); text(lx + 227, ly + 4, "blocked", MUTED, 12)
-square(lx + 350, ly - 5, "awake"); square(lx + 366, ly - 5, "asleep"); text(lx + 402, ly + 4, "awake / asleep", MUTED, 12)
+cross(lx + 15, ly - 6, 10); text(lx + 52, ly + 4, "blocked", MUTED, 12)
+square(lx + 175, ly - 5, "awake"); square(lx + 191, ly - 5, "asleep"); text(lx + 227, ly + 4, "awake / asleep", MUTED, 12)
 
 
 def group(x, y, w, h, title, tech=()):
@@ -162,8 +160,7 @@ mark("hub", 326, 400, 28)
 text(364, 421, "hub", TEXT, 16, 600)
 status(970, 421, "awake", "always on")
 card(330, 440, 230, 116, "gateway", mk="waker", lines=[(f"waker.{TN}.ts.net", True), ("/wake  /status  /settings", True), ("Wake-on-LAN, proxy", False)], tech=["go"])
-card(580, 440, 200, 116, "Home Assistant", lines=[(f"hub.{TN}.ts.net", True), ("via tailscale serve", False)], tech=["homeassistant"])
-card(800, 440, 170, 116, "agent", mk="agent", dash="5 4", lines=[("phase 3", False), ("sandboxed", False), ("Claude Code", False)], tech=["claude"])
+text(600, 503, "also hosts apps from deploys", MUTED, 13)
 
 rect(310, 620, 680, 270, PANEL)
 mark("compute", 326, 628, 28)

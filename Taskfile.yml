@@ -1,4 +1,5 @@
-# Converges hub (gateway) and compute (hostd, Docker, HDD spindown, network, stack firewall, stack sync setup) over plain ssh.
+# Converges hub (`task hub`: hostname, packages, zram) and compute (hostd, Docker, HDD spindown, network, stack firewall, stack sync setup) over plain ssh.
+# gateway is deployed on its own, from a release tag (`task gateway`); `task hub` doesn't call it.
 # `task ui` deploys the UI to Cloudflare Pages; it isn't part of `task`.
 # Every run re-ships both binaries and restarts both services -- no diffing.
 # See DEPLOY.md.
@@ -28,8 +29,19 @@ tasks:
       - task: gateway
       - task: hostd
 
+  hub:
+    desc: Converge hub's base system (hostname, timezone, packages, tailscaled, zram; deployments/hub). gateway and the apps are separate
+    cmds:
+      - ssh {{.HUB}} 'rm -rf /tmp/hub-setup'
+      - scp -q -r deployments/hub {{.HUB}}:/tmp/hub-setup
+      - task: _root
+        vars:
+          DEVICE: HUB
+          CMD: sh /tmp/hub-setup/setup.sh
+      - ssh {{.HUB}} 'rm -rf /tmp/hub-setup'
+
   tailscale:
-    desc: Install Tailscale and join the tailnet on compute (needs TAILSCALE_AUTH_KEY on first join). hub runs none; gateway is its tsnet node
+    desc: Install Tailscale and join the tailnet on compute (needs TAILSCALE_AUTH_KEY on first join). On hub, run tailscale up by hand once
     cmds:
       - task: _root
         vars:
@@ -167,7 +179,7 @@ tasks:
           # armhf is armv6; arm64 (the TV box) maps straight through (GOARM is ignored there).
           GOENV: GOARCH=$(ssh {{.HUB}} dpkg --print-architecture | sed 's/^armhf$/arm/') GOARM=6
           DESC: gateway -- Wake-on-LAN for compute, and wake-on-request proxy to its stacks
-          # No tailscaled on hub: gateway is its own tsnet node, waker.<tailnet>.ts.net
+          # Not hub's tailscaled: gateway is its own tsnet node, waker.<tailnet>.ts.net
           # (/wake, /settings), plus one per hostname route (<name>.<tailnet>.ts.net).
           # TS_AUTHKEY is only read when a node joins for the first time. GATEWAY_PORT is
           # loopback only, for /wake from a shell on hub.

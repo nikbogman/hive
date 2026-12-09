@@ -1,0 +1,5 @@
+# /etc/default/zramswap on hub (zram-tools), shipped by `task hub`.
+ALGO=zstd
+PERCENT=50
+SIZE=512
+PRIORITY=100

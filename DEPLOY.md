@@ -52,6 +52,7 @@ Service-specific variables are documented in
 ```sh
 task                # Docker + HDD spindown + network + stacks + firewall + gateway + hostd
 task stacks         # sops/age/keys/deploys clone on compute; encrypt stack secrets (see below)
+task hub            # hub's base system: hostname, timezone, packages, zram, tailscaled (not part of `task`)
 task gateway        # just gateway, on hub (routes generated from STACKS_DIR)
 task firewall       # just the gated-stack firewall, on compute
 task network        # just compute's netplan config; auto-rolls back after 2 min if compute drops off
@@ -66,6 +67,28 @@ task --list
 
 Every run re-ships and restarts each service it targets: there is no change
 detection.
+
+### hub's base system (`task hub`)
+
+Idempotent; prints `changed` or `ok` per step ([`deployments/hub`](deployments/hub/README.md)).
+It sets the hostname and `/etc/hosts`, timezone, installs podman, zram-tools,
+rsync, curl and Tailscale, configures zram, and turns `podman-auto-update.timer`
+off (homelab pins images). It stops with a message if hub's Tailscale isn't
+logged in: run `tailscale up --auth-key=<key>` on hub once. It never touches
+gateway or the apps on hub, so run `task gateway` separately, from a clean
+release tag (anything else pins the binary; see Releases).
+
+hub's apps (Home Assistant) aren't homelab's concern: their config and apply
+script are in deploys' `hub/` folder.
+
+### Rebuilding hub after a reflash
+
+1. Flash Armbian as in the tvbox repo's `reflash.md`, reserve 192.168.0.17 in the router, and put your ssh key in root's `authorized_keys`.
+2. On hub, once: `tailscale up --auth-key=<key>` (install Tailscale first if `task hub` hasn't: it does that, then stops at the login).
+3. `task hub`, then `tailscale up` if it stopped, then `task hub` again.
+4. Check out the latest release tag, then `task gateway`. gateway's tsnet state in `/var/lib/gateway/tsnet` is gone, so `waker` and each hostname route rejoin as new devices; remove the stale ones from the tailnet.
+5. Apps: in deploys, `hub/apply.sh homeassistant`, then `hub/homeassistant/authorize-key.sh` (compute awake).
+6. Restore Home Assistant from its latest backup on compute's HDD (`/mnt/hdd/backups/ha`); see deploys' README.
 
 ### Stack sync setup (`task stacks`)
 

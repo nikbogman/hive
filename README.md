@@ -31,18 +31,18 @@ My home server, which sleeps until an app or a job needs it and deploys my apps 
 
 ## How it works
 
-![Architecture: a phone or laptop on the tailnet loads the homelab UI from Cloudflare Pages and calls waker (gateway on hub: /wake, /status, /settings) and hostd on compute (/suspend, /health). hub also runs Home Assistant and, planned for phase 3, the agent. gateway wakes compute with Wake-on-LAN and proxies to its app stacks (immich, db) behind a stack firewall that accepts stack ports only from hub. gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute (e.g. unreel) claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
+![Architecture: a phone or laptop on the tailnet loads the homelab UI from Cloudflare Pages and calls waker (gateway on hub: /wake, /status, /settings) and hostd on compute (/suspend, /health). gateway wakes compute with Wake-on-LAN and proxies to its app stacks (immich, db) behind a stack firewall that accepts stack ports only from hub. gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute (e.g. unreel) claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
 
 Two machines, named for their jobs: hub is always on and wakes the other, compute does the heavy work. Services are named for what they do:
 
 | Machine | Hardware | Role |
 |---|---|---|
 | **compute** | Ryzen 3 3250U, 8GB RAM, Ubuntu Server, Ethernet | The server. Runs the stacks. Suspended until needed. |
-| **hub** | H96 Max TV box, Armbian, Ethernet | Always on, low power. Runs gateway and Home Assistant. On the same LAN as compute, so its Wake-on-LAN broadcast lands. |
+| **hub** | H96 Max TV box, Armbian, Ethernet | Always on, low power. Runs gateway, and also hosts apps from [deploys](https://github.com/nikbogman/deploys). On the same LAN as compute, so its Wake-on-LAN broadcast lands. |
 
 ### gateway
 
-A Go service on hub, and its whole tailnet presence: no tailscaled, just in-process tsnet nodes. One, `waker`, serves the UI's `/wake`, `/settings` and `/status`; each app gets its own.
+A Go service on hub whose tailnet presence is in-process tsnet nodes, separate from hub's own tailscaled. One, `waker`, serves the UI's `/wake`, `/settings` and `/status`; each app gets its own.
 
 1. **Wake.** A request to an app while compute sleeps sends one magic packet and holds the request until the app's port answers on the LAN.
 2. **Proxy.** Then it reverse-proxies, with the caller's tailnet identity checked.
@@ -83,6 +83,7 @@ Notes for me, or an AI agent, to set it up again. Everything goes through [Task]
 
 ```sh
 cp .env.example .env    # hosts, MAC address, tailnet URLs, Grafana token
+task hub                # hub's base system: packages, zram, tailscaled (gateway is `task gateway`)
 task                    # converge both machines: Docker, HDD spindown, network,
                         # stack sync setup, firewall, gateway, hostd
 task ui                 # the UI, to Cloudflare Pages
@@ -110,9 +111,9 @@ After that, day to day:
 
 ## Planned
 
-**Phase 3: the agent and the rest of the UI.** A sandboxed agent container (Claude Code) joins hub. The UI then gains what needs new data from gateway: hub and agent tiles on Home (a new `/status` payload), an Agent tab with a Stop button, failed deploys, and per-app settings you can change from the UI instead of in `x-route`.
+**The rest of the UI.** What needs new data from gateway: a hub tile on Home (memory, load; a new `/status` payload), failed deploys, and per-app settings you can change from the UI instead of in `x-route`.
 
-Phases 1 (gateway moves to the hub TV box) and 2 (the homelab renames and redesigned UI) are done.
+Phases 1 (gateway moves to the hub TV box), 2 (the homelab renames and redesigned UI) and 3 (hub converged like compute, with `task hub`) are done.
 
 ## Notes
 

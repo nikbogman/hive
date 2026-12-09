@@ -109,7 +109,7 @@ and puts `gateway.prev` back; that release isn't installed again.
 
 `task gateway` ships the routes file, cross-compiles for hub's architecture, and
 ships the binary, a systemd unit and its rollback unit (the device never runs a
-Go toolchain). hub runs no tailscaled: at startup gateway brings up its
+Go toolchain). It doesn't use hub's tailscaled: at startup gateway brings up its
 own tsnet node (`$GATEWAY_HOSTNAME`) and one per hostname route, all under
 `$GATEWAY_TSNET_DIR`. Funnel must be enabled in the tailnet policy for public
 routes. See

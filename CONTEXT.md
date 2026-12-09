@@ -9,7 +9,7 @@ Domain glossary for this monorepo: the services and UI that let the user wake, m
 Machines go by their homelab names everywhere — docs, config, env vars, hostnames. Services are named for what they do.
 
 **hub**:
-Always-on device (an H96 Max TV box, Armbian, Ethernet) that runs gateway and Home Assistant. Runs no tailscaled: gateway's own tsnet node, **waker**, is its tailnet presence. On the LAN because the magic packet is a broadcast. In the workload path only for gateway's routes; other Stacks skip it. Called scout until 2026-12-09, and raspberry (a Pi Zero) until 2026-11-27.
+Always-on device (an H96 Max TV box, Armbian, Ethernet) that runs gateway, and also hosts apps from the deploys repo that aren't homelab's concern. Runs its own tailscaled (the `hub` node, for those apps' `tailscale serve`); gateway's tsnet nodes, **waker** among them, are separate devices. On the LAN because the magic packet is a broadcast. In the workload path only for gateway's routes; other Stacks skip it. Called scout until 2026-12-09, and raspberry (a Pi Zero) until 2026-11-27.
 _Avoid_: scout, raspberry, Pi
 
 **compute**:

@@ -8,7 +8,7 @@ and actions; every state also has a shape and a word (filled = up, hollow =
 asleep, dashed = Jobs pending), so it never relies on colour alone. Logo: a
 house with a status light, lit while compute is awake. Design:
 [homelab](https://claude.ai/artifact/96bS5R5gymbBVo1EQiVYmS), section
-"Final v2"; its source is in [`designs/`](../designs). The Agent tab and the hub and agent tiles come with phase 3 (see the root README).
+"Final v2"; its source is in [`designs/`](../designs). A hub tile and per-app settings are planned (see the root README).
 
 Plain static files — HTML, one ES module, one stylesheet. No framework, no
 bundler, no build step.
@@ -27,9 +27,8 @@ Hash routes, one bottom tab bar:
 | `#/activity` | Today and yesterday as bars, then every wake and suspend of the last two days. |
 | `#/system` | hub and compute; a gear opens `#/settings`, the auto-wake and auto-suspend switches. |
 
-Phase 2 adds hub and agent tiles on Home, an Agent tab and per-app settings
-you can change here; they need new data from gateway (see the root
-[README](../README.md#planned)).
+Planned: a hub tile on Home and per-app settings you can change here; they
+need new data from gateway (see the root [README](../README.md#planned)).
 
 ## Behavior
 

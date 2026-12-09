@@ -38,6 +38,7 @@ WSL can't resolve tailnet names. Use LAN IPs: hub `192.168.0.17`, compute `192.1
 | What changed | How it ships |
 |---|---|
 | Go code in gateway, hostd or runner | Push `main`, wait for CI (`gh run watch <id> --exit-status`), then tag `vX.Y.Z` and push the tag. gateway and hostd update themselves; runner ships as the `runner-linux-amd64` release asset. |
+| hub's base system (`deployments/hub`: packages, zram, tailscaled) | `task --dry hub`, then `task hub`; it prints changed/ok per step and never touches gateway or apps. If it stops at tailscale, run `tailscale up --auth-key=...` on hub once. Apps on hub (Home Assistant) are in the deploys repo: `hub/apply.sh <app>` there. |
 | gateway's env or unit (`Taskfile.yml` `ENV:`) | A Deploy: check out the release tag clean, then `task --dry gateway`, then `task gateway`. A build that isn't a clean tag pins the binary and stops self-update. |
 | Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; hostd syncs it while compute is awake. |
 | homelab-jobs | `npx wrangler deploy` in `deployments/homelab-jobs` (tests: `npx vitest run`, `npx tsc -p .`). |

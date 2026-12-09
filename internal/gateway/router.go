@@ -139,7 +139,7 @@ func NewRouter(hostdURL, mac string, sender Sender, logger EventLogger) *Router 
 }
 
 // SetHTTPClient sets the client for hostd calls: gateway's tsnet node's,
-// since hub runs no tailscaled to route 100.x addresses.
+// since hub's own tailscaled isn't what gateway's calls go through.
 func (g *Router) SetHTTPClient(c *http.Client) { g.client = c }
 
 // touch pushes the idle deadline to now+idle, never pulls it in: a short-idle
