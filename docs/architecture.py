@@ -1,140 +1,163 @@
-# Generates docs/architecture.svg. Usage: python docs/architecture.py docs/architecture-icons.json docs/architecture.svg
-import json, sys
+# Generates docs/architecture.svg. Usage: python docs/architecture.py docs/architecture.svg
+# Theme: the homelab "status board" (designs/F-Identity.dc.html): near-black, signal colours only for state and paths.
+import sys
 
-I = json.load(open(sys.argv[1]))
-W, H = 1320, 850
-BG, CARD, LINE, MUTED, TEXT, HONEY, FRAME = "#15120D", "#221C15", "#3E3527", "#A89B84", "#EFE7D8", "#EBA53A", "#6E6352"
-CHIP, CHIPLINE, CHIPTEXT = "#2C251B", "#4A3E2C", "#CFC3AE"
-MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+W, H = 1320, 940
+BG, ZONE, PANEL, LINE = "#0A0A0A", "#0F0F0F", "#141414", "#2A2A2A"
+TEXT, MUTED, DIM = "#F2F2F2", "#A6A6A6", "#6B6B6B"
+GREEN, YELLOW, RED = "#39E75F", "#C9A400", "#FF5A4F"
+SANS = "Archivo, system-ui, -apple-system, 'Segoe UI', sans-serif"
+MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, Menlo, monospace"
 out = []
 add = out.append
+TN = "&lt;tailnet&gt;"
 
 
-def icon(name, x, y, color, size=24):
-    add(f'<g transform="translate({x} {y}) scale({size / 24})"><path fill="{color}" d="{I[name]}"/></g>')
+def text(x, y, s, fill=TEXT, size=13, weight=400, mono=False, anchor="start"):
+    fam = f' font-family="{MONO}"' if mono else ""
+    add(f'<text x="{x}" y="{y}" fill="{fill}" font-size="{size}" font-weight="{weight}"{fam} text-anchor="{anchor}">{s}</text>')
 
 
-def chip_w(t):
-    return len(t) * 7.2 + 18
+def rect(x, y, w, h, fill, stroke=LINE, r=10, dash=None, sw=1):
+    d = f' stroke-dasharray="{dash}"' if dash else ""
+    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
 
 
-def chip(x, y, t, accent=None):
-    w = chip_w(t)
-    add(f'<rect x="{x}" y="{y}" width="{w:.0f}" height="24" rx="6" fill="{CHIP}" stroke="{accent or CHIPLINE}" stroke-width="1"/>')
-    add(f'<text x="{x + 9}" y="{y + 16}" fill="{CHIPTEXT}" font-size="12" font-family="{MONO}">{t}</text>')
-    return w
+# Single-stroke marks from the design, on a 24 grid.
+MARKS = {
+    "hub": '<rect x="8" y="8" width="8" height="8" fill="{c}"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    "compute": '<rect x="5" y="5" width="14" height="14"/><rect x="10" y="10" width="4" height="4" fill="{c}"/>'
+               '<path d="M9 2v1M15 2v1M9 21v1M15 21v1M2 9h1M2 15h1M21 9h1M21 15h1"/>',
+    "waker": '<path d="M2 20h20"/><path d="M6 20a6 6 0 0 1 12 0"/><path d="M12 3v7M9 6l3-3 3 3"/>',
+    "agent": '<rect x="5" y="8" width="14" height="12"/><path d="M12 3v5M9.5 13v2M14.5 13v2M2 12v4M22 12v4"/>',
+    "phone": '<rect x="7" y="2" width="10" height="20"/><path d="M11 18h2"/>',
+}
 
 
-def chips(x, y, w, items, gap=8):
-    cx, cy = x, y
-    for t in items:
-        cw = chip_w(t)
-        if cx > x and cx + cw > x + w:
-            cx, cy = x, cy + 32
-        chip(cx, cy, t)
-        cx += cw + gap
+def mark(kind, x, y, size=28, color=TEXT):
+    body = MARKS[kind].replace("{c}", color)
+    add(f'<g transform="translate({x} {y}) scale({size / 24:.3f})" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="square">{body}</g>')
 
 
-def card(x, y, w, h, title, sub=None, stroke=LINE, ic=None, mods=(), path=None):
-    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="{CARD}" stroke="{stroke}" stroke-width="1.5"/>')
+def square(x, y, kind, s=10):
+    """Status squares from the design: filled green = awake, hollow yellow = asleep."""
+    if kind == "awake":
+        add(f'<rect x="{x}" y="{y}" width="{s}" height="{s}" fill="{GREEN}"/>')
+    else:
+        add(f'<rect x="{x + 1}" y="{y + 1}" width="{s - 2}" height="{s - 2}" fill="none" stroke="{YELLOW}" stroke-width="2"/>')
+
+
+def status(xr, y, kind, label):
+    text(xr, y, label, MUTED, 13, anchor="end")
+    square(xr - len(label) * 6.3 - 18, y - 10, kind)
+
+
+def cross(x, y, s=10):
+    add(f'<path d="M{x} {y}l{s} {s}M{x + s} {y}l-{s} {s}" stroke="{RED}" stroke-width="2.4" fill="none"/>')
+
+
+def card(x, y, w, h, title, sub=None, mk=None, dash=None, lines=()):
+    rect(x, y, w, h, ZONE if dash else PANEL, DIM if dash else LINE, dash=dash)
     tx = x + 16
-    if ic:
-        ic(x + 16, y + 16)
+    if mk:
+        mark(mk, x + 14, y + 12, 26, DIM if dash else TEXT)
         tx = x + 50
-    add(f'<text x="{tx}" y="{y + 33}" fill="{TEXT}" font-size="16" font-weight="600">{title}</text>')
-    if path:
-        add(f'<text x="{x + w - 16}" y="{y + 33}" fill="{MUTED}" font-size="11" font-family="{MONO}" text-anchor="end">{path}</text>')
-    cy = y + 50
+    text(tx, y + 31, title, TEXT, 16, 600)
+    ty = y + 56
     if sub:
-        add(f'<text x="{x + 16}" y="{y + 60}" fill="{MUTED}" font-size="13">{sub}</text>')
-        cy = y + 72
-    if mods:
-        chips(x + 16, cy, w - 32, mods)
+        text(x + 16, ty, sub, MUTED, 13)
+        ty += 24
+    for s, mono in lines:
+        text(x + 16, ty, s, TEXT if mono else MUTED, 12, mono=mono)
+        ty += 20
 
 
-def frame(x, y, w, h, title, sub, stroke=FRAME, dash=True, ic=None, icw=32):
-    d = ' stroke-dasharray="8 6"' if dash else ""
-    add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="{stroke}" stroke-width="1.5"{d}/>')
-    tx = x + 18
-    if ic:
-        ic(x + 18, y + 14)
-        tx = x + 18 + icw
-    add(f'<text x="{tx}" y="{y + 31}" fill="{TEXT}" font-size="15" font-weight="600">{title}</text>')
-    add(f'<text x="{tx + len(title) * 9 + 14}" y="{y + 31}" fill="{MUTED}" font-size="13">{sub}</text>')
+def zone(x, y, w, h, title):
+    rect(x, y, w, h, ZONE, LINE, r=14)
+    text(x + 20, y + 28, title, TEXT, 15, 600)
 
 
-def edge(d, label=None, lx=0, ly=0, color=MUTED, dashed=False, anchor="start"):
-    m = "e" if color == HONEY else "a"
-    da = ' stroke-dasharray="6 6"' if dashed else ""
-    add(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="1.5"{da} marker-end="url(#{m})"/>')
+def edge(d, color=MUTED, dashed=False, label=None, lx=0, ly=0, anchor="start"):
+    m = {GREEN: "g", YELLOW: "y", MUTED: "m"}[color]
+    da = ' stroke-dasharray="7 5"' if dashed else ""
+    add(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="2"{da} marker-end="url(#{m})"/>')
     if label:
-        add(f'<text x="{lx}" y="{ly}" fill="{color}" font-size="12" text-anchor="{anchor}">{label}</text>')
+        text(lx, ly, label, color, 12, anchor=anchor)
 
 
-add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Inter, -apple-system, Segoe UI, Roboto, sans-serif">')
+add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{SANS}">')
+add('<title>homelab architecture</title>')
 add('<defs>' + ''.join(
-    f'<marker id="{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="{c}"/></marker>'
-    for i, c in (("a", MUTED), ("e", HONEY))) + '</defs>')
-add(f'<rect width="{W}" height="{H}" rx="24" fill="{BG}"/>')
+    f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="{c}"/></marker>'
+    for i, c in (("g", GREEN), ("y", YELLOW), ("m", MUTED))) + '</defs>')
+rect(0.5, 0.5, W - 1, H - 1, BG, LINE, r=20)
 
-phone = lambda x, y: add(f'<g transform="translate({x} {y})" fill="none" stroke="{HONEY}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18h3"/></g>')
-go = lambda x, y: icon("go", x - 2, y - 6, "#00ADD8", 28)
+# Title: house outline with a status light, then the name.
+add(f'<g transform="translate(40 26) scale(1.5)"><path d="M16 5L27 13.5V27H5V13.5Z" fill="none" stroke="{TEXT}" stroke-width="3"/>'
+    f'<rect x="17" y="15" width="7" height="7" fill="{GREEN}"/></g>')
+text(100, 66, "homelab", TEXT, 30, 700)
+text(244, 66, "architecture", MUTED, 17)
 
-# Left: you
-card(30, 300, 210, 90, "Phone or laptop", "on the tailnet", ic=phone)
+# Legend: every signal colour is paired with a line style and a label.
+lx, ly = 700, 44
+add(f'<path d="M{lx} {ly}h40" stroke="{GREEN}" stroke-width="2" marker-end="url(#g)"/>'); text(lx + 52, ly + 4, "request path", MUTED, 12)
+add(f'<path d="M{lx + 190} {ly}h40" stroke="{YELLOW}" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#y)"/>'); text(lx + 242, ly + 4, "waits for compute", MUTED, 12)
+add(f'<path d="M{lx + 420} {ly}h40" stroke="{MUTED}" stroke-width="2" marker-end="url(#m)"/>'); text(lx + 472, ly + 4, "connection", MUTED, 12)
+ly += 30
+rect(lx, ly - 8, 40, 16, ZONE, DIM, r=3, dash="4 3"); text(lx + 52, ly + 4, "planned", MUTED, 12)
+cross(lx + 190 + 15, ly - 6, 10); text(lx + 242, ly + 4, "blocked", MUTED, 12)
+square(lx + 420, ly - 5, "awake"); square(lx + 436, ly - 5, "asleep"); text(lx + 472, ly + 4, "awake / asleep", MUTED, 12)
 
-# Cloudflare
-frame(280, 24, 720, 200, "Cloudflare", "every connection to it starts at home", stroke="#F3802066")
-card(300, 64, 250, 140, "homelab UI", "the control page, on Pages", stroke="#F3802088", ic=lambda x, y: icon("pages", x, y, "#F38020"),
-     mods=["app.js", "status", "Wake", "Suspend"])
-card(570, 64, 410, 140, "homelab-jobs", "a Worker; holds the Jobs", stroke="#F3802088",
-     ic=lambda x, y: icon("cfw", x, y, "#F38020"), path="deployments/homelab-jobs",
-     mods=["HiveJobs: HTTP + RPC", "Jobs DO: SQLite", "alarm: leases", "WebSocket push"])
+# Left: the client.
+card(30, 420, 190, 84, "phone / laptop", "on the tailnet", mk="phone")
 
-# My apps, outside
-card(1040, 64, 250, 140, "my apps", "e.g. unreel, on Cloudflare",
-     mods=["@homelab/jobs", "enqueue", "get", "wait"])
+# Cloudflare.
+zone(280, 100, 1010, 190, "Cloudflare")
+text(1270, 128, "every connection to it starts at home", MUTED, 12, anchor="end")
+card(300, 140, 270, 130, "homelab UI", "control page, on Pages", lines=[("app.js", True)])
+card(610, 140, 340, 130, "homelab-jobs", "Worker + Durable Object (SQLite)", lines=[("holds the Jobs; never calls out", False), ("/pending  /claim  WebSocket", True)])
+card(1010, 140, 260, 130, "apps", "e.g. unreel, on Cloudflare", lines=[("@homelab/jobs", True)])
 
-# Home LAN
-frame(280, 264, 720, 560, "Home LAN", "one broadcast domain, for Wake-on-LAN")
-frame(300, 304, 680, 172, "hub", "TV box, Armbian · always on", stroke="#39E75F", dash=False,
-      ic=lambda x, y: add(f'<g transform="translate({x} {y})" fill="none" stroke="#39E75F" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="18" height="11" rx="2"/><path d="M6 20h10"/></g>'))
-card(320, 340, 600, 120, "gateway", stroke="#00ADD899", ic=go, path="internal/gateway",
-     mods=["router: wake + proxy", "jobs: homelab-jobs watch", "status", "settings", "auto-suspend", "self-update", "tsnet nodes"])
-frame(300, 526, 680, 274, "compute", "Ryzen, Ubuntu · sleeps until needed", stroke=HONEY, dash=False,
-      ic=lambda x, y: icon("amd", x - 4, y - 6, "#ED1C24", 30), icw=48)
-card(320, 568, 196, 212, "hostd", "outside Docker", stroke="#00ADD899", ic=go,
-     mods=["suspend", "health", "stack sync", "routes", "firewall ports", "self-update"])
-card(532, 568, 196, 212, "Stacks", "Docker Compose, sops", stroke="#2496ED99",
-     ic=lambda x, y: icon("docker", x, y, "#2496ED"),
-     mods=["immich", "db: Postgres", "db: Valkey"])
-# bee workers: bee feeds the worker process
-bx, by = 744, 568
-add(f'<rect x="{bx}" y="{by}" width="216" height="212" rx="12" fill="{CARD}" stroke="{HONEY}99" stroke-width="1.5"/>')
-go(bx + 16, by + 16)
-add(f'<text x="{bx + 50}" y="{by + 33}" fill="{TEXT}" font-size="16" font-weight="600">bee workers</text>')
-add(f'<text x="{bx + 16}" y="{by + 60}" fill="{MUTED}" font-size="13">Stacks that run Jobs</text>')
-chip(bx + 16, by + 76, "bee", HONEY + "99")
-add(f'<text x="{bx + 62}" y="{by + 92}" fill="{MUTED}" font-size="11" font-family="{MONO}">internal/worker</text>')
-edge(f"M{bx + 30} {by + 102} V {by + 132}", "JSON lines", bx + 40, by + 122)
-chip(bx + 16, by + 134, "worker process")
-add(f'<text x="{bx + 16}" y="{by + 184}" fill="{MUTED}" font-size="12">any language, e.g. unreel</text>')
+# Home LAN.
+zone(280, 350, 720, 550, "Home LAN")
+rect(300, 392, 680, 180, PANEL)
+mark("hub", 316, 400, 28)
+text(354, 421, "hub", TEXT, 16, 600)
+status(915, 421, "awake", "always on")
+card(320, 440, 230, 116, "gateway", mk="waker", lines=[(f"waker.{TN}.ts.net", True), ("/wake  /status  /settings", True), ("Wake-on-LAN, proxy", False)])
+card(590, 440, 200, 116, "Home Assistant", lines=[(f"hub.{TN}.ts.net", True), ("reached through gateway", False)])
+card(810, 440, 110, 116, "agent", mk="agent", dash="5 4", lines=[("phase 3", False), ("sandboxed", False), ("Claude Code", False)])
 
-# Right: outside services
-card(1040, 330, 250, 90, "GitHub", "deploys repo, releases", ic=lambda x, y: icon("github", x, y, TEXT))
-card(1040, 636, 250, 90, "Grafana Cloud", "Loki: events", ic=lambda x, y: icon("grafana", x, y, "#F46800"))
+rect(300, 620, 680, 260, PANEL)
+mark("compute", 316, 628, 28)
+text(354, 649, "compute", TEXT, 16, 600)
+status(915, 649, "asleep", "sleeps when idle")
+card(320, 676, 180, 180, "hostd", "outside Docker", lines=[("/suspend  /health", True), ("/routes", True), ("via tailscale serve", False)])
+card(520, 676, 230, 180, "Stacks", "Docker Compose, sops", lines=[(f"immich.{TN}.ts.net", True), ("db: Postgres, Valkey", False)])
+square(536, 805, "awake")
+text(554, 815, "firewall: from hub only", MUTED, 12)
+cross(536, 828, 10)
+text(554, 837, "any other host: blocked", MUTED, 12)
+card(770, 676, 190, 180, "runner stacks", "Stacks that run Jobs", lines=[("runner -- worker", True), ("e.g. unreel", False)])
 
-# Edges
-edge("M135 300 V 134 H 298", "loads", 143, 220)
-edge("M240 345 H 318", "wake, status", 248, 337)
-edge("M240 370 C 280 370, 290 676, 318 676", "suspend", 248, 470)
-edge("M1040 134 H 982", None)
-edge("M860 340 V 206", "WebSocket", 868, 246)
-edge("M950 566 V 206", "claim, done", 942, 516, anchor="end")
-edge("M354 460 V 566", "routes, suspend", 362, 502)
-edge("M500 460 V 524", "Wake-on-LAN", 508, 502, color=HONEY, dashed=True)
-edge("M690 460 V 566", "proxy", 698, 502)
-edge("M1000 375 H 1038", "pull", 1006, 367)
-edge("M1000 681 H 1038", "events", 1004, 673, dashed=True)
+# Outside.
+rect(1040, 350, 250, 550, ZONE, LINE, r=14)
+text(1060, 378, "Elsewhere", TEXT, 15, 600)
+card(1060, 440, 210, 116, "Grafana Cloud", "Loki: events")
+card(1060, 700, 210, 116, "GitHub", "deploys repo, releases")
+
+# Edges.
+edge("M125 420V205H298", MUTED, False, "loads the UI", 138, 320)
+edge("M222 480H318", GREEN, False, "tailnet", 232, 472)
+edge("M125 505V766H318", MUTED, False, "tailnet", 138, 758)
+edge("M550 498H588", GREEN)
+edge("M360 556V618", GREEN, False, "Wake-on-LAN", 370, 598)
+edge("M540 556V674", GREEN, False, "proxy", 550, 598)
+edge("M500 440V325H720V272", YELLOW, True, "WebSocket: pending Jobs", 510, 318)
+edge("M940 674V272", MUTED, False, "claims Jobs, heartbeats", 932, 318, "end")
+edge("M1008 205H952", MUTED, False, "enqueue", 980, 196, "middle")
+edge("M982 498H1058", MUTED, False, "events", 1020, 490, "middle")
+edge("M982 756H1058", MUTED, False, "pulls", 1020, 748, "middle")
+
 add('</svg>')
-open(sys.argv[2], "w", encoding="utf-8").write("".join(out))
+open(sys.argv[1], "w", encoding="utf-8").write("".join(out) + "\n")
