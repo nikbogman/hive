@@ -31,18 +31,18 @@ My home server, which sleeps until an app or a job needs it and deploys my apps 
 
 ## How it works
 
-![Architecture: a phone or laptop on the tailnet loads the homelab UI from Cloudflare Pages and calls waker (gateway on hub: /wake, /status, /settings) and hostd on compute (/suspend, /health). gateway wakes compute with Wake-on-LAN and proxies to its app stacks (immich, db) behind a stack firewall that accepts stack ports only from hub. gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute (e.g. unreel) claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
+![Architecture, left to right: a phone or laptop on the tailnet sends a request to gateway on hub (1), which sends compute a Wake-on-LAN packet (2) and proxies the request to its app stacks once compute answers (3); a firewall lets only hub reach those ports. The phone also loads the homelab UI from Cloudflare Pages and calls hostd on compute (/suspend, /health). gateway holds a WebSocket to homelab-jobs on Cloudflare, where apps queue Jobs that runner stacks on compute (e.g. unreel) claim. hostd pulls the deploys repo from GitHub, and events go to Grafana Cloud.](docs/architecture.svg)
 
-Two machines, named for their jobs: hub is always on and wakes the other, compute does the heavy work. Services are named for what they do:
+Two machines, named for their jobs: hub is always on and wakes the other, compute does the heavy work.
 
 | Machine | Hardware | Role |
 |---|---|---|
 | **compute** | Ryzen 3 3250U, 8GB RAM, Ubuntu Server, Ethernet | The server. Runs the stacks. Suspended until needed. |
 | **hub** | H96 Max TV box, Armbian, Ethernet | Always on, low power. Runs gateway, and also hosts apps from [deploys](https://github.com/nikbogman/deploys). On the same LAN as compute, so its Wake-on-LAN broadcast lands. |
 
-### gateway
+### gateway <img src="https://cdn.simpleicons.org/go/00ADD8" height="16" alt="">
 
-A Go service on hub whose tailnet presence is in-process tsnet nodes, separate from hub's own tailscaled. One, `waker`, serves the UI's `/wake`, `/settings` and `/status`; each app gets its own.
+A Go service on hub that wakes compute and proxies to it. Its tailnet presence is in-process tsnet nodes, separate from hub's own tailscaled: `waker` serves the UI's `/wake`, `/settings` and `/status`, and each app gets its own.
 
 1. **Wake.** A request to an app while compute sleeps sends one magic packet and holds the request until the app's port answers on the LAN.
 2. **Proxy.** Then it reverse-proxies, with the caller's tailnet identity checked.
@@ -53,29 +53,29 @@ Routes come from each stack's `x-route` block, which hostd serves at `/routes`. 
 
 ### hostd <img src="https://cdn.simpleicons.org/go/00ADD8" height="16" alt="">
 
-A Go service on compute, outside Docker so it stays in control while Docker redeploys. It handles suspend and the health check, and deploys the stacks: every few minutes while awake, it pulls deploys, decrypts each stack's secrets, runs `docker compose up` for the folders that changed (or `down` for removed ones), and keeps the firewall's port list current. [More](cmd/hostd/README.md).
+A Go service on compute that suspends it, answers the health check and deploys the stacks. It runs outside Docker so it stays in control while Docker redeploys: every few minutes while awake, it pulls deploys, decrypts each stack's secrets, runs `docker compose up` for the folders that changed (or `down` for removed ones), and keeps the firewall's port list current. [More](cmd/hostd/README.md).
 
 ### Stacks <img src="https://cdn.simpleicons.org/docker/2496ED" height="16" alt="">
 
-Plain Compose projects in [deploys](https://github.com/nikbogman/deploys): today Immich, and a shared Postgres (with pgvector) and Valkey for every stack. Data lives under `/srv/stacks/`, and the photo library on the HDD, which spins down when idle. [More](https://github.com/nikbogman/deploys/blob/main/README.md).
+The apps on compute: plain Compose projects in [deploys](https://github.com/nikbogman/deploys). Today Immich, and a shared Postgres (with pgvector) and Valkey for every stack. Data lives under `/srv/stacks/`, and the photo library on the HDD, which spins down when idle. [More](https://github.com/nikbogman/deploys/blob/main/README.md).
 
 ### Jobs <img src="https://cdn.simpleicons.org/cloudflareworkers/F38020" height="16" alt="">
 
-For work an app on Cloudflare needs done on compute (a headed browser, the home IP, the HDD). Every connection starts from home.
+Work an app on Cloudflare needs done on compute (a headed browser, the home IP, the HDD). Every connection starts from home.
 
 1. **homelab-jobs** ([`deployments/homelab-jobs`](deployments/homelab-jobs/)), a Cloudflare Worker with a SQLite Durable Object, holds the Jobs: queued, running, done, or dead after 5 failed attempts. Apps enqueue and read results with [`@homelab/jobs`](packages/jobs/), over a service binding or HTTPS.
 2. **gateway** keeps a WebSocket open to homelab-jobs. While a stack with an `x-jobs` block has Jobs pending, it wakes compute and holds off suspend.
 3. **Runner stacks** are the stacks that run Jobs. Their entrypoint is runner ([`cmd/runner`](cmd/runner/main.go), Go package [`internal/worker`](internal/worker/worker.go)): it claims Jobs, heartbeats their 2-minute lease, and hands each to the stack's worker process, in any language, as one JSON line on stdin; the process writes one line back on stdout. Leases, retries and backoff live in runner, so the worker process is a ten-line loop.
 
-How a stack opts in: [Job stacks](https://github.com/nikbogman/deploys/blob/main/README.md#job-stacks). Rationale: [DESIGN.md](DESIGN.md#design-decisions).
+[More](https://github.com/nikbogman/deploys/blob/main/README.md#job-stacks) on how a stack opts in; rationale in [DESIGN.md](DESIGN.md#design-decisions).
 
 ### The UI <img src="https://cdn.simpleicons.org/cloudflarepages/F38020" height="16" alt="">
 
-Static files on Cloudflare Pages, no build step. It works only from a device on the tailnet, since the browser calls gateway and hostd directly at their tailnet URLs: tailnet membership is the access control. Dark, in a status-board palette: green, yellow and red mark state only, and each state also has a shape and a word. [More](ui/README.md).
+The control page: static files on Cloudflare Pages, no build step. It works only from a device on the tailnet, since the browser calls gateway and hostd directly at their tailnet URLs: tailnet membership is the access control. Dark, in a status-board palette: green, yellow and red mark state only, and each state also has a shape and a word. [More](ui/README.md).
 
 ### Releases <img src="https://cdn.simpleicons.org/githubactions/2088FF" height="16" alt="">
 
-CI vets, tests and cross-builds on every push. A `vX.Y.Z` tag publishes a release; both services poll for it, check its `SHA256SUMS`, swap themselves, and are rolled back by systemd if they fail to start three times. Events from both go to Grafana Cloud's Loki.
+How gateway and hostd ship. CI vets, tests and cross-builds on every push. A `vX.Y.Z` tag publishes a release; both services poll for it, check its `SHA256SUMS`, swap themselves, and are rolled back by systemd if they fail to start three times. Events from both go to Grafana Cloud's Loki. [More](DEPLOY.md).
 
 ## Run it
 
@@ -111,9 +111,7 @@ After that, day to day:
 
 ## Planned
 
-**The rest of the UI.** What needs new data from gateway: a hub tile on Home (memory, load; a new `/status` payload), failed deploys, and per-app settings you can change from the UI instead of in `x-route`.
-
-Phases 1 (gateway moves to the hub TV box), 2 (the homelab renames and redesigned UI) and 3 (hub converged like compute, with `task hub`) are done.
+- **The rest of the UI.** What needs new data from gateway: a hub tile on Home (memory, load; a new `/status` payload), failed deploys, and per-app settings you can change from the UI instead of in `x-route`.
 
 ## Notes
 

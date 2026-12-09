@@ -27,8 +27,7 @@ reintroduce a full shutdown.
 Userspace freezes mid-request: no FIN, no 503, just silence. Clients stall
 until their own timeout; on resume the handler finishes the work and answers a
 socket nobody is reading. A non-idempotent request can therefore run twice if
-the client retries after the next Wake. Possible fixes:
-[`.scratch/suspend-inflight-work.md`](../../.scratch/suspend-inflight-work.md).
+the client retries after the next Wake. Not fixed yet.
 
 ## Stack sync
 

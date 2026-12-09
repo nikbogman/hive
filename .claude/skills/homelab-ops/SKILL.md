@@ -61,10 +61,10 @@ Follow "Job stacks" in the deploys README: the worker process speaks JSON lines,
 
 ## The architecture diagram
 
-`docs/architecture.svg` is generated: edit `docs/architecture.py`, then run `python docs/architecture.py docs/architecture.svg`. Check the result by rendering it before committing:
+`docs/architecture.svg` is hand-edited SVG: the request path reads left to right (phone, hub, compute), and the logos are inline Simple Icons paths. Check the result by rendering it before committing:
 
 ```sh
-"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --window-size=1320,940 --screenshot="$SCRATCH/arch.png" "file:///C:/Users/nikbogman/dev/metal/docs/architecture.svg"
+"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --window-size=1240,1030 --screenshot="$SCRATCH/arch.png" "file:///C:/Users/nikbogman/dev/metal/docs/architecture.svg"
 ```
 
 Then read the PNG. Keep edges from crossing each other or labels.
