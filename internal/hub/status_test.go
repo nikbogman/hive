@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"encoding/json"
@@ -19,7 +19,7 @@ func TestStatusTracksWakesAndSuspends(t *testing.T) {
 		t.Fatal(err)
 	}
 	g.RouteHandler(routes.Route{Name: "immich", Upstream: "http://10.0.0.2:2283", Wake: true})
-	g.SetURLs("waker", "tail1.ts.net")
+	g.SetURLs("homelab", "tail1.ts.net")
 
 	t0 := time.Now()
 	g.observe(false, t0) // first probe: state known, no event
@@ -94,13 +94,13 @@ func TestIdleSuspendAndJobsAreLogged(t *testing.T) {
 
 func TestUISuspendGoesThroughHostdAndIsLogged(t *testing.T) {
 	calls := 0
-	hostd := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.URL.Path == "/suspend" {
 			calls++
 		}
 	}))
-	defer hostd.Close()
-	g := NewRouter(hostd.URL, "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
+	defer srv.Close()
+	g := NewRouter(srv.URL, "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	g.observe(true, time.Now())
 
 	req := httptest.NewRequest(http.MethodPost, "/suspend", nil)
@@ -108,7 +108,7 @@ func TestUISuspendGoesThroughHostdAndIsLogged(t *testing.T) {
 	rec := httptest.NewRecorder()
 	tailnet.RequireTailnetIdentity(g.SuspendHandler()).ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK || calls != 1 {
-		t.Fatalf("got %d, %d hostd calls", rec.Code, calls)
+		t.Fatalf("got %d, %d compute calls", rec.Code, calls)
 	}
 	g.observe(false, time.Now().Add(time.Second))
 	if e := g.host.Events[len(g.host.Events)-1]; e.Reason != "button" || e.By != "nik@github" {

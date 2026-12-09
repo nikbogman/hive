@@ -1,5 +1,5 @@
-# Converges hub (`task hub`: hostname, packages, zram) and compute (hostd, Docker, HDD spindown, network, stack firewall, stack sync setup) over plain ssh.
-# gateway is deployed on its own, from a release tag (`task gateway`); `task hub` doesn't call it.
+# Converges hub (`task hub`: hostname, packages, Docker, zram) and compute (Docker, HDD spindown, network, stack firewall) over plain ssh,
+# sets both up for their stack sync (`task stacks`), and deploys the two programs, hub and compute (`task hub-program`, `task compute-program`).
 # Every run re-ships both binaries and restarts both services -- no diffing.
 # See DEPLOY.md.
 version: '3'
@@ -10,7 +10,7 @@ vars:
   HUB: ${HUB_SSH_USER:-root}@${HUB_HOST:-hub}
   COMPUTE: ${COMPUTE_SSH_USER:-admin}@${COMPUTE_HOST:-compute}
   # Checkout of the stacks repo (github.com/nikbogman/deploys). Routes and firewall
-  # ports come from the x-route blocks in its */compose.yml (cmd/routes).
+  # ports come from the x-route blocks in its compute/*/compose.yml (cmd/routes).
   STACKS_DIR: ${STACKS_DIR:-../deploys}
   DEPLOYS_REPO: nikbogman/deploys
   SOPS_VERSION: v3.13.3
@@ -18,18 +18,18 @@ vars:
 
 tasks:
   default:
-    desc: Converge both devices (Docker, HDD spindown, network, stack sync setup, firewall, gateway, hostd)
+    desc: Converge both devices (Docker, HDD spindown, network, stack sync setup, firewall, both programs)
     cmds:
       - task: docker
       - task: hdd
       - task: network
       - task: stacks
       - task: firewall
-      - task: gateway
-      - task: hostd
+      - task: hub-program
+      - task: compute-program
 
   hub:
-    desc: Converge hub's base system (hostname, timezone, packages, tailscaled, zram; deployments/hub). gateway and the apps are separate
+    desc: Converge hub's base system (hostname, timezone, packages, Docker, tailscaled, zram; deployments/hub). The hub program and the stacks are separate
     cmds:
       - ssh {{.HUB}} 'rm -rf /tmp/hub-setup'
       - scp -q -r deployments/hub {{.HUB}}:/tmp/hub-setup
@@ -78,7 +78,7 @@ tasks:
     cmds:
       - mkdir -p dist
       - >-
-        ports=$(go run ./cmd/routes -ports {{.STACKS_DIR}})
+        ports=$(go run ./cmd/routes -ports {{.STACKS_DIR}}/compute)
         && sed "s/^Environment=\"PORTS=.*/Environment=\"PORTS=$ports\"/" deployments/compute/stack-firewall.service > dist/stack-firewall.service
       - scp dist/stack-firewall.service {{.COMPUTE}}:/tmp/
       - task: _root
@@ -90,48 +90,57 @@ tasks:
             && systemctl daemon-reload && systemctl enable stack-firewall && systemctl restart stack-firewall
 
   stacks:
-    desc: Set compute up for hostd's stack sync (sops, age, keys, deploys clone) and encrypt every stack's secrets.env for this machine and compute
+    desc: Set both machines up for their stack sync (sops, age, keys, deploys clone) and encrypt each machine's secrets.env for it and this machine
     cmds:
-      # sops and age on this machine too, to edit secrets (`sops <stack>/secrets.env`).
+      # sops and age on this machine too, to edit secrets (`sops compute/<stack>/secrets.env`).
       - command -v sops >/dev/null || go install github.com/getsops/sops/v3/cmd/sops@{{.SOPS_VERSION}}
       - command -v age-keygen >/dev/null || go install filippo.io/age/cmd/...@{{.AGE_VERSION}}
-      - mkdir -p dist && scp deployments/compute/stacks-setup.sh {{.COMPUTE}}:/tmp/
+      - mkdir -p dist && scp deployments/stacks-setup.sh {{.COMPUTE}}:/tmp/ && scp deployments/stacks-setup.sh {{.HUB}}:/tmp/
       - |
         set -eu
-        keys=$(printf '%s\n' "${COMPUTE_SUDO_PASSWORD:-}" | ssh {{.COMPUTE}} "sudo -S -p '' sh /tmp/stacks-setup.sh keys")
-        compute_age=$(echo "$keys" | sed -n 's/^age //p')
-        deploy_key=$(echo "$keys" | sed -n 's/^deploy //p')
+        keys() { printf '%s\n' "$2" | ssh "$1" "sudo -S -p '' sh /tmp/stacks-setup.sh $3 keys"; }
+        compute_keys=$(keys {{.COMPUTE}} "${COMPUTE_SUDO_PASSWORD:-}" compute)
+        hub_keys=$(keys {{.HUB}} "${HUB_SUDO_PASSWORD:-}" hub)
+        compute_age=$(echo "$compute_keys" | sed -n 's/^age //p')
+        hub_age=$(echo "$hub_keys" | sed -n 's/^age //p')
 
-        # Read-only deploy key, so compute can pull the private deploys repo. The key keeps its old title, hostd@comb: renaming it would add a duplicate.
-        if command -v gh >/dev/null; then
-          echo "$deploy_key" > dist/deploy_key.pub
-          gh repo deploy-key list -R {{.DEPLOYS_REPO}} | grep -q hostd@comb ||
-            gh repo deploy-key add dist/deploy_key.pub -R {{.DEPLOYS_REPO}} -t hostd@comb
-        else
-          echo "No gh here. If it isn't there yet, add this as a read-only deploy key at"
-          echo "https://github.com/{{.DEPLOYS_REPO}}/settings/keys/new, then run task stacks again:"
-          echo "$deploy_key"
-        fi
+        # Read-only deploy keys, so both machines can pull the private deploys repo.
+        # compute's keeps its old title, hostd@comb: renaming it would add a duplicate.
+        for pair in "hostd@comb:$compute_keys" "hub-deploys:$hub_keys"; do
+          title=${pair%%:*}
+          deploy_key=$(echo "${pair#*:}" | sed -n 's/^deploy //p')
+          if command -v gh >/dev/null; then
+            echo "$deploy_key" > dist/deploy_key.pub
+            gh repo deploy-key list -R {{.DEPLOYS_REPO}} | grep -q "$title" ||
+              gh repo deploy-key add dist/deploy_key.pub -R {{.DEPLOYS_REPO}} -t "$title"
+          else
+            echo "No gh here. If it isn't there yet, add this as a read-only deploy key titled $title at"
+            echo "https://github.com/{{.DEPLOYS_REPO}}/settings/keys/new, then run task stacks again:"
+            echo "$deploy_key"
+          fi
+        done
 
         # This machine's age key; sops finds it here by default.
         local_keys=${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}
         [ -f "$local_keys" ] || { mkdir -p "$(dirname "$local_keys")"; age-keygen -o "$local_keys" 2>/dev/null; }
         local_age=$(age-keygen -y "$local_keys")
 
-        # Recipients: these two plus any already listed (another dev machine).
-        # A retired key is removed by hand from .sops.yaml, then task stacks.
+        # Dev machines: this one plus any already listed that isn't a machine's
+        # key. A retired key is removed by hand from .sops.yaml, then task stacks.
         cd {{.STACKS_DIR}}
-        recipients=$( { [ -f .sops.yaml ] && grep -o 'age1[a-z0-9]*' .sops.yaml; echo "$local_age"; echo "$compute_age"; } | sort -u | paste -sd, -)
+        devs=$( { [ -f .sops.yaml ] && grep -o 'age1[a-z0-9]*' .sops.yaml; echo "$local_age"; } | grep -vx -e "$compute_age" -e "$hub_age" | sort -u | paste -sd, -)
         cat > .sops.yaml <<EOF
-        # Written by homelab's task stacks: who can decrypt <stack>/secrets.env.
+        # Written by homelab's task stacks: who can decrypt <machine>/<stack>/secrets.env.
         creation_rules:
-          - path_regex: (^|/)secrets\.env$
-            age: $recipients
+          - path_regex: (^|/)compute/[^/]+/secrets\.env$
+            age: $devs,$compute_age
+          - path_regex: (^|/)hub/[^/]+/secrets\.env$
+            age: $devs,$hub_age
         EOF
 
         # First run: encrypt each stack's existing .env. After that, .env is
         # only ever a decrypted copy of secrets.env.
-        for env in */.env; do
+        for env in compute/*/.env hub/*/.env; do
           [ -f "$env" ] || continue
           d=$(dirname "$env")
           [ -f "$d/secrets.env" ] && continue
@@ -139,14 +148,18 @@ tasks:
           mv "$d/secrets.env.tmp" "$d/secrets.env"
           echo "encrypted $env to $d/secrets.env"
         done
-        for f in */secrets.env; do
+        for f in compute/*/secrets.env hub/*/secrets.env; do
           [ -f "$f" ] && sops updatekeys --yes "$f" >/dev/null 2>&1
         done
-        echo "Commit and push .sops.yaml and */secrets.env in {{.STACKS_DIR}}."
+        echo "Commit and push .sops.yaml and */*/secrets.env in {{.STACKS_DIR}}."
       - task: _root
         vars:
           DEVICE: COMPUTE
-          CMD: sh /tmp/stacks-setup.sh clone && rm -f /tmp/stacks-setup.sh
+          CMD: sh /tmp/stacks-setup.sh compute clone && rm -f /tmp/stacks-setup.sh
+      - task: _root
+        vars:
+          DEVICE: HUB
+          CMD: sh /tmp/stacks-setup.sh hub clone && rm -f /tmp/stacks-setup.sh
 
   hdd:
     desc: Spin compute's HDD down when idle (hd-idle, settings in deployments/compute/hd-idle)
@@ -163,53 +176,57 @@ tasks:
             && rm -f /tmp/hd-idle /tmp/hd-idle.sleep /tmp/sleep.conf
             && systemctl enable hd-idle && systemctl restart hd-idle
 
-  gateway:
-    desc: Build and deploy gateway (routes from STACKS_DIR's x-route blocks) to hub
+  hub-program:
+    desc: Build and deploy the hub program (routes from STACKS_DIR's compute stacks) to hub
     cmds:
-      - mkdir -p dist && go run ./cmd/routes {{.STACKS_DIR}} > dist/routes.json
-      - scp dist/routes.json {{.HUB}}:/tmp/gateway-routes.json
+      - mkdir -p dist && go run ./cmd/routes {{.STACKS_DIR}}/compute > dist/routes.json
+      - scp dist/routes.json {{.HUB}}:/tmp/hub-routes.json
       - task: _root
         vars:
           DEVICE: HUB
-          CMD: install -D -m644 /tmp/gateway-routes.json /etc/gateway/routes.json && rm -f /tmp/gateway-routes.json
+          CMD: install -D -m644 /tmp/hub-routes.json /etc/hub/routes.json && rm -f /tmp/hub-routes.json
       - task: _service
         vars:
           DEVICE: HUB
-          BIN: gateway
+          BIN: hub
           # armhf is armv6; arm64 (the TV box) maps straight through (GOARM is ignored there).
           GOENV: GOARCH=$(ssh {{.HUB}} dpkg --print-architecture | sed 's/^armhf$/arm/') GOARM=6
-          DESC: gateway -- Wake-on-LAN for compute, and wake-on-request proxy to its stacks
-          # Not hub's tailscaled: gateway is its own tsnet node, waker.<tailnet>.ts.net
-          # (/wake, /settings), plus one per hostname route (<name>.<tailnet>.ts.net).
-          # TS_AUTHKEY is only read when a node joins for the first time. GATEWAY_PORT is
-          # loopback only, for /wake from a shell on hub.
+          DESC: hub -- the control page, Wake-on-LAN and wake-on-request proxy for compute, hub's stacks
+          # Not hub's tailscaled: the program is its own tsnet node, homelab.<tailnet>.ts.net
+          # (the UI, /wake, /status), plus one per hostname route (<name>.<tailnet>.ts.net).
+          # TS_AUTHKEY is only read when a node joins for the first time. HUB_PORT is
+          # loopback only, for /wake and /suspend from hub itself. The deploys clone
+          # and the age key come from `task stacks`.
           ENV: |
             Environment=TS_AUTHKEY=${TAILSCALE_AUTH_KEY:-}
-            StateDirectory=gateway/tsnet
-            Environment=GATEWAY_TSNET_DIR=/var/lib/gateway/tsnet
-            Environment=GATEWAY_PORT=${GATEWAY_PORT:-5000}
+            StateDirectory=hub/tsnet
+            Environment=HUB_TSNET_DIR=/var/lib/hub/tsnet
+            Environment=HUB_PORT=${HUB_PORT:-5000}
             Environment=COMPUTE_MAC_ADDRESS=${COMPUTE_MAC_ADDRESS:?set COMPUTE_MAC_ADDRESS}
-            Environment=HOSTD_URL=${HOSTD_URL:?set HOSTD_URL}
+            Environment=COMPUTE_URL=${COMPUTE_URL:?set COMPUTE_URL}
             Environment=HIVE_JOBS_URL=${HIVE_JOBS_URL:-}
             Environment=HIVE_JOBS_GATEWAY_TOKEN=${HIVE_JOBS_GATEWAY_TOKEN:-}
+            Environment=STACKS_DIR=/srv/deploys/hub
+            Environment=SOPS_AGE_KEY_FILE=/etc/hub/age.key
+            Environment=HOME=/root
 
-  hostd:
-    desc: Build and deploy hostd to compute
+  compute-program:
+    desc: Build and deploy the compute program to compute
     cmds:
       - task: _service
         vars:
           DEVICE: COMPUTE
-          BIN: hostd
+          BIN: compute
           # dpkg and Go agree on amd64/arm64; anything else fails in go build.
           GOENV: GOARCH=$(ssh {{.COMPUTE}} dpkg --print-architecture)
-          DESC: hostd -- compute's own daemon (suspend, reachability health check, stack sync)
-          PORT: ${HOSTD_PORT:-5000}
+          DESC: compute -- suspend, health check and hardware, compute's stacks
+          PORT: ${COMPUTE_PORT:-5000}
           # The deploys clone and the age key come from `task stacks`.
           ENV: |
-            Environment=HOSTD_PORT=${HOSTD_PORT:-5000}
-            Environment=STACKS_DIR=/srv/deploys
-            Environment=HOSTD_DISK=/mnt/hdd
-            Environment=SOPS_AGE_KEY_FILE=/etc/hostd/age.key
+            Environment=COMPUTE_PORT=${COMPUTE_PORT:-5000}
+            Environment=STACKS_DIR=/srv/deploys/compute
+            Environment=COMPUTE_DISK=/mnt/hdd
+            Environment=SOPS_AGE_KEY_FILE=/etc/compute/age.key
             Environment=HOME=/root
 
   cleanup:
@@ -255,7 +272,7 @@ tasks:
         Environment=GRAFANA_CLOUD_LOKI_USER=${GRAFANA_CLOUD_LOKI_USER:?set GRAFANA_CLOUD_LOKI_USER}
         Environment=GRAFANA_CLOUD_LOKI_API_KEY=${GRAFANA_CLOUD_LOKI_API_KEY:?set GRAFANA_CLOUD_LOKI_API_KEY}
         ExecStart=/usr/local/bin/{{.BIN}}
-        # always, not on-failure: gateway and hostd exit cleanly to pick up an update.
+        # always, not on-failure: both programs exit cleanly to pick up an update.
         Restart=always
         RestartSec=5
         # direct: a failure that's restarted doesn't trigger OnFailure, so the

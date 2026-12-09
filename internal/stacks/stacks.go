@@ -1,4 +1,6 @@
-package hostd
+// Package stacks deploys one machine's folder of the deploys repo: both
+// programs run it, hub on deploys/hub and compute on deploys/compute.
+package stacks
 
 import (
 	"bytes"
@@ -20,7 +22,12 @@ import (
 // DefaultIdleMinutes is the routes file's default idle time, as in cmd/routes.
 const DefaultIdleMinutes = 30
 
-// StackSync applies the deploys repo, cloned at Dir, to Docker: each stack
+type EventLogger interface {
+	SendEvent(eventType, outcome string, identity *string, extra map[string]any)
+}
+
+// StackSync applies one machine's folder of the deploys repo (Dir, a folder
+// inside the clone, like /srv/deploys/hub) to Docker: each stack
 // whose folder changed since the last sync is brought up (or down, if its
 // folder is gone), after decrypting its secrets.env to .env with sops. The
 // last applied commit is the `deployed` branch in the clone, so nothing else
@@ -37,7 +44,7 @@ type StackSync struct {
 	started bool // the first sync since start decrypts and checks the firewall even if nothing changed
 }
 
-func NewStackSync(dir, firewallDropIn string, logger EventLogger) *StackSync {
+func New(dir, firewallDropIn string, logger EventLogger) *StackSync {
 	s := &StackSync{Dir: dir, FirewallDropIn: firewallDropIn, Logger: logger}
 	s.run = func(ctx context.Context, name string, args ...string) ([]byte, error) {
 		cmd := exec.CommandContext(ctx, name, args...)
@@ -102,7 +109,8 @@ func (s *StackSync) rev(ctx context.Context, ref string) (string, error) {
 // changedStacks lists the top-level folders touched between two commits that
 // hold a compose.yml at either end; root files and other folders aren't stacks.
 func (s *StackSync) changedStacks(ctx context.Context, from, to string) ([]string, error) {
-	out, err := s.run(ctx, "git", "diff", "--name-only", from, to)
+	// --relative: only paths under Dir, relative to it. "<rev>:./" is too.
+	out, err := s.run(ctx, "git", "diff", "--relative", "--name-only", from, to)
 	if err != nil {
 		return nil, err
 	}
@@ -114,8 +122,8 @@ func (s *StackSync) changedStacks(ctx context.Context, from, to string) ([]strin
 			continue
 		}
 		seen[name] = true
-		_, errNow := s.run(ctx, "git", "cat-file", "-e", to+":"+name+"/compose.yml")
-		_, errBefore := s.run(ctx, "git", "cat-file", "-e", from+":"+name+"/compose.yml")
+		_, errNow := s.run(ctx, "git", "cat-file", "-e", to+":./"+name+"/compose.yml")
+		_, errBefore := s.run(ctx, "git", "cat-file", "-e", from+":./"+name+"/compose.yml")
 		if errNow == nil || errBefore == nil {
 			names = append(names, name)
 		}
@@ -155,7 +163,7 @@ func (s *StackSync) apply(ctx context.Context, name string, decryptErr error, co
 
 // decryptAll writes every <stack>/secrets.env, decrypted, to <stack>/.env
 // (mode 600, gitignored), only where it changed. sops finds compute's age
-// key through SOPS_AGE_KEY_FILE, from hostd's unit. Returns the stacks that
+// key through SOPS_AGE_KEY_FILE, from the program's unit. Returns the stacks that
 // failed.
 func (s *StackSync) decryptAll(ctx context.Context) map[string]error {
 	failed := map[string]error{}
@@ -185,7 +193,7 @@ func (s *StackSync) updateFirewall(ctx context.Context) error {
 		return err
 	}
 	ports := strings.Join(routes.Ports(cfg), " ")
-	want := []byte("# Written by hostd from the deploys repo's x-route blocks.\n[Service]\nEnvironment=\"PORTS=" + ports + "\"\n")
+	want := []byte("# Written by compute from the deploys repo's x-route blocks.\n[Service]\nEnvironment=\"PORTS=" + ports + "\"\n")
 	if cur, _ := os.ReadFile(s.FirewallDropIn); bytes.Equal(cur, want) {
 		return nil
 	}
@@ -206,8 +214,8 @@ func (s *StackSync) updateFirewall(ctx context.Context) error {
 	return nil
 }
 
-// RoutesHandler serves gateway's routes file, built from the synced stacks.
-// gateway polls it, so a route change in deploys reaches hub without
+// RoutesHandler serves hub's routes file, built from the synced stacks.
+// hub polls it, so a route change in deploys reaches hub without
 // GitHub credentials on hub.
 func (s *StackSync) RoutesHandler() http.Handler {
 	return tailnet.RequireTailnetIdentity(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

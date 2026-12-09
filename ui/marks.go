@@ -13,7 +13,7 @@ import (
 
 type span struct{ from, to time.Time }
 
-// awakeSpans is compute's awake periods between from and to, from gateway's
+// awakeSpans is compute's awake periods between from and to, from hub's
 // events and its current state.
 func awakeSpans(events []Event, awake bool, since, from, to time.Time) []span {
 	var evs []Event
@@ -98,11 +98,11 @@ func who(by string) string {
 }
 
 // wokeBy says who a wake was for: a route name (an app's request), a login
-// (the UI's Wake), or nobody gateway knows.
+// (the UI's Wake), or nobody hub knows.
 func wokeBy(by string) string {
 	switch {
 	case by == "":
-		return "not by gateway: power button or another machine"
+		return "not by hub: power button or another machine"
 	case strings.Contains(by, "@"):
 		return "Wake from " + who(by)
 	default:

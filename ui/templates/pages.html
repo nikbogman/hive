@@ -138,7 +138,7 @@
     {{with .Hub.Model}}<dt>Hardware</dt><dd>{{.}}</dd>{{end}}
     {{with .Hub.Mem}}<dt>Memory</dt><dd>{{.Used}} of {{.Total}} GB used{{template "meter" .}}</dd>{{end}}
     {{with .Hub.Up}}<dt>Up</dt><dd>{{.}}</dd>{{end}}
-    <dt>gateway</dt><dd>{{if .Hub.GatewayUp}}up {{.Hub.GatewayUp}}{{else}}running{{end}}</dd>
+    <dt>Program</dt><dd>{{if .Hub.ProgramUp}}up {{.Hub.ProgramUp}}{{else}}running{{end}}</dd>
   </dl>
 </section>
 <section class="panel">

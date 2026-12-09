@@ -1,6 +1,6 @@
-// Package hostd runs on compute behind its own tailscale serve
+// Package compute runs on compute behind its own tailscale serve
 // instance. The UI calls it straight from the browser; main wraps it in CORS.
-package hostd
+package compute
 
 import (
 	"net/http"

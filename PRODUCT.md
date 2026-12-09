@@ -16,24 +16,24 @@ homelab is a home server setup. Its control page shows whether compute, the mach
 
 ## Positioning
 
-compute sleeps by default and is woken only when needed: hub (the always-on TV box running gateway) wakes it on the owner's tap or on a request to a Stack, and suspends it again once idle. The page is the window on that wake/sleep rhythm.
+compute sleeps by default and is woken only when needed: hub (the always-on TV box) wakes it on the owner's tap or on a request to a Stack, and suspends it again once idle. The page is the window on that wake/sleep rhythm.
 
 ## Operating Context
 
-- gateway serves the page on hub, so it works only from a tailnet device.
-- gateway renders it from its own state; the page refreshes about every 12 s. Wake and Suspend both go to gateway.
-- No framework or build step: Go templates and one small script, shipped inside gateway.
+- The hub program serves the page, so it works only from a tailnet device.
+- It renders the page from its own state; the page refreshes about every 12 s. Wake and Suspend both go to it.
+- No framework or build step: Go templates and one small script, shipped inside the hub program.
 
 ## Capabilities and Constraints
 
-- Machines: hub (always on, gateway), compute (sleeps; runs hostd, the Stacks and the HDD).
+- Machines: hub (always on; the hub program and small Stacks), compute (sleeps; the compute program, the heavy Stacks and the HDD).
 - Controls: Wake, Suspend, Auto-wake and Auto-suspend switches, a link to each Stack.
 - Shown: state, how long awake, woken by, the sleep countdown, last wake duration, time on today, today's events.
 - Planned, not built: pending Jobs on the page, and storage.
 
 ## Brand Commitments
 
-- Name: homelab. Parts are named for what they do: hub, compute, waker, runner.
+- Name: homelab. Parts are named for what they do: hub, compute, homelab, runner.
 
 ## Evidence on Hand
 

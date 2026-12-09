@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"context"
@@ -25,7 +25,7 @@ import (
 // reverse-proxies. It also suspends compute again once it has been idle,
 // but only if the Router woke it. Both are switchable at runtime (SettingsHandler).
 type Router struct {
-	hostdURL     string
+	computeURL   string
 	mac          string
 	sender       Sender
 	logger       EventLogger
@@ -60,8 +60,8 @@ type Router struct {
 	jobsPending map[string]int // homelab-jobs' latest counts per Stack
 	kick        chan struct{}
 	// suspendReason is why the next suspend happens, for its event: "idle"
-	// while gateway's own idle suspend is in flight, else "" (the UI's
-	// Suspend button, or the power button: gateway can't tell them apart).
+	// while hub's own idle suspend is in flight, else "" (the UI's
+	// Suspend button, or the power button: hub can't tell them apart).
 	suspendReason string
 	suspendBy     string // the login that pressed Suspend, for reason "button"
 	started       time.Time
@@ -127,11 +127,11 @@ type wakeAttempt struct {
 	err  error
 }
 
-// NewRouter's hostdURL is hostd's tailnet URL, for /suspend. SetHTTPClient
-// points the Router at gateway's own tsnet node, whose identity is what hostd sees.
-func NewRouter(hostdURL, mac string, sender Sender, logger EventLogger) *Router {
+// NewRouter's computeURL is compute's tailnet URL, for /suspend. SetHTTPClient
+// points the Router at hub's own tsnet node, whose identity is what compute sees.
+func NewRouter(computeURL, mac string, sender Sender, logger EventLogger) *Router {
 	g := &Router{
-		hostdURL: hostdURL, mac: mac, sender: sender, logger: logger,
+		computeURL: computeURL, mac: mac, sender: sender, logger: logger,
 		client:       &http.Client{},
 		wakeTimeout:  90 * time.Second,
 		pollEvery:    250 * time.Millisecond,
@@ -145,8 +145,8 @@ func NewRouter(hostdURL, mac string, sender Sender, logger EventLogger) *Router 
 	return g
 }
 
-// SetHTTPClient sets the client for hostd calls: gateway's tsnet node's,
-// since hub's own tailscaled isn't what gateway's calls go through.
+// SetHTTPClient sets the client for compute calls: hub's tsnet node's,
+// since hub's own tailscaled isn't what hub's calls go through.
 func (g *Router) SetHTTPClient(c *http.Client) { g.client = c }
 
 // touch pushes the idle deadline to now+idle, never pulls it in: a short-idle
@@ -221,7 +221,7 @@ func upstreamAddr(u *url.URL) string {
 }
 
 // up reports whether the stack accepts TCP connections. Dialing the upstream
-// on the LAN, not hostd over the tailnet, avoids waiting for TLS on hub and
+// on the LAN, not compute over the tailnet, avoids waiting for TLS on hub and
 // for tailscaled to reconnect after resume, and proves the stack itself is up.
 func (g *Router) up(ctx context.Context, addr string) bool {
 	ctx, cancel := context.WithTimeout(ctx, g.probeTimeout)
@@ -322,18 +322,18 @@ func (g *Router) suspendIfIdle(ctx context.Context) {
 	g.logger.SendEvent("autosuspend_succeeded", "succeeded", nil, nil)
 }
 
-// suspend asks hostd to suspend compute, with the reason (and who asked) its
+// suspend asks compute to suspend compute, with the reason (and who asked) its
 // event will carry. The reason is set before the call: the probe may see
-// compute go down before hostd answers.
+// compute go down before compute answers.
 func (g *Router) suspend(ctx context.Context, reason, by string) error {
 	g.setSuspend(reason, by)
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.hostdURL+"/suspend", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, g.computeURL+"/suspend", nil)
 	if err == nil {
 		var resp *http.Response
 		if resp, err = g.client.Do(req); err == nil {
 			resp.Body.Close()
 			if resp.StatusCode != http.StatusOK {
-				err = fmt.Errorf("hostd: HTTP %d", resp.StatusCode)
+				err = fmt.Errorf("compute: HTTP %d", resp.StatusCode)
 			}
 		}
 	}
@@ -343,8 +343,8 @@ func (g *Router) suspend(ctx context.Context, reason, by string) error {
 	return err
 }
 
-// SuspendHandler serves POST /suspend for the UI's Suspend button. hostd sees
-// gateway as the caller, so gateway logs who pressed it.
+// SuspendHandler serves POST /suspend for the UI's Suspend button. compute sees
+// hub as the caller, so hub logs who pressed it.
 func (g *Router) SuspendHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		identity := tailnet.GetCallerIdentity(r)

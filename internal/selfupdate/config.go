@@ -10,7 +10,7 @@ import (
 	"github.com/nikbogman/homelab/internal/env"
 )
 
-// Config is shared by gateway and hostd: how often to check for updates,
+// Config is shared by hub and compute: how often to check for updates,
 // and where releases come from (empty: binary updates off).
 type Config struct {
 	Every      time.Duration

@@ -85,7 +85,7 @@ func fakeStatus(awake bool) []byte {
 		},
 		JobsPending:  map[string]int{"immich": 3},
 		Hub:          sysinfo.Info{Model: "H96 Max", MemTotal: 1800 << 20, MemAvailable: 600 << 20, UptimeSeconds: 86400},
-		GatewaySince: now.Add(-time.Hour),
+		ProgramSince: now.Add(-time.Hour),
 		Compute:      &sysinfo.Info{CPU: "AMD Ryzen 3 3250U with Radeon Graphics", MemTotal: 8 << 30, OS: "Ubuntu 26.04 LTS", Disk: &sysinfo.Disk{Path: "/mnt/hdd", Used: 412 << 30, Total: 931 << 30}},
 		ComputeAt:    now.Add(-time.Hour),
 	}

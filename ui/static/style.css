@@ -1,4 +1,4 @@
-/* homelab: compute's control page, served by gateway on hub, status-board palette. Signal colours only for
+/* homelab: compute's control page, served by the hub program, status-board palette. Signal colours only for
    state and actions; every state also has a shape and a word, never colour
    alone. Dark only. */
 :root {

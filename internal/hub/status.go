@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"context"
@@ -16,16 +16,16 @@ import (
 // shows today, in the browser's time zone, so a day either side of hub's.
 const eventsKept = 48 * time.Hour
 
-// Event is a change in compute's state, as gateway's probe saw it, or Jobs
+// Event is a change in compute's state, as hub's probe saw it, or Jobs
 // that finished.
 type Event struct {
 	At   time.Time `json:"at"`
 	Type string    `json:"type"` // "woke", "suspended" or "jobs"
-	// woke: who gateway woke it for (empty if gateway didn't), and how long
+	// woke: who hub woke it for (empty if hub didn't), and how long
 	// it took. suspended: who pressed Suspend, for reason "button".
 	By      string  `json:"by,omitempty"`
 	Seconds float64 `json:"seconds,omitempty"`
-	// suspended: "idle" (gateway's idle suspend), "button" (the UI's
+	// suspended: "idle" (hub's idle suspend), "button" (the UI's
 	// Suspend), or empty (the power button, or anything else).
 	Reason string `json:"reason,omitempty"`
 	// jobs: how many of Stack's Jobs left homelab-jobs' pending count.
@@ -37,17 +37,17 @@ type Event struct {
 // batch of thumbnails reads as one line, not a hundred.
 const jobsCoalesce = 10 * time.Minute
 
-// hostState is what gateway knows about compute, saved with the switches
-// so that restarts keep today's history. It's gateway's own view: a probe of
+// hostState is what hub knows about compute, saved with the switches
+// so that restarts keep today's history. It's hub's own view: a probe of
 // the first route's upstream every probeEvery, so it sees a suspend from the
-// UI, gateway or the power button alike.
+// UI, hub or the power button alike.
 type hostState struct {
 	Awake           *bool     `json:"awake,omitempty"` // nil until the first probe
 	Since           time.Time `json:"since,omitempty"`
-	WokenBy         string    `json:"woken_by,omitempty"` // a route name or a tailnet login; empty if gateway didn't send the wake
+	WokenBy         string    `json:"woken_by,omitempty"` // a route name or a tailnet login; empty if hub didn't send the wake
 	LastWakeSeconds float64   `json:"last_wake_seconds,omitempty"`
 	Events          []Event   `json:"events,omitempty"`
-	// Compute is hostd's GET /health from the last time compute was awake,
+	// Compute is compute's GET /health from the last time compute was awake,
 	// fetched at most every computeRefresh; ComputeAt is when.
 	Compute   *sysinfo.Info `json:"compute,omitempty"`
 	ComputeAt time.Time     `json:"compute_at,omitempty"`
@@ -155,7 +155,7 @@ func (g *Router) setSuspend(reason, by string) {
 	g.statusMu.Unlock()
 }
 
-// refreshCompute keeps hostd's GET /health in hostState, so the UI can show
+// refreshCompute keeps compute's GET /health in hostState, so the UI can show
 // compute's hardware and disk while it sleeps.
 func (g *Router) refreshCompute(ctx context.Context) {
 	g.statusMu.Lock()
@@ -164,7 +164,7 @@ func (g *Router) refreshCompute(ctx context.Context) {
 	if fresh {
 		return
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, g.hostdURL+"/health", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, g.computeURL+"/health", nil)
 	if err != nil {
 		return
 	}
@@ -190,7 +190,7 @@ func (g *Router) SetStacks(stacks []routes.Stack) {
 	g.stacks = stacks
 }
 
-// SetURLs fills each route's public URL once gateway's node knows its tailnet
+// SetURLs fills each route's public URL once hub's node knows its tailnet
 // domain: its own hostname for a hostname route, under self's for a path one.
 func (g *Router) SetURLs(self, domain string) {
 	g.statusMu.Lock()
@@ -214,8 +214,8 @@ type routeStatus struct {
 type status struct {
 	hostState
 	Events []Event `json:"events"`
-	// SleepsAt is when gateway will suspend compute if nothing uses it:
-	// set only when gateway did the waking and auto-suspend is on.
+	// SleepsAt is when hub will suspend compute if nothing uses it:
+	// set only when hub did the waking and auto-suspend is on.
 	SleepsAt          *time.Time     `json:"sleeps_at"`
 	IdleWindowSeconds float64        `json:"idle_window_seconds"`
 	WakePending       bool           `json:"wake_pending"`
@@ -225,9 +225,9 @@ type status struct {
 	Stacks            []routes.Stack `json:"stacks"`
 	// JobsPending is homelab-jobs' queued + running Jobs per Stack, as last pushed.
 	JobsPending map[string]int `json:"jobs_pending"`
-	// Hub is the machine gateway runs on; GatewaySince is when gateway started.
+	// Hub is the machine; ProgramSince is when this program (hub) started.
 	Hub          sysinfo.Info `json:"hub"`
-	GatewaySince time.Time    `json:"gateway_since"`
+	ProgramSince time.Time    `json:"program_since"`
 }
 
 // StatusHandler serves GET /status, everything the UI shows but Wake and
@@ -238,7 +238,7 @@ func (g *Router) StatusHandler() http.Handler {
 	})
 }
 
-// StatusJSON is GET /status's body, for the pages gateway renders (package ui).
+// StatusJSON is GET /status's body, for the pages hub renders (package ui).
 func (g *Router) StatusJSON() []byte {
 	b, _ := json.Marshal(g.status())
 	return b
@@ -255,7 +255,7 @@ func (g *Router) status() status {
 		Routes:       []routeStatus{},
 		Stacks:       append([]routes.Stack{}, g.stacks...),
 		JobsPending:  map[string]int{},
-		GatewaySince: g.started,
+		ProgramSince: g.started,
 	}
 	for k, v := range g.jobsPending {
 		st.JobsPending[k] = v

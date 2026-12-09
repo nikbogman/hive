@@ -1,7 +1,7 @@
 # UI
 
-**homelab**, the control page, served by [gateway](../cmd/gateway/README.md)
-on hub at `https://waker.<tailnet>.ts.net/`: shows whether compute is awake,
+**homelab**, the control page, served by the [hub program](../cmd/hub/README.md)
+at `https://homelab.<tailnet>.ts.net/`: shows whether compute is awake,
 what woke it and when it suspends again, and offers Wake/Suspend. The only
 user-facing surface in the system. Dark, in a status-board palette (green,
 yellow, red on near-black) used only for state and actions; every state also
@@ -12,7 +12,7 @@ while compute is awake. Design:
 "Final v2". Per-app settings stay read-only: they live in `x-route`.
 
 Go `html/template` pages, one stylesheet and one small script, all embedded
-in gateway's binary. No framework, no build step; it ships with gateway's
+in the hub program's binary. No framework, no build step; it ships with the hub program's
 releases.
 
 ## Pages
@@ -26,11 +26,11 @@ One bottom tab bar. Each page needs the caller's tailnet identity, like
 | `/apps` | **Apps**: each stack, its hostname, whether it wakes compute, and its state. |
 | `/apps/{name}` | One stack: Open, state, pending Jobs, last request, services, and its settings (read-only: they live in its `x-route` block in deploys). |
 | `/activity` | Today and yesterday as bars with the day's wakes and suspends, then the log: who woke compute and how fast, why it slept, Jobs finished. `?filter=compute` or `jobs`; `?yesterday=1` shows yesterday's log. |
-| `/system` | hub (hardware, memory, uptime, gateway) and compute (state, last wake, hardware, disk; kept from its last awake moment while it sleeps); a gear opens `/settings`, the auto-wake and auto-suspend switches. |
+| `/system` | hub (hardware, memory, uptime, the program) and compute (state, last wake, hardware, disk; kept from its last awake moment while it sleeps); a gear opens `/settings`, the auto-wake and auto-suspend switches. |
 
 ## How it works
 
-- [`ui.go`](ui.go) reads gateway's `GET /status` body (the same JSON the
+- [`ui.go`](ui.go) reads the hub program's `GET /status` body (the same JSON the
   endpoint serves) into a model per page; [`templates/pages.html`](templates/pages.html)
   renders it. Awake periods, the lit pins and how each event reads are in
   [`marks.go`](marks.go), with the chip, squares and icons. Times are in
@@ -39,8 +39,8 @@ One bottom tab bar. Each page needs the caller's tailnet identity, like
   90 s after Wake or Suspend) with `X-Partial: 1`, which returns only
   `#app`'s contents, and swaps them in when they changed. It pauses while
   the tab is hidden.
-- **Wake and Suspend** post to gateway's `/wake` and `/suspend` (gateway
-  calls hostd for the suspend). **The switches** post to `/settings`.
+- **Wake and Suspend** post to the hub program's `/wake` and `/suspend` (hub
+  calls compute for the suspend). **The switches** post to `/settings`.
   Failures show in a line above the tabs.
 - **Motion**: only while waking, the chip's cores pulse yellow; reduced
   motion turns it off.

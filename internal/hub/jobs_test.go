@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"github.com/nikbogman/homelab/internal/routes"
 )
 
-// homelab-jobs pushes a pending Job for an x-jobs Stack: gateway Wakes compute,
+// homelab-jobs pushes a pending Job for an x-jobs Stack: hub Wakes compute,
 // for that Stack, and pushes the idle deadline out.
 func TestJobsWatchWakesForPendingJobs(t *testing.T) {
 	homelabJobs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"context"
@@ -14,10 +14,10 @@ import (
 
 // JobsWatch Wakes compute while a Stack with an x-jobs block has Jobs pending in
 // homelab-jobs, and keeps it up for that Stack's idle_minutes after the last
-// one. homelab-jobs pushes the counts over a WebSocket that gateway dials out
+// one. homelab-jobs pushes the counts over a WebSocket that hub dials out
 // to, so nothing on hub is reachable from Cloudflare.
 type JobsWatch struct {
-	URL, Token string // homelab-jobs and gateway's token for it
+	URL, Token string // homelab-jobs and hub's token for it
 	Jobs       []routes.Job
 	Router     *Router
 	// ProbeAddr is a Stack's upstream on compute, which the Wake polls until it
@@ -52,7 +52,7 @@ func (j *JobsWatch) Run(ctx context.Context) {
 		if time.Since(connected) > time.Minute {
 			backoff = time.Second
 		}
-		log.Printf("gateway: homelab-jobs socket: %v; reconnecting in %s", err, backoff)
+		log.Printf("hub: homelab-jobs socket: %v; reconnecting in %s", err, backoff)
 		if p, err := j.poll(ctx); err == nil {
 			send(counts, p)
 		}
@@ -68,7 +68,7 @@ func (j *JobsWatch) Run(ctx context.Context) {
 func (j *JobsWatch) stream(ctx context.Context, counts chan map[string]int) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	c, _, err := websocket.Dial(ctx, j.URL+"/gateway", &websocket.DialOptions{
+	c, _, err := websocket.Dial(ctx, j.URL+"/hub", &websocket.DialOptions{
 		HTTPClient: j.Client,
 		HTTPHeader: http.Header{"Authorization": {"Bearer " + j.Token}},
 	})

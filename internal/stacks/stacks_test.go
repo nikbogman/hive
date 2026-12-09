@@ -1,4 +1,4 @@
-package hostd
+package stacks
 
 import (
 	"context"
@@ -54,11 +54,12 @@ func TestStackSync(t *testing.T) {
 	origin, work, clone := filepath.Join(root, "origin"), filepath.Join(root, "work"), filepath.Join(root, "clone")
 	git(t, root, "init", "-q", "--bare", "-b", "main", origin)
 	git(t, root, "clone", "-q", origin, work)
-	push(t, work, map[string]string{"a/compose.yml": "a1", "b/compose.yml": "b1", "README.md": "x"})
+	push(t, work, map[string]string{"compute/a/compose.yml": "a1", "compute/b/compose.yml": "b1", "hub/h/compose.yml": "h1", "README.md": "x"})
 	git(t, root, "clone", "-q", origin, clone)
 
 	rec := &eventRecorder{}
-	s := NewStackSync(clone, "", rec)
+	// compute's folder: the hub/ stacks in the same repo are never touched.
+	s := New(filepath.Join(clone, "compute"), "", rec)
 	realRun := s.run
 	var calls []string
 	s.run = func(ctx context.Context, name string, args ...string) ([]byte, error) {
@@ -92,24 +93,24 @@ func TestStackSync(t *testing.T) {
 		t.Fatalf("nothing changed: calls=%v events=%v", calls, rec.events)
 	}
 
-	push(t, work, map[string]string{"a/compose.yml": "a2", "a/secrets.env": "enc", "README.md": "y", "broken/compose.yml": "c", "broken/secrets.env": "enc"})
+	push(t, work, map[string]string{"compute/a/compose.yml": "a2", "compute/a/secrets.env": "enc", "README.md": "y", "compute/broken/compose.yml": "c", "compute/broken/secrets.env": "enc", "hub/h/compose.yml": "h2"})
 	sync()
 	if got := strings.Join(rec.events, ","); got != "stack_deployed:a,stack_skipped:broken" {
 		t.Fatalf("events=%v calls=%v", got, calls)
 	}
-	if env, _ := os.ReadFile(filepath.Join(clone, "a", ".env")); string(env) != "SECRET=1\n" {
+	if env, _ := os.ReadFile(filepath.Join(clone, "compute", "a", ".env")); string(env) != "SECRET=1\n" {
 		t.Fatalf("a/.env = %q", env)
 	}
 	if !strings.Contains(strings.Join(calls, "\n"), "docker compose -f a/compose.yml up -d --remove-orphans") {
 		t.Fatalf("calls=%v", calls)
 	}
 
-	push(t, work, map[string]string{"a/compose.yml": "", "a/secrets.env": ""})
+	push(t, work, map[string]string{"compute/a/compose.yml": "", "compute/a/secrets.env": ""})
 	sync()
 	if got := strings.Join(rec.events, ","); got != "stack_removed:a" {
 		t.Fatalf("events=%v calls=%v", got, calls)
 	}
-	if _, err := os.Stat(filepath.Join(clone, "a", ".env")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(clone, "compute", "a", ".env")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("a removed stack's decrypted .env should be deleted")
 	}
 }

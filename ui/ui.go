@@ -1,4 +1,4 @@
-// Package ui is homelab's control page, rendered by gateway on hub: Go
+// Package ui is homelab's control page, rendered by the hub program: Go
 // templates over the same data as GET /status, plus a small script that
 // refreshes the page and sends Wake, Suspend and the switches. Pages are
 // real paths: /, /apps, /apps/{name}, /activity, /system, /settings.
@@ -44,7 +44,7 @@ type Status struct {
 	Stacks            []routes.Stack `json:"stacks"`
 	JobsPending       map[string]int `json:"jobs_pending"`
 	Hub               sysinfo.Info   `json:"hub"`
-	GatewaySince      time.Time      `json:"gateway_since"`
+	ProgramSince      time.Time      `json:"program_since"`
 	Compute           *sysinfo.Info  `json:"compute"`
 	ComputeAt         time.Time      `json:"compute_at"`
 }
@@ -115,7 +115,7 @@ func (h *Handler) page(name string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var st Status
 		if err := json.Unmarshal(h.status(), &st); err != nil {
-			http.Error(w, "gateway status: "+err.Error(), http.StatusInternalServerError)
+			http.Error(w, "hub status: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
 		m := build(st, h.now(), name, r.PathValue("name"), r.URL.Query())
@@ -172,7 +172,7 @@ type app struct {
 }
 
 type hubView struct {
-	Model, Up, GatewayUp string
+	Model, Up, ProgramUp string
 	Mem                  *meter
 }
 
@@ -237,8 +237,8 @@ func build(st Status, now time.Time, page, appName string, q url.Values) model {
 	if st.Hub.UptimeSeconds > 0 {
 		m.Hub.Up = uptime(st.Hub.UptimeSeconds)
 	}
-	if !st.GatewaySince.IsZero() {
-		m.Hub.GatewayUp = uptime(now.Sub(st.GatewaySince).Seconds())
+	if !st.ProgramSince.IsZero() {
+		m.Hub.ProgramUp = uptime(now.Sub(st.ProgramSince).Seconds())
 	}
 	if page == "activity" {
 		m.Activity = buildActivity(st, now, known, awake, q)
@@ -251,7 +251,7 @@ func buildHero(st Status, now time.Time, state string) hero {
 	h := hero{Chip: chip(state, 0), WakeLabel: "Wake"}
 	switch state {
 	case "unknown":
-		h.Kind, h.Word, h.Why = "unknown", "unknown", "gateway hasn’t reached compute yet"
+		h.Kind, h.Word, h.Why = "unknown", "unknown", "hub hasn’t reached compute yet"
 	case "waking":
 		h.Kind, h.Word, h.Why, h.WakeLabel = "asleep", "waking…", "usually under 10 s", "Waking…"
 	case "awake":
@@ -303,7 +303,7 @@ func buildHero(st Status, now time.Time, state string) hero {
 
 func buildApps(st Status, now time.Time, known, awake bool) []app {
 	stacks := st.Stacks
-	if len(stacks) == 0 { // an older gateway only knows its routes
+	if len(stacks) == 0 { // an older hub only knows its routes
 		for _, r := range st.Routes {
 			stacks = append(stacks, routes.Stack{Name: r.Name, Services: []routes.Service{{Name: r.Name}}})
 		}
@@ -349,7 +349,7 @@ func buildApps(st Status, now time.Time, known, awake bool) []app {
 			if u, err := url.Parse(r.URL); err == nil {
 				a.Host = u.Host
 			}
-			a.LastRequest = "none since gateway started"
+			a.LastRequest = "none since hub started"
 			if r.LastRequest != nil {
 				a.LastRequest = clock(*r.LastRequest) + " · " + duration(now.Sub(*r.LastRequest)) + " ago"
 			}

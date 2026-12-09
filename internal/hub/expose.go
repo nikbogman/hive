@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"fmt"
@@ -13,7 +13,7 @@ import (
 
 // Node is a tsnet node named name, with its state in stateDir/name. The first
 // start needs TS_AUTHKEY.
-// ponytail: one tsnet node (tens of MB) per route plus gateway's own; move to
+// ponytail: one tsnet node (tens of MB) per route plus hub's own; move to
 // Tailscale Services if the hub's RAM ever runs short.
 func Node(name, stateDir string) *tsnet.Server {
 	return &tsnet.Server{Hostname: name, Dir: filepath.Join(stateDir, name)}
@@ -31,7 +31,7 @@ func ServeHostname(r routes.Route, stateDir string, next http.Handler) error {
 // ServeNode blocks, serving next on s's port 443. Public nodes use Funnel and
 // get no identity. The rest set the identity header from a WhoIs lookup, and
 // reject a caller with no user profile: this is what `tailscale serve` did
-// when it fronted gateway.
+// when it fronted hub.
 func ServeNode(s *tsnet.Server, public bool, next http.Handler) error {
 	if public {
 		ln, err := s.ListenFunnel("tcp", ":443")

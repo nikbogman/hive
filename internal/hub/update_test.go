@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"net/http"
@@ -12,17 +12,17 @@ import (
 
 func TestRoutesChanged(t *testing.T) {
 	body := `{"idle_minutes":30,"routes":[{"name":"immich","upstream":"http://10.0.0.2:2283","public":false,"wake":true}]}`
-	hostd := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/routes" {
 			http.NotFound(w, r)
 			return
 		}
 		w.Write([]byte(body))
 	}))
-	defer hostd.Close()
+	defer srv.Close()
 
 	file := filepath.Join(t.TempDir(), "routes.json")
-	u := &Updates{HostdURL: hostd.URL, RoutesFile: file, Logger: noopLogger{}, Client: hostd.Client()}
+	u := &Updates{ComputeURL: srv.URL, RoutesFile: file, Logger: noopLogger{}, Client: srv.Client()}
 
 	u.Current, _ = routes.Parse([]byte(`{"idle_minutes":30,"routes":[]}`), "old")
 	if !u.routesChanged(t.Context()) {
@@ -34,7 +34,7 @@ func TestRoutesChanged(t *testing.T) {
 
 	u.Current, _ = routes.Load(file)
 	if u.routesChanged(t.Context()) {
-		t.Fatal("unchanged routes should not restart gateway")
+		t.Fatal("unchanged routes should not restart hub")
 	}
 
 	body = `{"idle_minutes":0,"routes":[]}` // invalid: kept out
@@ -42,9 +42,9 @@ func TestRoutesChanged(t *testing.T) {
 		t.Fatal("invalid routes accepted")
 	}
 
-	hostd.Close() // asleep
+	srv.Close() // asleep
 	if u.routesChanged(t.Context()) {
-		t.Fatal("unreachable hostd should change nothing")
+		t.Fatal("unreachable compute should change nothing")
 	}
 }
 

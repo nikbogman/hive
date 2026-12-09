@@ -14,7 +14,7 @@ import (
 type Route struct {
 	Name string `json:"name"`
 	// Path publishes the route under this prefix on 443, beside /wake, instead
-	// of on its own port. gateway strips the prefix before proxying.
+	// of on its own port. hub strips the prefix before proxying.
 	Path     string `json:"path,omitempty"`
 	Upstream string `json:"upstream"`
 	// Public routes go on Funnel; the rest are tailnet-only.
@@ -40,7 +40,7 @@ type Service struct {
 	Image string `json:"image,omitempty"`
 }
 
-// Job is a stack that runs Jobs from homelab-jobs (its x-jobs block): gateway
+// Job is a stack that runs Jobs from homelab-jobs (its x-jobs block): hub
 // wakes compute while the stack has Jobs pending, and keeps it up for
 // IdleMinutes after the last one.
 type Job struct {
@@ -100,7 +100,7 @@ func Parse(data []byte, path string) (Routes, error) {
 			if !strings.HasPrefix(r.Path, "/") || r.Path == "/" || strings.HasSuffix(r.Path, "/") || r.Path == "/wake" || r.Path == "/settings" {
 				return cfg, fmt.Errorf("%s: route %q: path must look like /name, and not /wake or /settings", path, r.Name)
 			}
-			// Funnel is per node: turning it on for gateway's own would make /wake public too.
+			// Funnel is per node: turning it on for hub's own would make /wake public too.
 			if r.Public {
 				return cfg, fmt.Errorf("%s: route %q: a path route can't be public", path, r.Name)
 			}

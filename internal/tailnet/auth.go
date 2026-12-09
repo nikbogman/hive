@@ -1,5 +1,5 @@
 // Package tailnet holds tailnet identity-header auth and bind-safety
-// helpers. `tailscale serve` (hostd) and gateway's tsnet nodes inject
+// helpers. `tailscale serve` (compute) and hub's tsnet nodes inject
 // Tailscale-User-Login for any tailnet-authenticated caller; these helpers
 // only check it's present.
 package tailnet
@@ -15,9 +15,9 @@ const (
 	IdentityHeader = "Tailscale-User-Login"
 	// LoopbackIdentity is assigned to a caller on 127.0.0.1 with no
 	// identity header -- a script or shell on the device itself. Events
-	// logged from 2026-09-12 to 2026-10-23 carry "waker", the service's
-	// name in between; earlier ones carry "gateway" too.
-	LoopbackIdentity = "gateway"
+	// logged from 2026-09-12 to 2026-10-23 carry "homelab", the service's
+	// name in between; earlier ones carry "hub" too.
+	LoopbackIdentity = "hub"
 )
 
 type contextKey int

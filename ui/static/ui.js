@@ -1,4 +1,4 @@
-// homelab's only script. gateway renders every page; this refreshes #app
+// homelab's only script. The hub program renders every page; this refreshes #app
 // (12 s, 2 s while a Wake or Suspend settles, paused while hidden) and sends
 // Wake, Suspend and the switches, then refreshes at once.
 const app = document.getElementById('app')

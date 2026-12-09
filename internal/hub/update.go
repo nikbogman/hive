@@ -1,4 +1,4 @@
-package gateway
+package hub
 
 import (
 	"bytes"
@@ -15,13 +15,13 @@ import (
 	"github.com/nikbogman/homelab/internal/selfupdate"
 )
 
-// Updates keeps gateway current without a Deploy: every Every, it fetches
-// the routes file from hostd (only answers while compute is awake, which is
-// also the only time the stacks change) and checks for a new gateway release.
-// Either one ends Run, so main exits and systemd restarts gateway on the new
+// Updates keeps hub current without a Deploy: every Every, it fetches
+// the routes file from compute (only answers while compute is awake, which is
+// also the only time the stacks change) and checks for a new hub release.
+// Either one ends Run, so main exits and systemd restarts hub on the new
 // routes or binary.
 type Updates struct {
-	HostdURL   string
+	ComputeURL string
 	RoutesFile string
 	Current    routes.Routes
 	Binary     *selfupdate.Updater // nil: routes only
@@ -34,7 +34,7 @@ type Updates struct {
 	lastErr      string
 }
 
-// Run returns once gateway should restart, after waiting up to a minute for
+// Run returns once hub should restart, after waiting up to a minute for
 // in-flight requests and wakes to finish.
 func (u *Updates) Run(ctx context.Context) {
 	if u.Client == nil {
@@ -56,7 +56,7 @@ func (u *Updates) Run(ctx context.Context) {
 }
 
 func (u *Updates) routesChanged(ctx context.Context) bool {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.HostdURL+"/routes", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.ComputeURL+"/routes", nil)
 	if err != nil {
 		return false
 	}
@@ -69,7 +69,7 @@ func (u *Updates) routesChanged(ctx context.Context) bool {
 	if err != nil || resp.StatusCode != http.StatusOK {
 		return false
 	}
-	next, err := routes.Parse(body, "hostd /routes")
+	next, err := routes.Parse(body, "compute /routes")
 	if err != nil {
 		if !bytes.Equal(body, u.lastRejected) { // once per bad file, not every poll
 			u.lastRejected = body

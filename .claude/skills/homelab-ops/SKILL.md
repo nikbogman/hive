@@ -1,11 +1,11 @@
 ---
 name: homelab-ops
-description: Operate homelab from the Windows dev machine. Use when testing or building homelab's Go code, waking or suspending compute, shipping a gateway/hostd/runner release, running a task Deploy, deploying homelab-jobs or adding its tokens, adding a runner stack stack, or redrawing the architecture diagram.
+description: Operate homelab from the Windows dev machine. Use when testing or building homelab's Go code, waking or suspending compute, shipping a hub/compute/runner release, running a task Deploy, deploying homelab-jobs or adding its tokens, adding a runner stack stack, or redrawing the architecture diagram.
 ---
 
 # Operating homelab
 
-Vocabulary is in `CONTEXT.md` (hub, compute, gateway, hostd, Stack, Job, homelab-jobs, runner stack). Decisions are in `DESIGN.md`.
+Vocabulary is in `CONTEXT.md` (hub, compute, hub program, compute program, homelab node, Stack, Job, homelab-jobs, runner stack). Decisions are in `DESIGN.md`.
 
 ## Tools live in WSL
 
@@ -22,7 +22,7 @@ EOF
 MSYS_NO_PATHCONV=1 wsl.exe -d Debian -e sh /mnt/c/.../run.sh
 ```
 
-- **Tests:** always in WSL. On Windows, `internal/gateway` (Linux-only WoL syscall) and `internal/hostd` (path separators) fail for reasons unrelated to your change.
+- **Tests:** always in WSL. On Windows, `internal/hub` (Linux-only WoL syscall) and `internal/compute` (path separators) fail for reasons unrelated to your change.
 - **Builds:** `GOOS=linux go build ./...` works on Windows for a quick check.
 - **gofmt:** the worktree has CRLF (`core.autocrlf=true`). Check with `tr -d '\r' < f | gofmt -d`.
 
@@ -30,25 +30,25 @@ MSYS_NO_PATHCONV=1 wsl.exe -d Debian -e sh /mnt/c/.../run.sh
 
 WSL can't resolve tailnet names. Use LAN IPs: hub `192.168.0.17`, compute `192.168.0.196`. Sudo passwords are in the root `.env` (`*_SUDO_PASSWORD`); load it with `set -a; . ./.env; set +a`. Never print them.
 
-- **Wake compute:** `ssh root@192.168.0.17 'curl -s -X POST http://127.0.0.1:5000/wake'`. This is gateway's loopback listener; a manual Wake is never auto-suspended.
-- **gateway logs:** `printf '%s\n' "$HUB_SUDO_PASSWORD" | ssh root@192.168.0.17 "sudo -S -p '' journalctl -u gateway -n 30 --no-pager"`
+- **Wake compute:** `ssh root@192.168.0.17 'curl -s -X POST http://127.0.0.1:5000/wake'`. This is the hub program's loopback listener; a manual Wake is never auto-suspended.
+- **hub logs:** `printf '%s\n' "$HUB_SUDO_PASSWORD" | ssh root@192.168.0.17 "sudo -S -p '' journalctl -u hub -n 30 --no-pager"`
 
 ## Shipping
 
 | What changed | How it ships |
 |---|---|
-| Go code in gateway, hostd or runner | Push `main`, wait for CI (`gh run watch <id> --exit-status`), then tag `vX.Y.Z` and push the tag. gateway and hostd update themselves; runner ships as the `runner-linux-amd64` release asset. |
-| hub's base system (`deployments/hub`: packages, zram, tailscaled) | `task --dry hub`, then `task hub`; it prints changed/ok per step and never touches gateway or apps. If it stops at tailscale, run `tailscale up --auth-key=...` on hub once. Apps on hub (Home Assistant) are in the deploys repo: `hub/apply.sh <app>` there. |
-| gateway's env or unit (`Taskfile.yml` `ENV:`) | A Deploy: check out the release tag clean, then `task --dry gateway`, then `task gateway`. A build that isn't a clean tag pins the binary and stops self-update. |
-| Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; hostd syncs it while compute is awake. |
+| Go code in hub, compute or runner | Push `main`, wait for CI (`gh run watch <id> --exit-status`), then tag `vX.Y.Z` and push the tag. hub and compute update themselves; runner ships as the `runner-linux-amd64` release asset. |
+| hub's base system (`deployments/hub`: packages, Docker, zram, tailscaled) | `task --dry hub`, then `task hub`; it prints changed/ok per step and never touches the hub program or its stacks. If it stops at tailscale, run `tailscale up --auth-key=...` on hub once. |
+| The hub program's env or unit (`Taskfile.yml` `ENV:`) | A Deploy: check out the release tag clean, then `task --dry hub-program`, then `task hub-program`. A build that isn't a clean tag pins the binary and stops self-update. |
+| Stacks, `x-route`, `x-jobs` | Push the deploys repo's `main`; each machine's program syncs its folder (`compute/` while compute is awake, `hub/` within minutes). |
 | homelab-jobs | `npx wrangler deploy` in `deployments/homelab-jobs` (tests: `npx vitest run`, `npx tsc -p .`). |
-| The UI | Part of gateway: tag a release. To check a change locally, serve `ui.New` with a fake status from a throwaway test and screenshot it at phone width. |
+| The UI | Part of the hub program: tag a release. To check a change locally, serve `ui.New` with a fake status from a throwaway test and screenshot it at phone width. |
 
 Deploys are manual only: run `task` only when the user asks.
 
 ## homelab-jobs tokens
 
-The Worker reads three secrets. `GATEWAY_TOKEN` is a string; `APP_TOKENS` and `STACK_TOKENS` are JSON maps from name to token. `wrangler secret put` replaces the whole value, so read what's there from the user's records first. Never invent a value or print one.
+The Worker reads three secrets. `HUB_TOKEN` is a string; `APP_TOKENS` and `STACK_TOKENS` are JSON maps from name to token. `wrangler secret put` replaces the whole value, so read what's there from the user's records first. Never invent a value or print one.
 
 1. Generate a token: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 2. Write the updated map to a scratch file, then `npx wrangler secret bulk <file>`, then delete the file.
@@ -57,7 +57,7 @@ The Worker reads three secrets. `GATEWAY_TOKEN` is a string; `APP_TOKENS` and `S
 
 ## Adding a runner stack
 
-Follow "Job stacks" in the deploys README: the worker process speaks JSON lines, the image uses `ENTRYPOINT ["runner", "--", ...]`, the stack has an `x-jobs` block, and the stack token is added as above. gateway only watches stacks listed in hostd's `/routes`, so hostd must run v0.5.0 or later.
+Follow "Job stacks" in the deploys README: the worker process speaks JSON lines, the image uses `ENTRYPOINT ["runner", "--", ...]`, the stack has an `x-jobs` block, and the stack token is added as above. hub only watches stacks listed in the compute program's `/routes`, so compute must run v0.5.0 or later.
 
 ## The architecture diagram
 

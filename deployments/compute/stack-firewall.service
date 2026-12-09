@@ -1,6 +1,6 @@
 # /etc/systemd/system/stack-firewall.service on compute, shipped by
 # `task firewall`. Gated stacks publish plain HTTP on compute's LAN IP;
-# this drops connections to those ports from anyone but the hub's gateway.
+# this drops connections to those ports from anyone but hub (the hub program's proxy).
 # Docker's published ports bypass ufw/INPUT, so the rules go in DOCKER-USER,
 # matched on the pre-DNAT port (Docker's documented pattern). They live in a
 # chain of their own, so stopping or restarting the unit removes exactly what

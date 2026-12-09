@@ -1,4 +1,4 @@
-package hostd
+package compute
 
 import (
 	"encoding/json"

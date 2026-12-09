@@ -1,7 +1,7 @@
-// routes prints gateway's routes file, built from the x-route extension in
+// routes prints hub's routes file, built from the x-route extension in
 // each <stacks dir>/*/compose.yml, or with -ports the upstream ports of those
 // routes, for stack-firewall. `docker compose config` needs each stack's .env,
-// but not Docker or compute. hostd does the same on compute (GET /routes).
+// but not Docker or compute. compute does the same on compute (GET /routes).
 package main
 
 import (

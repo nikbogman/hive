@@ -1,8 +1,8 @@
-// Package gateway is hub's one service. It sends Wake-on-LAN, either for
+// Package hub is hub's one service. It sends Wake-on-LAN, either for
 // the UI's Wake (POST /wake, straight from the browser) or on a request to
 // a stack route that asks for it, and reverse-proxies those routes. It's on
 // hub because the magic packet is a LAN broadcast.
-package gateway
+package hub
 
 import (
 	"net/http"

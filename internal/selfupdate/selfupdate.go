@@ -29,8 +29,8 @@ var releaseTag = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
 // Updater checks Repo's latest release for Asset.
 type Updater struct {
 	BaseURL string // https://github.com/<owner>/<repo>
-	Asset   string // e.g. gateway-linux-armv6
-	BinPath string // the running binary, e.g. /usr/local/bin/gateway
+	Asset   string // e.g. hub-linux-armv6
+	BinPath string // the running binary, e.g. /usr/local/bin/hub
 	Version string // the running binary's version, from -ldflags
 	Client  *http.Client
 }
