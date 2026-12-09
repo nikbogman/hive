@@ -1,24 +1,26 @@
-# /etc/systemd/system/stack-firewall.service on comb, shipped by
-# `task firewall`. Gated stacks publish plain HTTP on comb's LAN IP;
-# this drops connections to those ports from anyone but scout's gateway.
-# Docker's published ports bypass ufw/INPUT, so the rule goes in DOCKER-USER,
-# matched on the pre-DNAT port (Docker's documented pattern).
+# /etc/systemd/system/stack-firewall.service on compute, shipped by
+# `task firewall`. Gated stacks publish plain HTTP on compute's LAN IP;
+# this drops connections to those ports from anyone but the hub's gateway.
+# Docker's published ports bypass ufw/INPUT, so the rules go in DOCKER-USER,
+# matched on the pre-DNAT port (Docker's documented pattern). They live in a
+# chain of their own, so stopping or restarting the unit removes exactly what
+# it added, whatever ALLOW and PORTS were before.
 [Unit]
-Description=stack-firewall -- gated stack ports reachable only from scout
+Description=stack-firewall -- gated stack ports reachable only from the hub
 After=docker.service
 Requires=docker.service
-# Restarts with Docker, so the rule is back whenever Docker rebuilt its chains.
+# Restarts with Docker, so the rules are back whenever Docker rebuilt its chains.
 PartOf=docker.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-# scout's LAN IP, and the published ports of every gated stack
+# The hub's LAN IP, and the published ports of every gated stack
 # (set by `task firewall` from the stacks repo; this value is a placeholder).
 Environment=ALLOW=192.168.0.17
 Environment="PORTS=2283 3000"
-ExecStart=/bin/sh -c 'for p in $PORTS; do r="DOCKER-USER -p tcp -m conntrack --ctorigdstport $p --ctdir ORIGINAL ! -s $ALLOW -j DROP"; iptables -C $r 2>/dev/null || iptables -I $r; done'
-ExecStop=/bin/sh -c 'for p in $PORTS; do iptables -D DOCKER-USER -p tcp -m conntrack --ctorigdstport $p --ctdir ORIGINAL ! -s $ALLOW -j DROP 2>/dev/null; done; true'
+ExecStart=/bin/sh -c 'iptables -N STACK-FIREWALL 2>/dev/null; iptables -F STACK-FIREWALL; for p in $PORTS; do iptables -A STACK-FIREWALL -p tcp -m conntrack --ctorigdstport $p --ctdir ORIGINAL ! -s $ALLOW -j DROP; done; iptables -C DOCKER-USER -j STACK-FIREWALL 2>/dev/null || iptables -I DOCKER-USER -j STACK-FIREWALL'
+ExecStop=/bin/sh -c 'iptables -D DOCKER-USER -j STACK-FIREWALL 2>/dev/null; iptables -F STACK-FIREWALL 2>/dev/null; iptables -X STACK-FIREWALL 2>/dev/null; true'
 
 [Install]
 WantedBy=multi-user.target docker.service
