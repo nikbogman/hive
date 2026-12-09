@@ -54,8 +54,10 @@ func TestStackSync(t *testing.T) {
 	origin, work, clone := filepath.Join(root, "origin"), filepath.Join(root, "work"), filepath.Join(root, "clone")
 	git(t, root, "init", "-q", "--bare", "-b", "main", origin)
 	git(t, root, "clone", "-q", origin, work)
-	push(t, work, map[string]string{"compute/a/compose.yml": "a1", "compute/b/compose.yml": "b1", "hub/h/compose.yml": "h1", "README.md": "x"})
+	// Cloned before compute/ existed, as on the machines after the move to folders.
+	push(t, work, map[string]string{"README.md": "x"})
 	git(t, root, "clone", "-q", origin, clone)
+	push(t, work, map[string]string{"compute/a/compose.yml": "a1", "compute/b/compose.yml": "b1", "hub/h/compose.yml": "h1"})
 
 	rec := &eventRecorder{}
 	// compute's folder: the hub/ stacks in the same repo are never touched.

@@ -65,6 +65,11 @@ func (s *StackSync) Sync(ctx context.Context) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	// git runs inside Dir, which a clone made before this machine's folder
+	// existed doesn't have yet; the reset below fills it.
+	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+		return err
+	}
 	if _, err := s.run(ctx, "git", "fetch", "--quiet", "origin", "main"); err != nil {
 		return err
 	}
