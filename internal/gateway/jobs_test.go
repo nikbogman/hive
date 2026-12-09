@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/homelab/internal/routes"
 )
 
-// hive-jobs pushes a pending Job for an x-jobs Stack: gateway Wakes comb,
+// homelab-jobs pushes a pending Job for an x-jobs Stack: gateway Wakes comb,
 // for that Stack, and pushes the idle deadline out.
 func TestJobsWatchWakesForPendingJobs(t *testing.T) {
 	hiveJobs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

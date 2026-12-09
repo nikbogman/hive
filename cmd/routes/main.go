@@ -10,7 +10,7 @@ import (
 	"log"
 	"strings"
 
-	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/homelab/internal/routes"
 )
 
 func main() {

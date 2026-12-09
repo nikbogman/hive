@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/nikbogman/hive/internal/cors"
-	"github.com/nikbogman/hive/internal/eventlog"
-	"github.com/nikbogman/hive/internal/hostd"
-	"github.com/nikbogman/hive/internal/selfupdate"
+	"github.com/nikbogman/homelab/internal/cors"
+	"github.com/nikbogman/homelab/internal/eventlog"
+	"github.com/nikbogman/homelab/internal/hostd"
+	"github.com/nikbogman/homelab/internal/selfupdate"
 )
 
 // version is set at build time (-ldflags "-X main.version=..."): a release

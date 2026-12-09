@@ -11,8 +11,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/nikbogman/hive/internal/routes"
-	"github.com/nikbogman/hive/internal/selfupdate"
+	"github.com/nikbogman/homelab/internal/routes"
+	"github.com/nikbogman/homelab/internal/selfupdate"
 )
 
 // Updates keeps gateway current without a Deploy: every Every, it fetches

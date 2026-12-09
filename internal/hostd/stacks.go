@@ -13,8 +13,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/nikbogman/hive/internal/routes"
-	"github.com/nikbogman/hive/internal/tailnet"
+	"github.com/nikbogman/homelab/internal/routes"
+	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
 // DefaultIdleMinutes is the routes file's default idle time, as in cmd/routes.

@@ -7,8 +7,8 @@ package gateway
 import (
 	"net/http"
 
-	"github.com/nikbogman/hive/internal/httpresponse"
-	"github.com/nikbogman/hive/internal/tailnet"
+	"github.com/nikbogman/homelab/internal/httpresponse"
+	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
 type Sender interface {

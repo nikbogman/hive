@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nikbogman/hive/internal/cors"
-	"github.com/nikbogman/hive/internal/eventlog"
-	"github.com/nikbogman/hive/internal/gateway"
-	"github.com/nikbogman/hive/internal/routes"
-	"github.com/nikbogman/hive/internal/tailnet"
+	"github.com/nikbogman/homelab/internal/cors"
+	"github.com/nikbogman/homelab/internal/eventlog"
+	"github.com/nikbogman/homelab/internal/gateway"
+	"github.com/nikbogman/homelab/internal/routes"
+	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
 // version is set at build time (-ldflags "-X main.version=..."): a release
@@ -100,7 +100,7 @@ func main() {
 		if probeAddr == "" {
 			log.Print("gateway: x-jobs stacks but no route to probe comb with; Jobs won't Wake it")
 		}
-		log.Printf("gateway: watching hive-jobs for %d stack(s)", len(rs.Jobs))
+		log.Printf("gateway: watching homelab-jobs for %d stack(s)", len(rs.Jobs))
 		go (&gateway.JobsWatch{URL: cfg.JobsURL, Token: cfg.JobsToken, Jobs: rs.Jobs, Router: router, ProbeAddr: probeAddr}).Run(context.Background())
 	}
 

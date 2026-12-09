@@ -15,9 +15,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/nikbogman/hive/internal/httpresponse"
-	"github.com/nikbogman/hive/internal/routes"
-	"github.com/nikbogman/hive/internal/tailnet"
+	"github.com/nikbogman/homelab/internal/httpresponse"
+	"github.com/nikbogman/homelab/internal/routes"
+	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
 // Router fronts the stacks in the routes file: it wakes comb on request
@@ -57,7 +57,7 @@ type Router struct {
 	pending     pendingWake
 	routeStats  []*routeStat
 	stacks      []routes.Stack
-	jobsPending map[string]int // hive-jobs' latest counts per Stack
+	jobsPending map[string]int // homelab-jobs' latest counts per Stack
 	kick        chan struct{}
 }
 

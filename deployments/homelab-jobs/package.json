@@ -1,5 +1,5 @@
 {
-  "name": "hive-jobs",
+  "name": "homelab-jobs",
   "private": true,
   "type": "module",
   "scripts": {

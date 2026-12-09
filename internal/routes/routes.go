@@ -40,7 +40,7 @@ type Service struct {
 	Image string `json:"image,omitempty"`
 }
 
-// Job is a stack that runs Jobs from hive-jobs (its x-jobs block): gateway
+// Job is a stack that runs Jobs from homelab-jobs (its x-jobs block): gateway
 // wakes comb while the stack has Jobs pending, and keeps it up for
 // IdleMinutes after the last one.
 type Job struct {

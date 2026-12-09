@@ -22,8 +22,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: hive-jobs tests
-        working-directory: deployments/hive-jobs
+      - name: homelab-jobs tests
+        working-directory: deployments/homelab-jobs
         run: npm ci && npx tsc -p . && npm test
       - name: Build release assets
         env:

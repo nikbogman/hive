@@ -1,4 +1,4 @@
-module github.com/nikbogman/hive
+module github.com/nikbogman/homelab
 
 go 1.27.3
 

@@ -3,8 +3,8 @@ package gateway
 import (
 	"strings"
 
-	"github.com/nikbogman/hive/internal/env"
-	"github.com/nikbogman/hive/internal/selfupdate"
+	"github.com/nikbogman/homelab/internal/env"
+	"github.com/nikbogman/homelab/internal/selfupdate"
 )
 
 // EnvConfig is Config plus everything else the gateway reads from the
@@ -19,7 +19,7 @@ type EnvConfig struct {
 	Hostname   string // gateway's own tsnet node: /wake, /settings, path routes
 	StateFile  string // auto-wake/suspend switches and autoWoken, across restarts
 	Update     selfupdate.Config
-	// hive-jobs, for Stacks with x-jobs. Both empty: no Jobs, routes only.
+	// homelab-jobs, for Stacks with x-jobs. Both empty: no Jobs, routes only.
 	JobsURL, JobsToken string
 }
 

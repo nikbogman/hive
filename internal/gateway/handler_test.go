@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/nikbogman/hive/internal/tailnet"
+	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
 const (

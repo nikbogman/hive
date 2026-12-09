@@ -5,4 +5,4 @@
 
 # Keep the language bar about the code: design boards are docs, Worker types are generated.
 designs/** linguist-documentation
-deployments/hive-jobs/worker-configuration.d.ts linguist-generated
+deployments/homelab-jobs/worker-configuration.d.ts linguist-generated

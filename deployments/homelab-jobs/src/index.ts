@@ -1,4 +1,4 @@
-// hive-jobs: apps enqueue Jobs for a Stack, bee on comb claims and runs them,
+// homelab-jobs: apps enqueue Jobs for a Stack, bee on comb claims and runs them,
 // and gateway on scout holds a WebSocket here to Wake comb while any are
 // pending. Every connection starts from the caller: nothing here calls out.
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";

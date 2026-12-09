@@ -1,8 +1,8 @@
 package hostd
 
 import (
-	"github.com/nikbogman/hive/internal/env"
-	"github.com/nikbogman/hive/internal/selfupdate"
+	"github.com/nikbogman/homelab/internal/env"
+	"github.com/nikbogman/homelab/internal/selfupdate"
 )
 
 // EnvConfig holds hostd runtime configuration read from the process

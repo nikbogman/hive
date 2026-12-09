@@ -1,5 +1,5 @@
 // bee is the entrypoint of a bee worker: the Stack container that runs Jobs
-// from hive-jobs. It feeds each Job to the Stack's worker process, one JSON
+// from homelab-jobs. It feeds each Job to the Stack's worker process, one JSON
 // line in and one out (internal/worker):
 //
 //	ENTRYPOINT ["bee", "--", "python", "worker.py"]
@@ -14,8 +14,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/nikbogman/hive/internal/worker"
-	"github.com/nikbogman/hive/internal/env"
+	"github.com/nikbogman/homelab/internal/worker"
+	"github.com/nikbogman/homelab/internal/env"
 )
 
 var version = "dev"

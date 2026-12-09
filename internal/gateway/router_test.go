@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/homelab/internal/routes"
 )
 
 type noopLogger struct{}

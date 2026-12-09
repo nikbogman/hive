@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/nikbogman/hive/internal/httpresponse"
-	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/homelab/internal/httpresponse"
+	"github.com/nikbogman/homelab/internal/routes"
 )
 
 // eventsKept is how far back GET /status reports wakes and suspends: the UI
@@ -153,7 +153,7 @@ type status struct {
 	AutoSuspend       bool           `json:"suspend"`
 	Routes            []routeStatus  `json:"routes"`
 	Stacks            []routes.Stack `json:"stacks"`
-	// JobsPending is hive-jobs' queued + running Jobs per Stack, as last pushed.
+	// JobsPending is homelab-jobs' queued + running Jobs per Stack, as last pushed.
 	JobsPending map[string]int `json:"jobs_pending"`
 }
 

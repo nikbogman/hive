@@ -1,4 +1,4 @@
-// Package worker runs a bee worker's Jobs: it claims them from hive-jobs and
+// Package worker runs a bee worker's Jobs: it claims them from homelab-jobs and
 // hands each to a long-running worker process as one JSON line on its stdin,
 // then reads one JSON line back from its stdout. The worker process can be in
 // any language and needs no SDK or server.
@@ -35,7 +35,7 @@ type reply struct {
 }
 
 type Bee struct {
-	URL    string // hive-jobs, e.g. https://hive-jobs.<account>.workers.dev
+	URL    string // homelab-jobs, e.g. https://homelab-jobs.<account>.workers.dev
 	Token  string // the Stack's token: it says which Stack this is
 	Cmd    []string
 	Client *http.Client

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/homelab/internal/routes"
 )
 
 func TestRoutesChanged(t *testing.T) {

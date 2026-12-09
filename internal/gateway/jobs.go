@@ -9,15 +9,15 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/nikbogman/hive/internal/routes"
+	"github.com/nikbogman/homelab/internal/routes"
 )
 
 // JobsWatch Wakes compute while a Stack with an x-jobs block has Jobs pending in
-// hive-jobs, and keeps it up for that Stack's idle_minutes after the last
-// one. hive-jobs pushes the counts over a WebSocket that gateway dials out
+// homelab-jobs, and keeps it up for that Stack's idle_minutes after the last
+// one. homelab-jobs pushes the counts over a WebSocket that gateway dials out
 // to, so nothing on hub is reachable from Cloudflare.
 type JobsWatch struct {
-	URL, Token string // hive-jobs and gateway's token for it
+	URL, Token string // homelab-jobs and gateway's token for it
 	Jobs       []routes.Job
 	Router     *Router
 	// ProbeAddr is a Stack's upstream on compute, which the Wake polls until it
@@ -52,7 +52,7 @@ func (j *JobsWatch) Run(ctx context.Context) {
 		if time.Since(connected) > time.Minute {
 			backoff = time.Second
 		}
-		log.Printf("gateway: hive-jobs socket: %v; reconnecting in %s", err, backoff)
+		log.Printf("gateway: homelab-jobs socket: %v; reconnecting in %s", err, backoff)
 		if p, err := j.poll(ctx); err == nil {
 			send(counts, p)
 		}
@@ -76,7 +76,7 @@ func (j *JobsWatch) stream(ctx context.Context, counts chan map[string]int) erro
 		return err
 	}
 	defer c.CloseNow()
-	// hive-jobs answers "ping" with "pong" without waking its DO; a socket
+	// homelab-jobs answers "ping" with "pong" without waking its DO; a socket
 	// that stays silent for three pings is dead, Wi-Fi drop or not.
 	go func() {
 		t := time.NewTicker(30 * time.Second)
@@ -121,7 +121,7 @@ func (j *JobsWatch) poll(ctx context.Context) (map[string]int, error) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("hive-jobs /pending: %s", resp.Status)
+		return nil, fmt.Errorf("homelab-jobs /pending: %s", resp.Status)
 	}
 	var msg struct {
 		Pending map[string]int `json:"pending"`
@@ -173,7 +173,7 @@ func (g *Router) JobPending(stack string, idle time.Duration, probeAddr string) 
 	}
 }
 
-// SetJobsPending records hive-jobs' latest counts, for GET /status.
+// SetJobsPending records homelab-jobs' latest counts, for GET /status.
 func (g *Router) SetJobsPending(p map[string]int) {
 	g.statusMu.Lock()
 	defer g.statusMu.Unlock()
