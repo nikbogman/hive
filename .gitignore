@@ -15,3 +15,6 @@ dist/
 /.claude/settings.local.json
 
 .wrangler/
+
+# Local design notes and plans, kept out of git
+/.scratch/
