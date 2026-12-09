@@ -28,7 +28,7 @@ type EnvConfig struct {
 func ConfigFromEnv() EnvConfig {
 	return EnvConfig{
 		Config: Config{
-			MACAddress: macFromEnv(),
+			MACAddress: env.MustEnv("COMPUTE_MAC_ADDRESS"),
 			BindHost:   env.EnvOr("GATEWAY_HOST", "127.0.0.1"),
 		},
 		Port:       env.EnvOr("GATEWAY_PORT", "5000"),
@@ -42,14 +42,4 @@ func ConfigFromEnv() EnvConfig {
 		JobsURL:    strings.TrimRight(env.EnvOr("HIVE_JOBS_URL", ""), "/"),
 		JobsToken:  env.EnvOr("HIVE_JOBS_GATEWAY_TOKEN", ""),
 	}
-}
-
-// macFromEnv reads COMPUTE_MAC_ADDRESS, falling back to its old name COMB_MAC_ADDRESS
-// so a unit file from before the rename still starts after a self-update.
-// ponytail: drop the fallback once every deployed unit sets COMPUTE_MAC_ADDRESS.
-func macFromEnv() string {
-	if v := env.EnvOr("COMB_MAC_ADDRESS", ""); v != "" && env.EnvOr("COMPUTE_MAC_ADDRESS", "") == "" {
-		return v
-	}
-	return env.MustEnv("COMPUTE_MAC_ADDRESS")
 }
