@@ -62,16 +62,24 @@ def cross(x, y, s=10):
 LOGOS = json.load(open(os.path.join(os.path.dirname(__file__), "architecture-logos.json"), encoding="utf-8"))["icons"]
 
 
-def logos(xr, y, slugs, size=20, color="#D0D0D0"):
-    """Draws logos right-aligned, ending at xr."""
-    for i, s in enumerate(reversed(slugs)):
-        x = xr - size - i * (size + 8)
-        add(f'<g transform="translate({x} {y}) scale({size / 24:.3f})"><title>{s}</title><path d="{LOGOS[s]}" fill="{color}"/></g>')
+# Brand colours from Simple Icons; GitHub's near-black is swapped for white on this dark ground.
+BRAND = {"cloudflare": "#F38020", "cloudflarepages": "#F38020", "cloudflareworkers": "#F38020", "go": "#00ADD8",
+         "homeassistant": "#18BCF2", "claude": "#D97757", "ubuntu": "#E95420", "docker": "#2496ED",
+         "grafana": "#F46800", "github": "#F2F2F2"}
+
+
+def logos(x, y, slugs, size=20, dim=False, right=True):
+    """Draws logos in a row; right=True ends the row at x, else starts it there."""
+    if right:
+        x -= len(slugs) * size + (len(slugs) - 1) * 8
+    for i, s in enumerate(slugs):
+        op = ' opacity=".45"' if dim else ""
+        add(f'<g transform="translate({x + i * (size + 8)} {y}) scale({size / 24:.4f})"{op}><title>{s}</title><path d="{LOGOS[s]}" fill="{BRAND[s]}"/></g>')
 
 
 def card(x, y, w, h, title, sub=None, mk=None, dash=None, lines=(), tech=()):
     rect(x, y, w, h, ZONE if dash else PANEL, DIM if dash else LINE, dash=dash)
-    logos(x + w - 14, y + 15, tech, color=DIM if dash else "#D0D0D0")
+    logos(x + w - 14, y + 14, tech, dim=bool(dash))
     tx = x + 16
     if mk:
         mark(mk, x + 14, y + 12, 26, DIM if dash else TEXT)
@@ -86,10 +94,9 @@ def card(x, y, w, h, title, sub=None, mk=None, dash=None, lines=(), tech=()):
         ty += 20
 
 
-def zone(x, y, w, h, title, tech=()):
+def zone(x, y, w, h, title):
     rect(x, y, w, h, ZONE, LINE, r=14)
     text(x + 20, y + 28, title, TEXT, 15, 600)
-    logos(x + 20 + len(title) * 9 + 8 + 18 * len(tech) + 8 * (len(tech) - 1), y + 13, tech, color=TEXT)
 
 
 def edge(d, color=MUTED, dashed=False, label=None, lx=0, ly=0, anchor="start"):
@@ -127,7 +134,8 @@ square(lx + 420, ly - 5, "awake"); square(lx + 436, ly - 5, "asleep"); text(lx +
 card(30, 420, 190, 84, "phone / laptop", "on the tailnet", mk="phone")
 
 # Cloudflare.
-zone(280, 100, 1010, 190, "Cloudflare", tech=["cloudflare"])
+zone(280, 100, 1010, 190, "Cloudflare")
+logos(380, 112, ["cloudflare"], right=False)
 text(1270, 128, "every connection to it starts at home", MUTED, 12, anchor="end")
 card(300, 140, 270, 130, "homelab UI", "control page, on Pages", lines=[("app.js", True)], tech=["cloudflarepages"])
 card(610, 140, 340, 130, "homelab-jobs", "Worker + Durable Object (SQLite)", lines=[("holds the Jobs; never calls out", False), ("/pending  /claim  WebSocket", True)], tech=["cloudflareworkers"])
@@ -139,23 +147,22 @@ rect(300, 392, 680, 180, PANEL)
 mark("hub", 316, 400, 28)
 text(354, 421, "hub", TEXT, 16, 600)
 status(915, 421, "awake", "always on")
-card(320, 440, 230, 116, "gateway", mk="waker", lines=[(f"waker.{TN}.ts.net", True), ("/wake  /status  /settings", True), ("Wake-on-LAN, proxy", False)], tech=["go", "tailscale"])
+card(320, 440, 230, 116, "gateway", mk="waker", lines=[(f"waker.{TN}.ts.net", True), ("/wake  /status  /settings", True), ("Wake-on-LAN, proxy", False)], tech=["go"])
 card(590, 440, 200, 116, "Home Assistant", lines=[(f"hub.{TN}.ts.net", True), ("via tailscale serve", False)], tech=["homeassistant"])
-card(810, 440, 110, 116, "agent", mk="agent", dash="5 4", lines=[("phase 3", False), ("sandboxed", False), ("Claude Code", False)])
-logos(908, 536, ["claude"], 16, color=DIM)
+card(810, 440, 150, 116, "agent", mk="agent", dash="5 4", lines=[("phase 3", False), ("sandboxed", False), ("Claude Code", False)], tech=["claude"])
 
 rect(300, 620, 680, 260, PANEL)
 mark("compute", 316, 628, 28)
 text(354, 649, "compute", TEXT, 16, 600)
-logos(484, 633, ["ubuntu", "docker"], color=TEXT)
+logos(430, 632, ["ubuntu", "docker"], right=False)
 status(915, 649, "asleep", "sleeps when idle")
 card(320, 676, 180, 180, "hostd", "outside Docker", lines=[("/suspend  /health", True), ("/routes", True), ("via tailscale serve", False)], tech=["go"])
-card(520, 676, 230, 180, "Stacks", "Docker Compose, sops", lines=[(f"immich.{TN}.ts.net", True), ("db: Postgres, Valkey", False)], tech=["docker", "immich", "postgresql"])
+card(520, 676, 230, 180, "app stacks", "Docker Compose, sops", lines=[(f"immich.{TN}.ts.net", True), ("db: Postgres, Valkey", False)], tech=["docker"])
 square(536, 805, "awake")
 text(554, 815, "firewall: from hub only", MUTED, 12)
 cross(536, 828, 10)
 text(554, 837, "any other host: blocked", MUTED, 12)
-card(770, 676, 190, 180, "runner stacks", "Stacks that run Jobs", lines=[("runner -- worker", True), ("e.g. unreel", False)], tech=["docker", "go"])
+card(770, 676, 190, 180, "runner stacks", "Jobs, apart from app stacks", lines=[("runner: claims a Job,", False), ("keeps its lease, pipes it", False), ("to the stack's worker", False), ("runner -- worker.py", True), ("e.g. unreel", False)], tech=["go"])
 
 # Outside.
 rect(1040, 350, 250, 550, ZONE, LINE, r=14)
@@ -166,13 +173,11 @@ card(1060, 700, 210, 116, "GitHub", "deploys repo, releases", tech=["github"])
 # Edges.
 edge("M125 420V205H298", MUTED, False, "loads the UI", 138, 320)
 edge("M222 480H318", GREEN, False, "tailnet", 232, 472)
-logos(296, 458, ["tailscale"], 16)
 edge("M125 505V766H318", MUTED, False, "tailnet", 138, 758)
-logos(200, 744, ["tailscale"], 16)
 edge("M360 556V618", GREEN, False, "Wake-on-LAN", 370, 598)
 edge("M540 556V674", GREEN, False, "proxy", 550, 598)
 edge("M500 440V325H720V272", YELLOW, True, "WebSocket: pending Jobs", 510, 318)
-edge("M940 674V272", MUTED, False, "claims Jobs, heartbeats", 932, 318, "end")
+edge("M940 674V596H968V300H930V272", MUTED, False, "runner claims Jobs, heartbeats", 960, 320, "end")
 edge("M1008 205H952", MUTED, False, "enqueue", 980, 196, "middle")
 edge("M982 498H1058", MUTED, False, "events", 1020, 490, "middle")
 edge("M982 756H1058", MUTED, False, "pulls", 1020, 748, "middle")
