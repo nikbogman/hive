@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Activity, immich</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0A0A}
+::selection{background:#39E75F;color:#0A0A0A}
+a{color:#F2F2F2;text-underline-offset:3px}a:hover{color:#FFFFFF}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #F2F2F2;outline-offset:3px}
+.m{font-family:'JetBrains Mono',monospace}
+.hd{display:flex;justify-content:space-between;align-items:center;height:32px}
+.wm{display:flex;align-items:center;gap:8px;font-size:20px;line-height:24px;font-weight:700;font-stretch:112%;letter-spacing:-0.02em}
+.pn{background:#141414;border:1px solid #2A2A2A;border-radius:10px}
+.h2{margin:0;font-size:18px;line-height:24px;font-weight:650}
+.sq{display:inline-block;width:10px;height:10px;box-sizing:border-box;flex-shrink:0}
+.btn{height:52px;border-radius:8px;font-family:inherit;font-size:17px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;text-decoration:none;color:#F2F2F2}
+.tabs{position:sticky;bottom:0;margin:auto -20px 0;background:#0A0A0A;border-top:1px solid #2A2A2A;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 2px 18px}
+.tab{min-height:56px;margin-top:-1px;border-top:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#A6A6A6;font-size:12px;line-height:16px;font-weight:500}
+.tab[aria-current]{border-top-color:#F2F2F2;color:#F2F2F2;font-weight:650}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 900px; box-sizing: border-box; padding: 20px 20px 0; background: #0A0A0A; color: #F2F2F2; font-family: 'Archivo', system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+
+<header class="hd">
+<span class="wm"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 32 32"><path d="M16 4L28 13V28H4V13Z" fill="none" stroke="#F2F2F2" stroke-width="3"/><rect x="17" y="15" width="7" height="7" fill="#39E75F"/></svg>homelab</span>
+<span class="m" style="font-size: 12px; color: #A6A6A6">21:25</span>
+</header>
+
+<h1 style="margin: 0; font-size: 28px; line-height: 32px; font-weight: 700; font-stretch: 112%; letter-spacing: -0.02em">Activity</h1>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div role="img" aria-label="Today: awake 08:14 to 08:52, 13:05 to 13:40, 19:20 to 19:58, and since 21:07" style="position: relative; height: 28px; background: #141414; border: 1px solid #2A2A2A; border-radius: 4px; overflow: hidden">
+<div style="position: absolute; top: 0; bottom: 0; left: 34.31%; width: 2.64%; background: #39E75F"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 54.51%; width: 2.43%; background: #39E75F"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 80.56%; width: 2.64%; background: #39E75F"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 87.99%; width: 1.25%; background: #39E75F"></div>
+<div style="position: absolute; top: 0; bottom: 0; left: 89.24%; width: 2px; background: #F2F2F2"></div>
+</div>
+<div class="m" style="display: flex; justify-content: space-between; font-size: 11px; line-height: 14px; color: #A6A6A6"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+<div class="m" style="display: flex; gap: 16px; font-size: 12px; line-height: 16px; color: #A6A6A6"><span style="display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#39E75F"/></svg>awake 2 h 09 min</span><span>4 wakes · 3 suspends</span></div>
+</div>
+<div role="group" aria-label="Filter" style="display: flex; gap: 8px; flex-wrap: wrap"><a href="V-Activity.dc.html" aria-pressed="false" style="min-height: 40px; padding: 0 14px; border-radius: 20px; display: flex; align-items: center; font-size: 14px; text-decoration: none; color: #F2F2F2; border: 1px solid #3A3A3A">All</a><a href="V-Activity.dc.html" aria-label="Clear filter: app immich" style="min-height: 40px; padding: 0 12px 0 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; text-decoration: none; background: #F2F2F2; color: #0A0A0A; border: 1px solid #F2F2F2"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="3.5"><path d="M4 12l5 5L20 6"/></svg>app: immich<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></a></div>
+<section aria-label="Log"><ol style="list-style: none; margin: 0; padding: 0; border-bottom: 1px solid #2A2A2A"><li style="display: grid; grid-template-columns: 44px 18px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2A2A2A; font-size: 15px; line-height: 20px"><span class="m" style="font-size: 13px; color: #A6A6A6">21:24</span><span style="padding-top: 3px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" fill="none" stroke="#C9A400" stroke-width="2" stroke-dasharray="3 2"/></svg></span><span><span class="m" style="font-size: 11px; color: #A6A6A6; margin-right: 6px">agent</span>PR #48 opened<br><span style="font-size: 13px; line-height: 18px; color: #A6A6A6">immich: raise upload limit · waiting for your review</span></span></li><li style="display: grid; grid-template-columns: 44px 18px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2A2A2A; font-size: 15px; line-height: 20px"><span class="m" style="font-size: 13px; color: #A6A6A6">21:10</span><span style="padding-top: 3px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#FF5A4F" stroke-width="2.4"/></svg></span><span><span class="m" style="font-size: 11px; color: #A6A6A6; margin-right: 6px">deploys</span>deploy failed: immich<br><span style="font-size: 13px; line-height: 18px; color: #A6A6A6">healthcheck timed out · previous version kept</span></span></li><li style="display: grid; grid-template-columns: 44px 18px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2A2A2A; font-size: 15px; line-height: 20px"><span class="m" style="font-size: 13px; color: #A6A6A6">21:07</span><span style="padding-top: 3px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#39E75F"/></svg></span><span><span class="m" style="font-size: 11px; color: #A6A6A6; margin-right: 6px">compute</span>woke<br><span style="font-size: 13px; line-height: 18px; color: #A6A6A6">immich request from phone · up in 6.8 s</span></span></li><li style="display: grid; grid-template-columns: 44px 18px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2A2A2A; font-size: 15px; line-height: 20px"><span class="m" style="font-size: 13px; color: #A6A6A6">19:41</span><span style="padding-top: 3px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#39E75F"/></svg></span><span><span class="m" style="font-size: 11px; color: #A6A6A6; margin-right: 6px">jobs</span>jobs done: immich<br><span style="font-size: 13px; line-height: 18px; color: #A6A6A6">12 thumbnails</span></span></li><li style="display: grid; grid-template-columns: 44px 18px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2A2A2A; font-size: 15px; line-height: 20px"><span class="m" style="font-size: 13px; color: #A6A6A6">19:20</span><span style="padding-top: 3px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="#39E75F"/></svg></span><span><span class="m" style="font-size: 11px; color: #A6A6A6; margin-right: 6px">compute</span>woke<br><span style="font-size: 13px; line-height: 18px; color: #A6A6A6">immich request from laptop</span></span></li></ol><button type="button" style="margin-top: 4px; min-height: 44px; padding: 0; border: 0; background: transparent; color: #F2F2F2; text-decoration: underline; text-underline-offset: 3px; font-family: inherit; font-size: 15px; cursor: pointer">Show yesterday for immich</button></section>
+
+<nav class="tabs" aria-label="Sections">
+<a href="V-Home-awake.dc.html" class="tab"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+<a href="V-Apps.dc.html" class="tab"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Apps</a>
+<a href="V-Activity.dc.html" class="tab" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Activity</a>
+<a href="V-Agent.dc.html" class="tab"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="5" y="8" width="14" height="12"/><path d="M12 3v5M9.5 13v2M14.5 13v2M2 12v4M22 12v4"/></svg>Agent</a>
+<a href="V-System.dc.html" class="tab"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="4" y="4" width="16" height="6"/><rect x="4" y="14" width="16" height="6"/><path d="M8 7h1M8 17h1"/></svg>System</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

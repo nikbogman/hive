@@ -1,7 +1,7 @@
-// node --test ui/app.test.mjs: the "On today" sum.
+// node --test ui/app.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { awakeToday, awakeSpans, busyStacks, combLayout } from './app.js'
+import { awakeToday, awakeSpans, busyStacks, pinsLit } from './app.js'
 
 const at = (h, m = 0) => {
   const d = new Date()
@@ -36,19 +36,17 @@ test('awake spans for a past day end at its midnight', () => {
   assert.deepEqual(spans.map(([a, b]) => (b - a) / H), [4])
 })
 
-test('comb rows interlock: no two cells overlap', () => {
-  for (let n = 1; n <= 12; n++) {
-    const { cells } = combLayout(n)
-    assert.equal(cells.length, n)
-    for (const a of cells) for (const b of cells) {
-      if (a === b) continue
-      // Hex centres closer than one step (70 px) would overlap.
-      assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 69.9, `n=${n} overlap`)
-    }
-  }
+test('pins count down the idle window, all lit when nothing will suspend compute', () => {
+  const now = at(12)
+  const inMin = (m) => new Date(+now + m * 60_000).toISOString()
+  assert.equal(pinsLit(inMin(20), 20 * 60, now), 16)
+  assert.equal(pinsLit(inMin(10), 20 * 60, now), 8)
+  assert.equal(pinsLit(inMin(0.5), 20 * 60, now), 1)
+  assert.equal(pinsLit(inMin(-1), 20 * 60, now), 0)
+  assert.equal(pinsLit(null, 0, now), 16)
 })
 
-test('a bee works a stack only while comb is awake and it has Jobs pending', () => {
+test('a stack is busy only while compute is awake and it has Jobs pending', () => {
   const status = { jobs_pending: { unreel: 2, other: 0 } }
   assert.deepEqual(busyStacks(status, true), ['unreel'])
   assert.deepEqual(busyStacks(status, false), [])

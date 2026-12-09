@@ -1,18 +1,35 @@
 # UI
 
-**hive**, the browser app, hosted on Cloudflare Pages: shows whether
-comb is awake, what woke it and when it sleeps again, and offers
-Wake/Suspend. The only user-facing surface in the system. One phone page: the
-machine line, the stacks as a honeycomb (one cell per service, one honey tone
-per stack, filled while comb is awake, wax while it sleeps) and the last two
-days of activity. Logo: a hexagon around a honey cell. Design, with the
-design system: [hive — control page](https://claude.ai/artifact/3pUuJoUdHaAqMLbkSvfxsy);
-its source is in [`designs/`](../designs).
+**homelab**, the browser app, hosted on Cloudflare Pages: shows whether
+compute is awake, what woke it and when it suspends again, and offers
+Wake/Suspend. The only user-facing surface in the system. Dark, in a
+status-board palette (green, yellow, red on near-black) used only for state
+and actions; every state also has a shape and a word (filled = up, hollow =
+asleep, dashed = Jobs pending), so it never relies on colour alone. Logo: a
+house with a status light, lit while compute is awake. Design:
+[homelab](https://claude.ai/artifact/96bS5R5gymbBVo1EQiVYmS), section
+"Final v2"; its source is in [`designs/`](../designs). The Agent tab and the hub and agent tiles come with phase 3 (see the root README).
 
 Plain static files — HTML, one ES module, one stylesheet. No framework, no
 bundler, no build step.
 
 Code: [`ui/`](.).
+
+## Pages
+
+Hash routes, one bottom tab bar:
+
+| Route | Page |
+|---|---|
+| `#/` | **Home**: compute as a chip (cores lit while awake; 16 pins count down the idle window to suspend), why it woke, Wake and Suspend, and an apps tile with one square per stack. |
+| `#/apps` | **Apps**: each stack, its hostname, whether it wakes compute, and its state. |
+| `#/apps/<name>` | One stack: Open, state, pending Jobs, last request, services, and its settings (read-only: they live in its `x-route` block in deploys). |
+| `#/activity` | Today and yesterday as bars, then every wake and suspend of the last two days. |
+| `#/system` | hub and compute; a gear opens `#/settings`, the auto-wake and auto-suspend switches. |
+
+Phase 2 adds hub and agent tiles on Home, an Agent tab and per-app settings
+you can change here; they need new data from gateway (see the root
+[README](../README.md#planned)).
 
 ## Behavior
 
@@ -20,22 +37,21 @@ All of it lives in [`mountUi`](app.js), called by the inline module script
 in [`index.html`](index.html):
 
 - Polls gateway's [`GET /status`](../cmd/gateway/README.md#routes) every 12s
-  (every 2s for 90s after Wake or Suspend). Everything on the page comes from
-  it: awake or asleep and since when, what woke it, when it sleeps again,
-  the stacks and their services (`stacks`, from the deploys repo; a routed
-  stack's cells open its app), and the last two days of wakes and suspends.
-  Awake periods and "on today" are worked out in the browser, in its time
-  zone; the comb layout too ([`awakeSpans`, `combLayout`](app.js), tested in
+  (every 2s for 90s after Wake or Suspend). Everything on every page comes
+  from it: awake or asleep and since when, what woke it, when it suspends
+  again, the stacks and their services (`stacks`, from the deploys repo; a
+  routed stack opens its app), pending Jobs, and the last two days of wakes
+  and suspends. Awake periods, "awake today" and the lit pins are worked out
+  in the browser ([`awakeSpans`, `awakeToday`, `pinsLit`](app.js), tested in
   [`app.test.mjs`](app.test.mjs): `node --test ui/app.test.mjs`).
-- **Motion**: on wake the cells fill with honey one after another, then a
-  slow sheen drifts across them; the status mark glows in a wave. Loops pause
-  while the tab is hidden; reduced motion turns all of it off.
-- **One button**: Wake while asleep (`POST` gateway `/wake`), Suspend while
-  awake (`POST` hostd `/suspend`).
-- **Auto-wake / Auto-suspend switches**, under Automation: a form-encoded
-  `POST` to gateway's `/settings`.
+- **Motion**: only while waking, the chip's cores pulse yellow. It pauses
+  while the tab is hidden; reduced motion turns it off.
+- **Wake and Suspend** on Home: Wake while asleep (`POST` gateway `/wake`),
+  Suspend while awake (`POST` hostd `/suspend`); the other is disabled.
+- **Auto-wake / Auto-suspend switches**, under System → Settings: a
+  form-encoded `POST` to gateway's `/settings`.
 - Failures surface in an error line; successes don't. gateway unreachable
-  reads as "Unknown".
+  reads as "unknown".
 
 The browser calls [gateway](../cmd/gateway/README.md) and
 [hostd](../cmd/hostd/README.md) directly at their tailnet URLs, so it only works
@@ -55,13 +71,13 @@ export default { gatewayBaseUrl: "$GATEWAY_URL", hostdBaseUrl: "$HOSTD_URL" }
 
 `task ui` copies the files to `dist/ui/`, writes `config.js`, and uploads it
 with `npx wrangler pages deploy` to the production branch of the Pages project
-`$CLOUDFLARE_PAGES_PROJECT` (default `hive`). Needs Node on the dev
+`$CLOUDFLARE_PAGES_PROJECT` (default `homelab`). Needs Node on the dev
 machine; the first run asks you to log in to Cloudflare and, if the project
 doesn't exist, to create it (newer wrangler wants `npx wrangler pages project create <name> --production-branch=main --force` once, to make a classic Pages project).
 
 Then set `UI_ORIGIN` to the production origin and redeploy gateway and hostd
 so CORS allows it. Pages subdomains are global, so the origin may carry a
-suffix (`hive-700.pages.dev`); `npx wrangler pages project list` shows
+suffix (`homelab-700.pages.dev`); `npx wrangler pages project list` shows
 it. Preview deployments have other origins and can't call the backends.
 
 ## Development

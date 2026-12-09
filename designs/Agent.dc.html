@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F1114}
+::selection{background:#F5B041;color:#0F1114}
+a{color:#F5B041}a:hover{color:#FFD08A}
+button:focus-visible,a:focus-visible{outline:2px solid #ECEAE4;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1400px; box-sizing: border-box; padding: 20px; background: #0F1114; color: #ECEAE4; font-family: 'Archivo', system-ui, sans-serif; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: center; height: 32px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 20px; line-height: 24px; font-weight: 700; font-stretch: 112%; letter-spacing: -0.02em"><span aria-hidden="true" style="display: block; width: 8px; height: 8px; background: #F5B041"></span>homelab</span>
+<span style="display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 16px; color: #A3A9B0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3A9B0" stroke-width="2.4" stroke-linecap="square"><rect x="8" y="8" width="8" height="8" fill="#A3A9B0"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>hub online</span>
+</header>
+
+<section style="background: #161A1E; border: 1px solid #F5B041; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 16px">
+<svg role="img" aria-label="agent mark lit: a session is running" width="120" height="120" viewBox="0 0 120 120" fill="none" stroke-linecap="square" style="flex-shrink: 0"><rect x="20" y="34" width="80" height="68" fill="#F5B041" opacity=".08"/><rect x="26" y="40" width="68" height="56" stroke="#F5B041" stroke-width="3"/><path d="M60 18v22M14 58v20M106 58v20" stroke="#F5B041" stroke-width="3"/><rect x="55" y="9" width="10" height="10" fill="#F5B041"/><path d="M47 60v14M73 60v14" stroke="#F5B041" stroke-width="5"/></svg>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 22px; line-height: 26px; font-weight: 650; font-stretch: 108%">agent</h1>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #F5B041"><span aria-hidden="true" style="display: block; width: 8px; height: 8px; background: #F5B041"></span>running</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 16px; color: #A3A9B0">Claude Code · Podman<br>container + user <span style="color: #ECEAE4">agent</span></span>
+</div>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: 108px 1fr; gap: 8px 12px; font-size: 14px; line-height: 20px">
+<dt style="color: #A3A9B0">Session</dt><dd style="margin: 0">started <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">20:43</span> · 42 min</dd>
+<dt style="color: #A3A9B0">Connected</dt><dd style="margin: 0">Remote Control, from laptop</dd>
+<dt style="color: #A3A9B0">Last action</dt><dd style="margin: 0">1 min ago</dd>
+</dl>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px"><span>Memory</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A9B0"><span style="color: #ECEAE4">410</span> / 700 MB cap</span></div>
+<div role="img" aria-label="Memory 410 of 700 megabytes cap, 59 percent" style="position: relative; height: 10px; background: #0F1114; border-radius: 2px; overflow: hidden"><div style="width: 58.6%; height: 10px; background: #A3A9B0"></div><div style="position: absolute; top: 0; bottom: 0; left: 85.7%; width: 2px; background: #E8775F"></div></div>
+<span style="font-size: 12px; line-height: 16px; color: #A3A9B0">Killed by Podman at 700 MB. Warning line at 600 MB.</span>
+</div>
+<button type="button" style="height: 56px; border: 0; border-radius: 8px; background: #E8775F; color: #0F1114; font-family: inherit; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#0F1114"><rect x="5" y="5" width="14" height="14"/></svg>Stop agent</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: center">
+<button type="button" disabled style="height: 48px; border: 1px solid #2B3138; border-radius: 8px; background: transparent; color: #7E858D; font-family: inherit; font-size: 16px; font-weight: 600">Start</button>
+<span style="font-size: 12px; line-height: 16px; color: #A3A9B0">Stop kills the container at once. The session is lost; open PRs stay.</span>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 650">Limits</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #161A1E; border: 1px solid #2B3138; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; line-height: 18px; font-weight: 650; color: #ECEAE4">Can</span>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 19px">
+<li style="display: flex; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="2.4" stroke-linecap="square" style="flex-shrink: 0; margin-top: 2px"><path d="M4 12l5 5L20 6"/></svg><span>Call Home Assistant, limited token</span></li>
+<li style="display: flex; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="2.4" stroke-linecap="square" style="flex-shrink: 0; margin-top: 2px"><path d="M4 12l5 5L20 6"/></svg><span>Open PRs on the deploys repo</span></li>
+</ul>
+</div>
+<div style="background: #161A1E; border: 1px solid #2B3138; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; line-height: 18px; font-weight: 650; color: #E8775F">Cannot</span>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 19px">
+<li style="display: flex; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8775F" stroke-width="2.4" stroke-linecap="square" style="flex-shrink: 0; margin-top: 2px"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Merge to main</span></li>
+<li style="display: flex; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8775F" stroke-width="2.4" stroke-linecap="square" style="flex-shrink: 0; margin-top: 2px"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Reach compute’s LAN ports</span></li>
+<li style="display: flex; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E8775F" stroke-width="2.4" stroke-linecap="square" style="flex-shrink: 0; margin-top: 2px"><path d="M6 6l12 12M18 6L6 18"/></svg><span>sudo</span></li>
+</ul>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 650">Activity</h2>
+<span style="font-size: 13px; line-height: 18px; color: #A3A9B0">this session</span>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2B3138; font-size: 14px; line-height: 20px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A9B0">21:24</span><span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border: 1px solid #3A424B; border-radius: 3px; color: #A3A9B0; margin-right: 6px">PR</span>#48 immich: raise upload limit<br><span style="color: #F5B041">open · waiting for your review</span></span></li>
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2B3138; font-size: 14px; line-height: 20px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A9B0">21:18</span><span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border: 1px solid #3A424B; border-radius: 3px; color: #A3A9B0; margin-right: 6px">net</span>connect compute:5432<br><span style="color: #E8775F">blocked by firewall, as intended</span></span></li>
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2B3138; font-size: 14px; line-height: 20px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A9B0">21:12</span><span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border: 1px solid #3A424B; border-radius: 3px; color: #A3A9B0; margin-right: 6px">cmd</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">podman logs gateway</span><br><span style="color: #A3A9B0">exit 0</span></span></li>
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2B3138; font-size: 14px; line-height: 20px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A9B0">21:05</span><span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border: 1px solid #3A424B; border-radius: 3px; color: #A3A9B0; margin-right: 6px">HA</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px">climate.set_temperature</span><br><span style="color: #A3A9B0">ok · 20 °C</span></span></li>
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2B3138; font-size: 14px; line-height: 20px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A9B0">20:51</span><span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border: 1px solid #3A424B; border-radius: 3px; color: #A3A9B0; margin-right: 6px">PR</span>#47 valkey: set memory limit<br><span style="color: #A3A9B0">merged by you · deployed</span></span></li>
+<li style="display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 12px 0; border-top: 1px solid #2B3138; border-bottom: 1px solid #2B3138; font-size: 14px; line-height: 20px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #A3A9B0">20:43</span><span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 1px 5px; border: 1px solid #3A424B; border-radius: 3px; color: #A3A9B0; margin-right: 6px">session</span>started via Remote Control</span></li>
+</ol>
+</section>
+
+<nav aria-label="Pages" style="margin: auto -20px -20px; position: sticky; bottom: 0; background: #0F1114; border-top: 1px solid #2B3138; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 8px 18px">
+<a href="Control-awake.dc.html" style="min-height: 56px; margin-top: -1px; border-top: 2px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #A3A9B0; font-size: 12px; line-height: 16px; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="5" y="5" width="14" height="14"/><rect x="10" y="10" width="4" height="4" fill="currentColor"/><path d="M9 2v1M15 2v1M9 21v1M15 21v1M2 9h1M2 15h1M21 9h1M21 15h1"/></svg>Status</a>
+<a href="Agent.dc.html" aria-current="page" style="min-height: 56px; margin-top: -1px; border-top: 2px solid #F5B041; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #F5B041; font-size: 12px; line-height: 16px; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="5" y="8" width="14" height="12"/><path d="M12 3v5M9.5 13v2M14.5 13v2M2 12v4M22 12v4"/></svg>Agent</a>
+<a href="Settings.dc.html" style="min-height: 56px; margin-top: -1px; border-top: 2px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #A3A9B0; font-size: 12px; line-height: 16px; font-weight: 500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><rect x="14" y="5" width="4" height="4"/><rect x="8" y="15" width="4" height="4"/></svg>Settings</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
