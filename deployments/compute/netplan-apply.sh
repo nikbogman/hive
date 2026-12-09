@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run as root on comb by `task network`. Installs /tmp/netplan.yaml and
+# Run as root on compute by `task network`. Installs /tmp/netplan.yaml and
 # applies it with a safety net: unless `task network` cancels the
 # netplan-rollback timer within 2 minutes (it does once a fresh ssh session
 # gets in), the previous config is restored and re-applied.

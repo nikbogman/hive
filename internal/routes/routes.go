@@ -19,7 +19,7 @@ type Route struct {
 	Upstream string `json:"upstream"`
 	// Public routes go on Funnel; the rest are tailnet-only.
 	Public bool `json:"public"`
-	// Wake routes wake comb on request; the rest 502 while it's asleep.
+	// Wake routes wake compute on request; the rest 502 while it's asleep.
 	Wake bool `json:"wake"`
 	// IdleMinutes overrides the file's idle_minutes for this route: shorter
 	// for stacks that never touch the HDD, so a spin-up isn't kept running
@@ -41,7 +41,7 @@ type Service struct {
 }
 
 // Job is a stack that runs Jobs from homelab-jobs (its x-jobs block): gateway
-// wakes comb while the stack has Jobs pending, and keeps it up for
+// wakes compute while the stack has Jobs pending, and keeps it up for
 // IdleMinutes after the last one.
 type Job struct {
 	Stack       string `json:"stack"`

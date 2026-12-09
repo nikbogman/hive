@@ -1,5 +1,5 @@
-// homelab-jobs: apps enqueue Jobs for a Stack, bee on comb claims and runs them,
-// and gateway on scout holds a WebSocket here to Wake comb while any are
+// homelab-jobs: apps enqueue Jobs for a Stack, bee on compute claims and runs them,
+// and gateway on hub holds a WebSocket here to Wake compute while any are
 // pending. Every connection starts from the caller: nothing here calls out.
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import { LEASE_MS, MAX_ATTEMPTS } from "./limits";
@@ -124,7 +124,7 @@ export class Jobs extends DurableObject<Env> {
   }
 
   // Queued + running Jobs per stack. Running counts, so gateway doesn't
-  // Suspend comb under a Job.
+  // Suspend compute under a Job.
   pending(): Record<string, number> {
     const out: Record<string, number> = {};
     for (const r of this.sql.exec(

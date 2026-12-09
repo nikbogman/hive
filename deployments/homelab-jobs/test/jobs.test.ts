@@ -24,7 +24,7 @@ it("runs a Job through queued, running, lease expiry, retry and done", async () 
   expect((await call("/claim", "stk", {})).status).toBe(204);
   expect((await call(`/jobs/${id}/heartbeat`, "stk", {})).status).toBe(204);
 
-  // comb vanishes: the lease runs out and the alarm puts it back.
+  // compute vanishes: the lease runs out and the alarm puts it back.
   const stub = env.JOBS.get(env.JOBS.idFromName("jobs"));
   await runInDurableObject(stub, (_, state) => {
     state.storage.sql.exec(`UPDATE jobs SET lease_until = 0`);

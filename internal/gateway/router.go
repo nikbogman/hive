@@ -20,9 +20,9 @@ import (
 	"github.com/nikbogman/homelab/internal/tailnet"
 )
 
-// Router fronts the stacks in the routes file: it wakes comb on request
-// for routes that ask for it, holds the request until comb answers, then
-// reverse-proxies. It also suspends comb again once it has been idle,
+// Router fronts the stacks in the routes file: it wakes compute on request
+// for routes that ask for it, holds the request until compute answers, then
+// reverse-proxies. It also suspends compute again once it has been idle,
 // but only if the Router woke it. Both are switchable at runtime (SettingsHandler).
 type Router struct {
 	hostdURL     string
@@ -44,7 +44,7 @@ type Router struct {
 
 	// stateFile keeps autoWoken and the two switches across restarts, which
 	// self-updates make routine: without it, a restart after an auto-wake
-	// would leave comb up for good. Empty: in memory only.
+	// would leave compute up for good. Empty: in memory only.
 	stateFile string
 	saveMu    sync.Mutex
 
@@ -139,7 +139,7 @@ func NewRouter(hostdURL, mac string, sender Sender, logger EventLogger) *Router 
 }
 
 // SetHTTPClient sets the client for hostd calls: gateway's tsnet node's,
-// since the Pi runs no tailscaled to route 100.x addresses.
+// since hub runs no tailscaled to route 100.x addresses.
 func (g *Router) SetHTTPClient(c *http.Client) { g.client = c }
 
 // touch pushes the idle deadline to now+idle, never pulls it in: a short-idle
@@ -158,7 +158,7 @@ func (g *Router) touch(idle time.Duration) {
 	}
 }
 
-// RouteHandler holds a Wake route's request until comb is reachable.
+// RouteHandler holds a Wake route's request until compute is reachable.
 func (g *Router) RouteHandler(r routes.Route) (http.Handler, error) {
 	u, err := url.Parse(r.Upstream)
 	if err != nil {
@@ -187,7 +187,7 @@ func (g *Router) RouteHandler(r routes.Route) (http.Handler, error) {
 		if r.Wake && g.autoWake.Load() {
 			if err := g.awake(req.Context(), target, r.Name); err != nil {
 				w.Header().Set("Retry-After", "30")
-				http.Error(w, "comb is waking, retry shortly", http.StatusServiceUnavailable)
+				http.Error(w, "compute is waking, retry shortly", http.StatusServiceUnavailable)
 				return
 			}
 		}
@@ -214,7 +214,7 @@ func upstreamAddr(u *url.URL) string {
 }
 
 // up reports whether the stack accepts TCP connections. Dialing the upstream
-// on the LAN, not hostd over the tailnet, avoids waiting for TLS on the Pi and
+// on the LAN, not hostd over the tailnet, avoids waiting for TLS on hub and
 // for tailscaled to reconnect after resume, and proves the stack itself is up.
 func (g *Router) up(ctx context.Context, addr string) bool {
 	ctx, cancel := context.WithTimeout(ctx, g.probeTimeout)
@@ -229,7 +229,7 @@ func (g *Router) up(ctx context.Context, addr string) bool {
 
 // awake returns once addr answers, sending WoL if it doesn't. Concurrent
 // callers share one attempt, so a burst sends one packet. Every upstream is
-// on comb, so the attempt polls whichever addr started it.
+// on compute, so the attempt polls whichever addr started it.
 func (g *Router) awake(ctx context.Context, addr, by string) error {
 	if g.up(ctx, addr) {
 		return nil
@@ -255,7 +255,7 @@ func (g *Router) awake(ctx context.Context, addr, by string) error {
 // timeout; resend every ~10s if that ever shows up in the logs.
 //
 // Events ship in the background: SendEvent is a synchronous HTTPS call to
-// Grafana, which on the Pi Zero would delay the packet and the held requests.
+// Grafana, which on the hub would delay the packet and the held requests.
 func (g *Router) wake(a *wakeAttempt, addr, by string) {
 	defer func() {
 		g.mu.Lock()
@@ -286,7 +286,7 @@ func (g *Router) wake(a *wakeAttempt, addr, by string) {
 	go g.logger.SendEvent("autowake_succeeded", "succeeded", nil, nil)
 }
 
-// RunIdleSuspend suspends comb once every route has been idle for its
+// RunIdleSuspend suspends compute once every route has been idle for its
 // idle_minutes, if the Router woke it. A manual Wake is never undone.
 func (g *Router) RunIdleSuspend(ctx context.Context) {
 	t := time.NewTicker(time.Minute)

@@ -1,4 +1,4 @@
-// Package hostd runs on comb behind its own tailscale serve
+// Package hostd runs on compute behind its own tailscale serve
 // instance. The UI calls it straight from the browser; main wraps it in CORS.
 package hostd
 
@@ -19,7 +19,7 @@ type EventLogger interface {
 }
 
 // sync.Once, not a bool: net/http serves concurrently. Also the only
-// reachability edge this app can observe -- it's asleep whenever comb
+// reachability edge this app can observe -- it's asleep whenever compute
 // goes unreachable, so it can never log that transition.
 type reachabilityTracker struct {
 	once sync.Once

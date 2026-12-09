@@ -11,13 +11,13 @@ import (
 )
 
 func TestStatusTracksWakesAndSuspends(t *testing.T) {
-	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeComb{}, noopLogger{})
+	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	file := filepath.Join(t.TempDir(), "state.json")
 	if err := g.LoadState(file); err != nil {
 		t.Fatal(err)
 	}
 	g.RouteHandler(routes.Route{Name: "immich", Upstream: "http://10.0.0.2:2283", Wake: true})
-	g.SetURLs("scout", "tail1.ts.net")
+	g.SetURLs("waker", "tail1.ts.net")
 
 	t0 := time.Now()
 	g.observe(false, t0) // first probe: state known, no event
@@ -48,7 +48,7 @@ func TestStatusTracksWakesAndSuspends(t *testing.T) {
 	}
 
 	// A restart keeps the history, and a first probe that agrees adds nothing.
-	g2 := NewRouter("http://unused", "00:11:22:33:44:55", &fakeComb{}, noopLogger{})
+	g2 := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	if err := g2.LoadState(file); err != nil {
 		t.Fatal(err)
 	}

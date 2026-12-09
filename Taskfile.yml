@@ -88,7 +88,7 @@ tasks:
       - |
         set -eu
         keys=$(printf '%s\n' "${COMPUTE_SUDO_PASSWORD:-}" | ssh {{.COMPUTE}} "sudo -S -p '' sh /tmp/stacks-setup.sh keys")
-        comb_age=$(echo "$keys" | sed -n 's/^age //p')
+        compute_age=$(echo "$keys" | sed -n 's/^age //p')
         deploy_key=$(echo "$keys" | sed -n 's/^deploy //p')
 
         # Read-only deploy key, so compute can pull the private deploys repo.
@@ -110,9 +110,9 @@ tasks:
         # Recipients: these two plus any already listed (another dev machine).
         # A retired key is removed by hand from .sops.yaml, then task stacks.
         cd {{.STACKS_DIR}}
-        recipients=$( { [ -f .sops.yaml ] && grep -o 'age1[a-z0-9]*' .sops.yaml; echo "$local_age"; echo "$comb_age"; } | sort -u | paste -sd, -)
+        recipients=$( { [ -f .sops.yaml ] && grep -o 'age1[a-z0-9]*' .sops.yaml; echo "$local_age"; echo "$compute_age"; } | sort -u | paste -sd, -)
         cat > .sops.yaml <<EOF
-        # Written by hive's task stacks: who can decrypt <stack>/secrets.env.
+        # Written by homelab's task stacks: who can decrypt <stack>/secrets.env.
         creation_rules:
           - path_regex: (^|/)secrets\.env$
             age: $recipients
@@ -209,7 +209,7 @@ tasks:
       - >-
         printf 'export default { gatewayBaseUrl: "%s", hostdBaseUrl: "%s" }\n'
         "${GATEWAY_URL:?set GATEWAY_URL}" "${HOSTD_URL:?set HOSTD_URL}" > dist/ui/config.js
-      - npx wrangler pages deploy dist/ui --project-name=${CLOUDFLARE_PAGES_PROJECT:-hive} --branch=main
+      - npx wrangler pages deploy dist/ui --project-name=${CLOUDFLARE_PAGES_PROJECT:-homelab} --branch=main
 
   cleanup:
     desc: 'Stop and remove a service left behind by a rename: task cleanup DEVICE=HUB|COMPUTE OLD=<old-binary-name>'

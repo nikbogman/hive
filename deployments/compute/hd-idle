@@ -1,4 +1,4 @@
-# /etc/default/hd-idle on comb, shipped by `task hdd`.
+# /etc/default/hd-idle on compute, shipped by `task hdd`.
 # The WD10EZEX ignores its own standby timer (hdparm -S), so hd-idle watches
 # /proc/diskstats and sends ATA standby after -i seconds without I/O.
 # 1800 = 30 min. Shorter means more spin-ups, which wear the drive too.

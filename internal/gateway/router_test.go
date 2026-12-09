@@ -18,14 +18,14 @@ type noopLogger struct{}
 
 func (noopLogger) SendEvent(string, string, *string, map[string]any) {}
 
-// Fake comb: the stack only starts listening once the fake WoL sender
+// Fake compute: the stack only starts listening once the fake WoL sender
 // has fired, like a suspended host whose port refuses connections.
-type fakeComb struct {
+type fakeCompute struct {
 	sends atomic.Int32
 	start func()
 }
 
-func (f *fakeComb) Send(string) error {
+func (f *fakeCompute) Send(string) error {
 	f.sends.Add(1)
 	go func() { time.Sleep(50 * time.Millisecond); f.start() }()
 	return nil
@@ -40,7 +40,7 @@ func TestConcurrentRequestsShareOneWake(t *testing.T) {
 	// Close the listener so the port refuses until "resume"; reopen on start.
 	addr := stack.Listener.Addr().String()
 	stack.Listener.Close()
-	bb := &fakeComb{start: func() {
+	bb := &fakeCompute{start: func() {
 		l, err := net.Listen("tcp", addr)
 		if err != nil {
 			t.Error(err)
@@ -74,12 +74,12 @@ func TestConcurrentRequestsShareOneWake(t *testing.T) {
 		t.Fatalf("WoL sent %d times, want 1", n)
 	}
 	if !g.autoWoken.Load() {
-		t.Fatal("router should remember it woke comb")
+		t.Fatal("router should remember it woke compute")
 	}
 }
 
 func TestPrivateRouteNeedsIdentity(t *testing.T) {
-	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeComb{}, noopLogger{})
+	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	h, _ := g.RouteHandler(routes.Route{Name: "t", Upstream: "http://unused"})
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
@@ -91,8 +91,8 @@ func TestPrivateRouteNeedsIdentity(t *testing.T) {
 func TestUpstreamAddrDefaultsPort(t *testing.T) {
 	for in, want := range map[string]string{
 		"http://192.168.0.196:2283": "192.168.0.196:2283",
-		"http://comb":               "comb:80",
-		"https://comb":              "comb:443",
+		"http://compute":            "compute:80",
+		"https://compute":           "compute:443",
 	} {
 		u, _ := url.Parse(in)
 		if got := upstreamAddr(u); got != want {
@@ -102,7 +102,7 @@ func TestUpstreamAddrDefaultsPort(t *testing.T) {
 }
 
 func TestShortIdleRouteDoesNotCutLongOneShort(t *testing.T) {
-	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeComb{}, noopLogger{})
+	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	g.touch(30 * time.Minute)
 	g.touch(5 * time.Minute)
 	if left := time.Until(time.Unix(0, g.idleAt.Load())); left < 29*time.Minute {
@@ -116,7 +116,7 @@ func TestShortIdleRouteDoesNotCutLongOneShort(t *testing.T) {
 }
 
 func TestAutoSwitches(t *testing.T) {
-	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeComb{}, noopLogger{})
+	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	req := httptest.NewRequest("POST", "/settings", strings.NewReader("suspend=false"))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	rec := httptest.NewRecorder()

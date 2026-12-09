@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sets comb up for hostd's stack sync; run as root by `task stacks`.
+# Sets compute up for hostd's stack sync; run as root by `task stacks`.
 # Idempotent: keys are only generated when missing, the clone only made once.
 #   stacks-setup.sh keys   install git, age and sops; generate the age key and
 #                          the deploy key; print both public keys

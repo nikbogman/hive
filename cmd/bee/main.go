@@ -14,8 +14,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/nikbogman/homelab/internal/worker"
 	"github.com/nikbogman/homelab/internal/env"
+	"github.com/nikbogman/homelab/internal/worker"
 )
 
 var version = "dev"

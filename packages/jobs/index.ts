@@ -1,4 +1,4 @@
-// @homelab/jobs: enqueue Jobs for a Stack on comb and read their results, from
+// @homelab/jobs: enqueue Jobs for a Stack on compute and read their results, from
 // a Worker (service binding to homelab-jobs, no token) or anywhere else (HTTPS
 // with an app token). Shipped as TypeScript source; bundlers take it as is.
 

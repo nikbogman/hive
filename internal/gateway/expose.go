@@ -14,7 +14,7 @@ import (
 // Node is a tsnet node named name, with its state in stateDir/name. The first
 // start needs TS_AUTHKEY.
 // ponytail: one tsnet node (tens of MB) per route plus gateway's own; move to
-// Tailscale Services if the Pi Zero's RAM ever runs short.
+// Tailscale Services if the hub's RAM ever runs short.
 func Node(name, stateDir string) *tsnet.Server {
 	return &tsnet.Server{Hostname: name, Dir: filepath.Join(stateDir, name)}
 }

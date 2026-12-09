@@ -16,7 +16,7 @@ import (
 )
 
 // Updates keeps gateway current without a Deploy: every Every, it fetches
-// the routes file from hostd (only answers while comb is awake, which is
+// the routes file from hostd (only answers while compute is awake, which is
 // also the only time the stacks change) and checks for a new gateway release.
 // Either one ends Run, so main exits and systemd restarts gateway on the new
 // routes or binary.

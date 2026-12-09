@@ -50,7 +50,7 @@ func TestRoutesChanged(t *testing.T) {
 
 func TestStatePersists(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "state.json")
-	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeComb{}, noopLogger{})
+	g := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	if err := g.LoadState(file); err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestStatePersists(t *testing.T) {
 	g.autoSuspend.Store(false)
 	g.save()
 
-	g2 := NewRouter("http://unused", "00:11:22:33:44:55", &fakeComb{}, noopLogger{})
+	g2 := NewRouter("http://unused", "00:11:22:33:44:55", &fakeCompute{}, noopLogger{})
 	if err := g2.LoadState(file); err != nil {
 		t.Fatal(err)
 	}

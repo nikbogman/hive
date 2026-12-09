@@ -49,7 +49,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// gateway's own tailnet node (waker.<tailnet>.ts.net): the Pi runs no
+	// gateway's own tailnet node (waker.<tailnet>.ts.net): hub runs no
 	// tailscaled, so this node is both how the UI reaches /wake and /settings
 	// and how gateway reaches hostd.
 	node := gateway.Node(cfg.Hostname, cfg.TsnetDir)
@@ -85,7 +85,7 @@ func main() {
 	if _, domain, ok := strings.Cut(strings.TrimSuffix(tsStatus.Self.DNSName, "."), "."); ok {
 		router.SetURLs(cfg.Hostname, domain)
 	}
-	// Every upstream is on comb, so the first one tells whether it's up.
+	// Every upstream is on compute, so the first one tells whether it's up.
 	probeAddr := ""
 	if len(rs.Routes) > 0 {
 		u, err := url.Parse(rs.Routes[0].Upstream)
@@ -98,7 +98,7 @@ func main() {
 	if cfg.JobsURL != "" && len(rs.Jobs) > 0 {
 		// ponytail: Waking for Jobs needs a route to probe; every setup has one.
 		if probeAddr == "" {
-			log.Print("gateway: x-jobs stacks but no route to probe comb with; Jobs won't Wake it")
+			log.Print("gateway: x-jobs stacks but no route to probe compute with; Jobs won't Wake it")
 		}
 		log.Printf("gateway: watching homelab-jobs for %d stack(s)", len(rs.Jobs))
 		go (&gateway.JobsWatch{URL: cfg.JobsURL, Token: cfg.JobsToken, Jobs: rs.Jobs, Router: router, ProbeAddr: probeAddr}).Run(context.Background())

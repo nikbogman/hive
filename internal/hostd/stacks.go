@@ -208,7 +208,7 @@ func (s *StackSync) updateFirewall(ctx context.Context) error {
 
 // RoutesHandler serves gateway's routes file, built from the synced stacks.
 // gateway polls it, so a route change in deploys reaches hub without
-// GitHub credentials on the Pi.
+// GitHub credentials on hub.
 func (s *StackSync) RoutesHandler() http.Handler {
 	return tailnet.RequireTailnetIdentity(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s.mu.Lock()

@@ -11,16 +11,16 @@ import (
 )
 
 // eventsKept is how far back GET /status reports wakes and suspends: the UI
-// shows today, in the browser's time zone, so a day either side of the Pi's.
+// shows today, in the browser's time zone, so a day either side of hub's.
 const eventsKept = 48 * time.Hour
 
-// Event is a change in comb's state, as gateway's probe saw it.
+// Event is a change in compute's state, as gateway's probe saw it.
 type Event struct {
 	At   time.Time `json:"at"`
 	Type string    `json:"type"` // "woke" or "suspended"
 }
 
-// hostState is what gateway knows about comb, saved with the switches
+// hostState is what gateway knows about compute, saved with the switches
 // so that restarts keep today's history. It's gateway's own view: a probe of
 // the first route's upstream every probeEvery, so it sees a suspend from the
 // UI, gateway or the power button alike.
@@ -45,7 +45,7 @@ type routeStat struct {
 
 // WakeRequested records that a magic packet just went out on by's behalf (a
 // route name, or the caller's login for the UI's Wake), and probes fast until
-// comb answers, so the wake's duration is measured to the probe interval.
+// compute answers, so the wake's duration is measured to the probe interval.
 func (g *Router) WakeRequested(by string) {
 	g.statusMu.Lock()
 	g.pending = pendingWake{by: by, at: time.Now()}
@@ -57,7 +57,7 @@ func (g *Router) WakeRequested(by string) {
 }
 
 // RunProbe keeps hostState current by dialing addr (a stack's upstream on
-// comb's LAN IP) every probeEvery, or every pollEvery while a wake is
+// compute's LAN IP) every probeEvery, or every pollEvery while a wake is
 // pending. ponytail: "awake" means that stack answers; a host up with the
 // stack down reads as asleep.
 func (g *Router) RunProbe(ctx context.Context, addr string, probeEvery time.Duration) {
@@ -144,7 +144,7 @@ type routeStatus struct {
 type status struct {
 	hostState
 	Events []Event `json:"events"`
-	// SleepsAt is when gateway will suspend comb if nothing uses it:
+	// SleepsAt is when gateway will suspend compute if nothing uses it:
 	// set only when gateway did the waking and auto-suspend is on.
 	SleepsAt          *time.Time     `json:"sleeps_at"`
 	IdleWindowSeconds float64        `json:"idle_window_seconds"`

@@ -60,8 +60,8 @@ func (h *Handler) handleWake(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) doWake(identity string) error {
-	// Packet first: SendEvent is a synchronous call to Grafana, which on the
-	// Pi Zero would delay the wake.
+	// Packet first: SendEvent is a synchronous call to Grafana, which on a
+	// slow hub would delay the wake.
 	err := h.sender.Send(h.macAddress)
 	if err == nil && h.onWake != nil {
 		h.onWake(identity) // before Grafana, so the wake's timing starts at the packet
