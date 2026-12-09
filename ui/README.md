@@ -8,7 +8,7 @@ and actions; every state also has a shape and a word (filled = up, hollow =
 asleep, dashed = Jobs pending), so it never relies on colour alone. Logo: a
 house with a status light, lit while compute is awake. Design:
 [homelab](https://claude.ai/artifact/96bS5R5gymbBVo1EQiVYmS), section
-"Final v2"; its source is in [`designs/`](../designs). A hub tile and per-app settings are planned (see the root README).
+"Final v2". A hub tile and per-app settings are planned (see the root README).
 
 Plain static files — HTML, one ES module, one stylesheet. No framework, no
 bundler, no build step.
