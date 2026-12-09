@@ -14,11 +14,6 @@ def icon(name, x, y, color, size=24):
     add(f'<g transform="translate({x} {y}) scale({size / 24})"><path fill="{color}" d="{I[name]}"/></g>')
 
 
-def hive_icon(x, y, size=24):
-    add(f'<g transform="translate({x} {y}) scale({size / 64})"><polygon points="32,9 51.9,20.5 51.9,43.5 32,55 12.1,43.5 12.1,20.5" fill="none" stroke="{TEXT}" stroke-width="5" stroke-linejoin="round"/>'
-        f'<polygon points="32,19.5 42.8,25.75 42.8,38.25 32,44.5 21.2,38.25 21.2,25.75" fill="{HONEY}"/></g>')
-
-
 def chip_w(t):
     return len(t) * 7.2 + 18
 
@@ -90,23 +85,23 @@ card(30, 300, 210, 90, "Phone or laptop", "on the tailnet", ic=phone)
 
 # Cloudflare
 frame(280, 24, 720, 200, "Cloudflare", "every connection to it starts at home", stroke="#F3802066")
-card(300, 64, 250, 140, "hive UI", "the control page, on Pages", stroke="#F3802088", ic=lambda x, y: icon("pages", x, y, "#F38020"),
+card(300, 64, 250, 140, "homelab UI", "the control page, on Pages", stroke="#F3802088", ic=lambda x, y: icon("pages", x, y, "#F38020"),
      mods=["app.js", "status", "Wake", "Suspend"])
-card(570, 64, 410, 140, "hive-jobs", "a Worker; holds the Jobs", stroke="#F3802088",
-     ic=lambda x, y: icon("cfw", x, y, "#F38020"), path="deployments/hive-jobs",
+card(570, 64, 410, 140, "homelab-jobs", "a Worker; holds the Jobs", stroke="#F3802088",
+     ic=lambda x, y: icon("cfw", x, y, "#F38020"), path="deployments/homelab-jobs",
      mods=["HiveJobs: HTTP + RPC", "Jobs DO: SQLite", "alarm: leases", "WebSocket push"])
 
 # My apps, outside
 card(1040, 64, 250, 140, "my apps", "e.g. unreel, on Cloudflare",
-     mods=["@hive/jobs", "enqueue", "get", "wait"])
+     mods=["@homelab/jobs", "enqueue", "get", "wait"])
 
 # Home LAN
 frame(280, 264, 720, 560, "Home LAN", "one broadcast domain, for Wake-on-LAN")
-frame(300, 304, 680, 172, "scout", "Pi Zero W · always on", stroke="#C51A4A", dash=False,
-      ic=lambda x, y: icon("rpi", x, y, "#C51A4A", 20))
+frame(300, 304, 680, 172, "hub", "TV box, Armbian · always on", stroke="#39E75F", dash=False,
+      ic=lambda x, y: add(f'<g transform="translate({x} {y})" fill="none" stroke="#39E75F" stroke-width="2" stroke-linejoin="round"><rect x="2" y="6" width="18" height="11" rx="2"/><path d="M6 20h10"/></g>'))
 card(320, 340, 600, 120, "gateway", stroke="#00ADD899", ic=go, path="internal/gateway",
-     mods=["router: wake + proxy", "jobs: hive-jobs watch", "status", "settings", "auto-suspend", "self-update", "tsnet nodes"])
-frame(300, 526, 680, 274, "comb", "Ryzen, Ubuntu · sleeps until needed", stroke=HONEY, dash=False,
+     mods=["router: wake + proxy", "jobs: homelab-jobs watch", "status", "settings", "auto-suspend", "self-update", "tsnet nodes"])
+frame(300, 526, 680, 274, "compute", "Ryzen, Ubuntu · sleeps until needed", stroke=HONEY, dash=False,
       ic=lambda x, y: icon("amd", x - 4, y - 6, "#ED1C24", 30), icw=48)
 card(320, 568, 196, 212, "hostd", "outside Docker", stroke="#00ADD899", ic=go,
      mods=["suspend", "health", "stack sync", "routes", "firewall ports", "self-update"])

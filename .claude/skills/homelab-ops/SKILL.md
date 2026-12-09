@@ -1,9 +1,9 @@
 ---
-name: hive-ops
-description: Operate hive from the Windows dev machine. Use when testing or building hive's Go code, waking or suspending compute, shipping a gateway/hostd/bee release, running a task Deploy, deploying homelab-jobs or adding its tokens, adding a bee worker stack, or redrawing the architecture diagram.
+name: homelab-ops
+description: Operate homelab from the Windows dev machine. Use when testing or building homelab's Go code, waking or suspending compute, shipping a gateway/hostd/bee release, running a task Deploy, deploying homelab-jobs or adding its tokens, adding a bee worker stack, or redrawing the architecture diagram.
 ---
 
-# Operating hive
+# Operating homelab
 
 Vocabulary is in `CONTEXT.md` (hub, compute, gateway, hostd, Stack, Job, homelab-jobs, bee worker). Decisions are in `DESIGN.md`.
 

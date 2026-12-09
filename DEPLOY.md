@@ -1,8 +1,8 @@
 # Deploy
 
 [Task](https://taskfile.dev/) over plain `ssh`, defined in the repo root
-[`Taskfile.yml`](Taskfile.yml). One run converges scout and comb:
-Docker installed on comb, the stack sync set up, and gateway and hostd
+[`Taskfile.yml`](Taskfile.yml). One run converges hub and compute:
+Docker installed on compute, the stack sync set up, and gateway and hostd
 deployed as systemd services served on the tailnet. `task ui` uploads the UI
 to Cloudflare Pages separately.
 
@@ -36,7 +36,7 @@ Copy `.env.example` to `.env` (gitignored) and fill it in. Task loads it via
 |---|---|---|
 | `HUB_HOST`, `HUB_SSH_USER` | `hub`, `pi` | hub's ssh target |
 | `COMPUTE_HOST`, `COMPUTE_SSH_USER` | `compute`, `admin` | compute's ssh target |
-| `HUB_SUDO_PASSWORD`, `COMPUTE_SUDO_PASSWORD` | — | Fed to `sudo -S`; only needed where sudo asks for one (e.g. sudo-rs on comb) |
+| `HUB_SUDO_PASSWORD`, `COMPUTE_SUDO_PASSWORD` | — | Fed to `sudo -S`; only needed where sudo asks for one (e.g. sudo-rs on compute) |
 | `TAILSCALE_AUTH_KEY` | — | Only needed for a device's first join |
 
 `HUB_HOST`/`COMPUTE_HOST` are ssh targets — on a fresh device that hasn't
@@ -51,15 +51,15 @@ Service-specific variables are documented in
 
 ```sh
 task                # Docker + HDD spindown + network + stacks + firewall + gateway + hostd
-task stacks         # sops/age/keys/deploys clone on comb; encrypt stack secrets (see below)
-task gateway        # just gateway, on scout (routes generated from STACKS_DIR)
-task firewall       # just the gated-stack firewall, on comb
-task network        # just comb's netplan config; auto-rolls back after 2 min if comb drops off
-task hdd            # just hd-idle (HDD spindown), on comb
-task hostd          # just hostd, on comb
+task stacks         # sops/age/keys/deploys clone on compute; encrypt stack secrets (see below)
+task gateway        # just gateway, on hub (routes generated from STACKS_DIR)
+task firewall       # just the gated-stack firewall, on compute
+task network        # just compute's netplan config; auto-rolls back after 2 min if compute drops off
+task hdd            # just hd-idle (HDD spindown), on compute
+task hostd          # just hostd, on compute
 task ui             # the UI, to Cloudflare Pages (not part of `task`)
-task docker         # just Docker on comb
-task tailscale      # install + join the tailnet, comb only (not part of `task`)
+task docker         # just Docker on compute
+task tailscale      # install + join the tailnet, compute only (not part of `task`)
 task --dry          # print the commands without running them
 task --list
 ```
@@ -71,7 +71,7 @@ detection.
 
 Idempotent; rerun it after replacing either machine's age key.
 
-- On comb: installs git, age and a pinned sops; generates
+- On compute: installs git, age and a pinned sops; generates
   `/etc/hostd/age.key` and a deploy key, `/etc/hostd/deploy_key`, if missing
   (neither private key ever leaves it); clones deploys to `/srv/deploys`.
 - Registers the deploy key on deploys, read-only, if `gh` is installed and
@@ -82,7 +82,7 @@ Idempotent; rerun it after replacing either machine's age key.
   `secrets.env` yet, and re-encrypts every `secrets.env` for the current keys.
   Commit and push what it changed in deploys.
 
-Back this machine's age key up in a password manager: with it and comb
+Back this machine's age key up in a password manager: with it and compute
 gone, the stack secrets are unreadable.
 
 ### Releases
@@ -107,7 +107,7 @@ task gateway
 ```
 
 `cleanup` stops and disables `OLD`, deletes its unit and binary, and reloads
-systemd. On comb, if the old service listened on a different port, also
+systemd. On compute, if the old service listened on a different port, also
 drop its `tailscale serve` entry by hand.
 
 ## Testing

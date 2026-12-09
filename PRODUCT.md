@@ -16,7 +16,7 @@ hive (called metal until 2026-11-27) is a home server setup. Its control page sh
 
 ## Positioning
 
-comb sleeps by default and is woken only when needed: scout (an always-on Pi Zero running gateway) wakes it on the owner's tap or on a request to a Stack, and suspends it again once idle. The page is the window on that wake/sleep rhythm.
+compute sleeps by default and is woken only when needed: hub (the always-on TV box running gateway) wakes it on the owner's tap or on a request to a Stack, and suspends it again once idle. The page is the window on that wake/sleep rhythm.
 
 ## Operating Context
 
@@ -26,14 +26,14 @@ comb sleeps by default and is woken only when needed: scout (an always-on Pi Zer
 
 ## Capabilities and Constraints
 
-- Machines: scout (always on, gateway), comb (sleeps; runs hostd, the Stacks and the HDD).
+- Machines: hub (always on, gateway), compute (sleeps; runs hostd, the Stacks and the HDD).
 - Controls: Wake, Suspend, Auto-wake and Auto-suspend switches, a link to each Stack.
 - Shown: state, how long awake, woken by, the sleep countdown, last wake duration, time on today, today's events.
 - Planned, not built: jobs (bees) and storage (honey). `bee` and `honey` are proposed terms, not settled.
 
 ## Brand Commitments
 
-- Name: hive. Bee theme: scout, comb, bee, honey.
+- Name: homelab. Bee theme: hub, compute, bee, honey.
 
 ## Evidence on Hand
 
@@ -43,4 +43,4 @@ comb sleeps by default and is woken only when needed: scout (an always-on Pi Zer
 
 - State first: awake or asleep must read in under a second.
 - One obvious action: Wake when asleep, Suspend when awake.
-- Quiet when nothing happens: comb asleep is the normal state, not an error.
+- Quiet when nothing happens: compute asleep is the normal state, not an error.

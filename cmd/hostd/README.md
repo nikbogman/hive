@@ -1,12 +1,12 @@
 # hostd
 
-comb's own daemon. Exposes a Reachable health check and the Suspend
-action, and deploys the Stacks: it keeps comb in step with the
+compute's own daemon. Exposes a Reachable health check and the Suspend
+action, and deploys the Stacks: it keeps compute in step with the
 [deploys](https://github.com/nikbogman/deploys) repo. Fronted by its own
 `tailscale serve` instance; called by the [UI](../../ui/README.md), straight
 from the browser, and by gateway (auto-suspend, routes).
 
-Vocabulary (comb, Reachable, Suspend) is in [`CONTEXT.md`](../../CONTEXT.md).
+Vocabulary (compute, Reachable, Suspend) is in [`CONTEXT.md`](../../CONTEXT.md).
 
 Code: [`internal/hostd/`](../../internal/hostd),
 entrypoint [`cmd/hostd/`](.).
@@ -79,7 +79,7 @@ machine; `task hostd` passes them to the unit. Bold variables are required.
 | **`GRAFANA_CLOUD_LOKI_API_KEY`** | Grafana Cloud Access Policy token, scoped to `logs:write`. |
 | `HOSTD_PORT` | Listen port (default `5000`). The deploy pins it, since `tailscale serve` must point at it. |
 | `STACKS_DIR` | The deploys clone to sync (the deploy sets `/srv/deploys`). Unset turns the sync and `GET /routes` off. |
-| `SOPS_AGE_KEY_FILE` | Read by sops: comb's age key (the deploy sets `/etc/hostd/age.key`). |
+| `SOPS_AGE_KEY_FILE` | Read by sops: compute's age key (the deploy sets `/etc/hostd/age.key`). |
 | `FIREWALL_DROPIN` | stack-firewall's `PORTS` override (default `/etc/systemd/system/stack-firewall.service.d/ports.conf`). |
 | `UPDATE_MINUTES` | How often to sync and check for a release (default `2`). The clock stops in suspend, so the first check after a wake can be up to one interval late. |
 | `RELEASE_URL` | Where releases come from (default `https://github.com/nikbogman/homelab`). Empty turns binary updates off. |
@@ -87,7 +87,7 @@ machine; `task hostd` passes them to the unit. Bold variables are required.
 
 ## Deployment
 
-`task hostd` builds for comb's architecture (read over ssh), ships the
+`task hostd` builds for compute's architecture (read over ssh), ships the
 binary, a systemd unit and its rollback unit, and runs `tailscale serve` for
 `$HOSTD_PORT`. It's
 a systemd unit rather than a container so it stays controllable while Docker
