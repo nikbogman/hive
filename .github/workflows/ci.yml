@@ -33,12 +33,13 @@ jobs:
           mkdir -p dist
           ldflags="-X main.version=${GITHUB_REF_NAME}"
           # Asset names are <bin>-linux-<GOARCH>, what selfupdate looks for.
-          # scout is a Pi Zero W (armv6); comb is amd64.
+          # scout is a Pi Zero W (armv6, being replaced by an arm64 TV box); comb is amd64.
           GOARCH=arm GOARM=6 go build -ldflags "$ldflags" -o dist/gateway-linux-arm ./cmd/gateway
+          GOARCH=arm64 go build -ldflags "$ldflags" -o dist/gateway-linux-arm64 ./cmd/gateway
           GOARCH=amd64 go build -ldflags "$ldflags" -o dist/hostd-linux-amd64 ./cmd/hostd
           # bee goes into Stack images (ADD from the release), on comb.
           GOARCH=amd64 go build -ldflags "$ldflags" -o dist/bee-linux-amd64 ./cmd/bee
-          cd dist && sha256sum gateway-linux-arm hostd-linux-amd64 bee-linux-amd64 > SHA256SUMS
+          cd dist && sha256sum gateway-linux-arm gateway-linux-arm64 hostd-linux-amd64 bee-linux-amd64 > SHA256SUMS
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:

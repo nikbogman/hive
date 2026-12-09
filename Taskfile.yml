@@ -164,8 +164,8 @@ tasks:
         vars:
           DEVICE: SCOUT
           BIN: gateway
-          # Pi Zero W is ARM1176 (armv6). A Pi Zero 2 W would need GOARCH=arm64.
-          GOENV: GOARCH=arm GOARM=6
+          # armhf (Pi Zero W, ARM1176) is armv6; arm64 (TV box) maps straight through (GOARM is ignored there).
+          GOENV: GOARCH=$(ssh {{.SCOUT}} dpkg --print-architecture | sed 's/^armhf$/arm/') GOARM=6
           DESC: gateway -- Wake-on-LAN for comb, and wake-on-request proxy to its stacks
           # No tailscaled on scout: gateway is its own tsnet node, scout.<tailnet>.ts.net
           # (/wake, /settings), plus one per hostname route (<name>.<tailnet>.ts.net).
