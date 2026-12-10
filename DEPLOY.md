@@ -51,13 +51,14 @@ Service-specific variables are documented in
 ## Running a Deploy
 
 ```sh
-task                  # Docker + HDD spindown + network + stacks + firewall + both programs
+task                  # Docker + HDD spindown + power + network + stacks + firewall + both programs
 task stacks           # sops/age/keys/deploys clone on both machines; encrypt stack secrets (see below)
 task hub              # hub's base system: hostname, timezone, packages, Docker, zram, tailscaled (not part of `task`)
 task hub-program      # just the hub program (routes generated from STACKS_DIR/compute)
 task firewall       # just the gated-stack firewall, on compute
 task network        # just compute's netplan config; auto-rolls back after 2 min if compute drops off
 task hdd            # just hd-idle (HDD spindown), on compute
+task power          # just compute's deep-sleep-only and power-button settings
 task compute-program  # just the compute program
 task docker         # just Docker on compute
 task tailscale      # install + join the tailnet, compute only (not part of `task`)
