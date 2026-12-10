@@ -148,8 +148,9 @@ tasks:
           mv "$d/secrets.env.tmp" "$d/secrets.env"
           echo "encrypted $env to $d/secrets.env"
         done
+        # An if, not [ ] &&: under set -e a glob that matched nothing would end the task.
         for f in compute/*/secrets.env hub/*/secrets.env; do
-          [ -f "$f" ] && sops updatekeys --yes "$f" >/dev/null 2>&1
+          if [ -f "$f" ]; then sops updatekeys --yes "$f" >/dev/null 2>&1; fi
         done
         echo "Commit and push .sops.yaml and */*/secrets.env in {{.STACKS_DIR}}."
       - task: _root

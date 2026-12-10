@@ -68,7 +68,8 @@ func (j *JobsWatch) Run(ctx context.Context) {
 func (j *JobsWatch) stream(ctx context.Context, counts chan map[string]int) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	c, _, err := websocket.Dial(ctx, j.URL+"/hub", &websocket.DialOptions{
+	// The Worker keeps its old path name (like its GATEWAY_TOKEN secret).
+	c, _, err := websocket.Dial(ctx, j.URL+"/gateway", &websocket.DialOptions{
 		HTTPClient: j.Client,
 		HTTPHeader: http.Header{"Authorization": {"Bearer " + j.Token}},
 	})

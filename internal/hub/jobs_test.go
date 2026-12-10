@@ -16,6 +16,11 @@ import (
 // for that Stack, and pushes the idle deadline out.
 func TestJobsWatchWakesForPendingJobs(t *testing.T) {
 	homelabJobs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// The Worker's path (deployments/homelab-jobs/src/index.ts), kept from before the rename.
+		if r.URL.Path != "/gateway" && r.URL.Path != "/pending" {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
 		if r.Header.Get("Authorization") != "Bearer gw" {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
